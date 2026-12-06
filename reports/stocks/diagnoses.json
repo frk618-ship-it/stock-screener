@@ -1,6 +1,6 @@
 {
  "2312.TW": {
-  "date": "2026-12-06",
+  "date": "2026-12-07",
   "market": "tw",
   "requested": "2026-12-04T23:00:17+08:00",
   "row": {
@@ -56,14 +56,14 @@
      "gross_margin": 0.0607,
      "revenue_growth": 0.253,
      "earnings_growth": 0.0,
-     "debt_to_equity": 116.677,
+     "debt_to_equity": 145.463,
      "current_ratio": 1.102,
-     "fcf_yield": 0.0738,
-     "pe": 26.3889,
+     "fcf_yield": -0.1913,
+     "pe": 23.9496,
      "peg": null,
      "dividend_yield": 0.0211,
-     "eps": 1.08,
-     "pb": 1.7196,
+     "eps": 1.19,
+     "pb": 1.7142,
      "market_cap": 42937417728.0
     },
     "parts": {
@@ -72,14 +72,14 @@
      "gross_margin": 0.0,
      "revenue_growth": 1.0,
      "earnings_growth": 0.25,
-     "debt_to_equity": 0.49,
+     "debt_to_equity": 0.321,
      "current_ratio": 0.252,
-     "fcf_yield": 1.0,
-     "pe": 0.344,
+     "fcf_yield": 0.0,
+     "pe": 0.442,
      "peg": null,
      "dividend_yield": 0.221
     },
-    "score": 34.1,
+    "score": 28.0,
     "coverage": 0.94,
     "sector": "Technology",
     "industry": "Computer Hardware",
@@ -112,7 +112,7 @@
     "score": 49.7,
     "coverage": 1.0
    },
-   "score": 40.1,
+   "score": 37.4,
    "excluded": [
     "股價在 MA240 之下"
    ],
@@ -129,8 +129,8 @@
    },
    "diagnosis": {
     "level": "不符合",
-    "summary": "綜合 40.1 分(門檻 60);技術 42、財務 34、籌碼 50。勝過台股選股範圍內 10% 的股票。未通過:股價在 MA240 之下。",
-    "percentile": 10,
+    "summary": "綜合 37.4 分(門檻 60);技術 42、財務 28、籌碼 50。勝過台股選股範圍內 4% 的股票。未通過:股價在 MA240 之下。",
+    "percentile": 4,
     "strengths": [
      {
       "key": "revenue_growth",
@@ -165,10 +165,10 @@
       "weight": 1.0
      },
      {
-      "key": "fcf_yield",
-      "section": "財務",
-      "label": "自由現金流殖利率",
-      "value": "7.4%",
+      "key": "margin_change",
+      "section": "籌碼",
+      "label": "融資餘額 20 日變化",
+      "value": "-16.3%",
       "score": 100,
       "weight": 1.0
      }
@@ -202,7 +202,7 @@
       "key": "operating_margin",
       "section": "財務",
       "label": "營業利益率",
-      "value": "2.3%",
+      "value": "2.4%",
       "score": 0,
       "weight": 2.0
      },
@@ -218,11 +218,56 @@
     "failed": [
      "股價在 MA240 之下"
     ]
+   },
+   "news": {
+    "score": 90.6,
+    "label": "偏多",
+    "count": 52,
+    "pos": 28,
+    "neg": 2,
+    "days": 3,
+    "items": [
+     {
+      "title": "【1204台股盤前】量縮開低走高大漲791點、櫃買強彈4.5%！緊盯TSLA年度股東大會，外本比鎖定【遠見】、【泰金寶-DR】、【驊宏資】｜豐雲學堂2026 年 12 月",
+      "source": "永豐金證券",
+      "link": "https://news.google.com/rss/articles/CBMi8wRBVV95cUxQRzVXa3hfS25iTFJXaW5YWURPSGk5dDg0Umg2V1BUaHltaURfUXA5cUk4UDdFbTdrQk9wQ18yS0c0bFRXOExQS0ttQzUxVDVHZFJBblZ5bjVXLUdPUm1aS3JXTFROMjlnUDg0ZUk3N1BUaUpvd2pZWkdRNGNfVFhjejVKcGxwSE9qUDN3QXZQbFRDUWo5Q3lVNm1Sa3Y3VnFkcENoNW1CSDdpZTRydzNROXlCcWZxa3g0V0FUQTNDYWpGWTdVbmdZYjUweXgxTENycEVGT291YWxDRjBsQnBvLWVrOWFETU5HcXpqa2VaVENXcDc2c0M1RWlvSTJRLTdEdmRkazItQWptYjVEZEdKYWlLX1ZqMGw0N0wxV3ZkOElzampFR0pUNGVEV0RCR2VwbjZSY1J4ZU1OZlo2NERHcmVMckVvaWVBRjJYMW1aSEV6REpGR1BBWjBacm9GMGFQRi1CRXdKNlpaU1VfRlJCaDltdTRzZ0pYaUh5OXdlRFRmNjc1MlFDYUhCbVdma0JfRDNZWEZUell5QzlRRWxSSWY4a2hTSHRpRHF2bkxLZzFUOTZ4M2F4WE92dWFGWDRJUS1Ic3RsdjA2WWV4aVhBdW13dXRjYzBDX2U3REdtYi1YM3J2eEFjODBZVDZsLWd5OGdNdkFjeF9lcFluZTdnaGhiRTQ2eWc4N3c1NEo1MlVxa2xsSjEzMGU2WUs0bVZvMVZmNTd4YkR1SzVBdmZfd1FReW1GMGpKazBNMjdmel9BeG5kV0hmSnV0bUpmV1hocnVXZzlLaWV0SS13RkxPdnIwSHVlZHYwamNoU0NBbGVMT3c?oc=5",
+      "time": "2026-12-06T14:50+00:00",
+      "s": 1
+     },
+     {
+      "title": "金寶一字漲停鎖到底！四大新品明年放量 4.6萬張搶搭車",
+      "source": "聚財網",
+      "link": "https://news.google.com/rss/articles/CBMiTEFVX3lxTE9iMFRxZUV6ank2X0Y3RVpZOGtkWm5Cbm14YV96YW1kSGh2c1Nqck5KTG1vcVp1Q1lGTG1DNHZBTlY3dk4xVzFNWnN2UEM?oc=5",
+      "time": "2026-12-05T07:46+00:00",
+      "s": 1
+     },
+     {
+      "title": "2312 金寶 - 金寶下星期一看您連漲5天😯 不要吃跌停- 股市爆料同學會",
+      "source": "CMoney",
+      "link": "https://news.google.com/rss/articles/CBMiWEFVX3lxTE5lU2NsT0FWdnBlU2JPaTg4UFNoekFTcTJMU1Z3WGdzdVFGeUhIR1V6RExfQ3F3bmpRcFFydnBENG5vajFQcHFISS11d3l1bWtidkdveUtpVEw?oc=5",
+      "time": "2026-12-05T06:36+00:00",
+      "s": -1
+     },
+     {
+      "title": "討論牆 | 〈熱門股〉金寶明年新品齊發力看好毛利率表現 周漲逾2成",
+      "source": "LINE TODAY",
+      "link": "https://news.google.com/rss/articles/CBMiZEFVX3lxTFBfTXViUzRtaURXNmk2UllfZ3p2Yl8xMHdQdHBOYUxBOVRjdWhZN1dMX1BrQzN5ZE5GaC1CcGt0eWF4MndfTVZVM3FWUmJFR3ZXVHBJOHhYeXg3Q2J3TWttZjZlNWY?oc=5",
+      "time": "2026-12-05T02:21+00:00",
+      "s": 1
+     },
+     {
+      "title": "金寶(2312)泰國SSD廠滿載 當地同類產品輸美出貨量年增近45%",
+      "source": "優分析 UAnalyze",
+      "link": "https://news.google.com/rss/articles/CBMiVkFVX3lxTE5ZQk11QUhWNklKa1FwMFM1dXN1dWYtVkxGZzVlWlMySkVuek5NZDhQZ3RiZjVkWEltT2Jkb21wYzM1cG1xYXdvR3VKMU5EalVRbnZ4azBB?oc=5",
+      "time": "2026-12-05T01:55+00:00",
+      "s": 1
+     }
+    ]
    }
   }
  },
  "3663.TWO": {
-  "date": "2026-12-06",
+  "date": "2026-12-07",
   "market": "tw",
   "requested": "2026-12-04T23:13:10+08:00",
   "row": {
@@ -281,10 +326,10 @@
      "debt_to_equity": 20.133,
      "current_ratio": 2.718,
      "fcf_yield": -0.0909,
-     "pe": 123.4722,
+     "pe": 127.0,
      "peg": null,
      "dividend_yield": 0.009,
-     "eps": 0.36,
+     "eps": 0.35,
      "pb": 1.5106,
      "market_cap": 4822558208.0
     },
@@ -443,6 +488,30 @@
      "成交金額不足",
      "ROE < 5%",
      "股價在 MA240 之下"
+    ]
+   },
+   "news": {
+    "score": 50.0,
+    "label": "中性",
+    "count": 2,
+    "pos": 0,
+    "neg": 0,
+    "days": 3,
+    "items": [
+     {
+      "title": "陸DRAM巨頭獲重估？ 長鑫科技外資股東陣容擴大",
+      "source": "UDN",
+      "link": "https://news.google.com/rss/articles/CBMickFVX3lxTE04ZHFoa2V2dWlHZ09hVmp2ODc1WEJJVUc3VU1tMUtTQ3hQVS15Y3JXRnN1SUJURWNxZk5xa1p5dzlQSldLbVhTWVZ1ZEpmTWRzVGsxb3lyaGJRNWEtQ1FsSmRncEpyTDg4dms5ZWxkOVdod9IBVkFVX3lxTE5HTzdFQnc3NlVod1ljM1FsRlRYOHlvTUlzRE5kZ0tCWWRTa0xnOFMxdjdfMm9oQnRIVE9oV3NCMGZpLWVoVXVDYnZEUGVuR3Y3YnRVQzRn?oc=5",
+      "time": "2026-12-06T10:59+00:00",
+      "s": 0
+     },
+     {
+      "title": "國際金價週三衝上3663美元 實體黃金與ETF配置管道盤點",
+      "source": "ENN台灣電報",
+      "link": "https://news.google.com/rss/articles/CBMiOkFVX3lxTE1pR1p5cFZHbFFad3lHcVo5ZWoxcENmNnZQN1dRZ1NBWVoxeTdsbEVQQlpFbFUwNXNzMnc?oc=5",
+      "time": "2026-12-06T03:34+00:00",
+      "s": 0
+     }
     ]
    }
   }

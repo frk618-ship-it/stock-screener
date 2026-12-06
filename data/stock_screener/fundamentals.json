@@ -1,6 +1,6 @@
 {
  "1101.TW": {
-  "fetched": "2026-12-04",
+  "fetched": "2026-12-07",
   "info": {
    "longName": "TCC Group Holdings Co., Ltd.",
    "shortName": "TCC GROUP HOLDINGS CO LTD",
@@ -31,7 +31,7 @@
   }
  },
  "1216.TW": {
-  "fetched": "2026-12-04",
+  "fetched": "2026-12-07",
   "info": {
    "longName": "Uni-President Enterprises Corp.",
    "shortName": "UNI-PRESIDENT ENTERPRISES CORP",
@@ -43,9 +43,9 @@
    "regularMarketPrice": 75.7,
    "previousClose": 76.7,
    "marketCap": 430128529408,
-   "trailingPE": 17.811764,
+   "trailingPE": 18.02381,
    "forwardPE": 16.26806,
-   "trailingEps": 4.25,
+   "trailingEps": 4.2,
    "priceToBook": 2.9743428,
    "returnOnEquity": 0.16952999,
    "returnOnAssets": 0.02962,
@@ -64,7 +64,7 @@
   }
  },
  "1301.TW": {
-  "fetched": "2026-12-04",
+  "fetched": "2026-12-07",
   "info": {
    "longName": "Formosa Plastics Corporation",
    "shortName": "FORMOSA PLASTIC",
@@ -76,9 +76,9 @@
    "regularMarketPrice": 61.4,
    "previousClose": 63.0,
    "marketCap": 390856507392,
-   "trailingPE": 22.656826,
+   "trailingPE": 23.257576,
    "forwardPE": 16.29503,
-   "trailingEps": 2.71,
+   "trailingEps": 2.64,
    "priceToBook": 0.57419133,
    "returnOnEquity": 0.03452,
    "returnOnAssets": -0.00463,
@@ -95,7 +95,7 @@
   }
  },
  "1303.TW": {
-  "fetched": "2026-12-04",
+  "fetched": "2026-12-07",
   "info": {
    "longName": "Nan Ya Plastics Corporation",
    "shortName": "NAN YA PLASTIC",
@@ -128,7 +128,7 @@
   }
  },
  "2002.TW": {
-  "fetched": "2026-12-04",
+  "fetched": "2026-12-07",
   "info": {
    "longName": "China Steel Corporation",
    "shortName": "CHINA STEEL CORP",
@@ -159,7 +159,7 @@
   }
  },
  "2059.TW": {
-  "fetched": "2026-12-04",
+  "fetched": "2026-12-07",
   "info": {
    "longName": "King Slide Works Co., Ltd.",
    "shortName": "KING SLIDE WORKS CO",
@@ -171,9 +171,9 @@
    "regularMarketPrice": 7210.0,
    "previousClose": 7690.0,
    "marketCap": 687091351552,
-   "trailingPE": 25.732538,
+   "trailingPE": 27.618172,
    "forwardPE": 15.078764,
-   "trailingEps": 280.19,
+   "trailingEps": 261.06,
    "priceToBook": 15.114765,
    "returnOnEquity": 0.73745,
    "returnOnAssets": 0.43433997,
@@ -192,7 +192,7 @@
   }
  },
  "2207.TW": {
-  "fetched": "2026-12-04",
+  "fetched": "2026-12-07",
   "info": {
    "longName": "Hotai Motor Co.,Ltd.",
    "shortName": "HOTAI MOTOR CO",
@@ -204,9 +204,9 @@
    "regularMarketPrice": 515.0,
    "previousClose": 517.0,
    "marketCap": 286907924480,
-   "trailingPE": 15.4284,
+   "trailingPE": 15.19174,
    "forwardPE": 14.044179,
-   "trailingEps": 33.38,
+   "trailingEps": 33.9,
    "priceToBook": 3.0894191,
    "returnOnEquity": 0.21258,
    "returnOnAssets": 0.04601,
@@ -225,7 +225,7 @@
   }
  },
  "2301.TW": {
-  "fetched": "2026-12-04",
+  "fetched": "2026-12-07",
   "info": {
    "longName": "Lite-On Technology Corporation",
    "shortName": "LITE-ON TECHNOLOGY CORP",
@@ -258,7 +258,7 @@
   }
  },
  "2303.TW": {
-  "fetched": "2026-12-04",
+  "fetched": "2026-12-07",
   "info": {
    "longName": "United Microelectronics Corporation",
    "shortName": "UNITED MICRO ELECTRONICS",
@@ -269,7 +269,7 @@
    "currentPrice": 91.5,
    "regularMarketPrice": 91.5,
    "previousClose": 94.7,
-   "marketCap": 1147315683328,
+   "marketCap": 1149794648064,
    "trailingPE": 13.656716,
    "forwardPE": 12.531414,
    "trailingEps": 6.7,
@@ -291,7 +291,7 @@
   }
  },
  "2308.TW": {
-  "fetched": "2026-12-04",
+  "fetched": "2026-12-07",
   "info": {
    "longName": "Delta Electronics, Inc.",
    "shortName": "DELTA ELECTRONIC",
@@ -324,7 +324,7 @@
   }
  },
  "2312.TW": {
-  "fetched": "2026-12-04",
+  "fetched": "2026-12-07",
   "info": {
    "longName": "Kinpo Electronics, Inc.",
    "shortName": "KINPO ELECTRONICS",
@@ -336,27 +336,27 @@
    "regularMarketPrice": 28.5,
    "previousClose": 25.95,
    "marketCap": 42937417728,
-   "trailingPE": 26.388887,
-   "trailingEps": 1.08,
-   "priceToBook": 1.7195609,
+   "trailingPE": 23.94958,
+   "trailingEps": 1.19,
+   "priceToBook": 1.7141826,
    "returnOnEquity": 0.070149995,
-   "returnOnAssets": 0.018,
-   "operatingMargins": 0.02347,
+   "returnOnAssets": 0.01802,
+   "operatingMargins": 0.0235,
    "grossMargins": 0.06067,
    "profitMargins": 0.010620001,
    "revenueGrowth": 0.253,
    "earningsGrowth": 0.0,
    "earningsQuarterlyGrowth": 0.005,
-   "debtToEquity": 116.677,
+   "debtToEquity": 145.463,
    "currentRatio": 1.102,
-   "freeCashflow": 3170605824,
+   "freeCashflow": -8216033792,
    "dividendRate": 0.6,
    "trailingAnnualDividendRate": 0.6,
    "trailingAnnualDividendYield": 0.023121387
   }
  },
  "2317.TW": {
-  "fetched": "2026-12-04",
+  "fetched": "2026-12-07",
   "info": {
    "longName": "Hon Hai Precision Industry Co., Ltd.",
    "shortName": "HON HAI PRECISION INDUSTRY",
@@ -389,7 +389,7 @@
   }
  },
  "2327.TW": {
-  "fetched": "2026-12-04",
+  "fetched": "2026-12-07",
   "info": {
    "longName": "Yageo Corporation",
    "shortName": "YAGEO CORP",
@@ -401,9 +401,9 @@
    "regularMarketPrice": 384.0,
    "previousClose": 399.5,
    "marketCap": 790769303552,
-   "trailingPE": 20.48,
+   "trailingPE": 21.880342,
    "forwardPE": 11.798033,
-   "trailingEps": 18.75,
+   "trailingEps": 17.55,
    "priceToBook": 4.162331,
    "returnOnEquity": 0.20659,
    "returnOnAssets": 0.0698,
@@ -422,7 +422,7 @@
   }
  },
  "2330.TW": {
-  "fetched": "2026-12-04",
+  "fetched": "2026-12-07",
   "info": {
    "longName": "Taiwan Semiconductor Manufacturing Company Limited",
    "shortName": "TAIWAN SEMICONDUCTOR MANUFACTUR",
@@ -434,9 +434,9 @@
    "regularMarketPrice": 2260.0,
    "previousClose": 2315.0,
    "marketCap": 58607148204032,
-   "trailingPE": 22.636219,
+   "trailingPE": 23.18662,
    "forwardPE": 15.071385,
-   "trailingEps": 99.84,
+   "trailingEps": 97.47,
    "priceToBook": 8.374962,
    "returnOnEquity": 0.4186,
    "returnOnAssets": 0.20581,
@@ -455,7 +455,7 @@
   }
  },
  "2345.TW": {
-  "fetched": "2026-12-04",
+  "fetched": "2026-12-07",
   "info": {
    "longName": "Accton Technology Corporation",
    "shortName": "ACCTON TECHNOLOGY CORP",
@@ -466,10 +466,10 @@
    "currentPrice": 1565.0,
    "regularMarketPrice": 1565.0,
    "previousClose": 1720.0,
-   "marketCap": 874691100672,
-   "trailingPE": 20.087278,
+   "marketCap": 878078001152,
+   "trailingPE": 21.6609,
    "forwardPE": 13.3367195,
-   "trailingEps": 77.91,
+   "trailingEps": 72.25,
    "priceToBook": 10.6651945,
    "returnOnEquity": 0.61908,
    "returnOnAssets": 0.16922002,
@@ -488,7 +488,7 @@
   }
  },
  "2357.TW": {
-  "fetched": "2026-12-04",
+  "fetched": "2026-12-07",
   "info": {
    "longName": "ASUSTeK Computer Inc.",
    "shortName": "ASUSTEK COMPUTER INC",
@@ -502,7 +502,7 @@
    "marketCap": 592722657280,
    "trailingPE": 9.67742,
    "forwardPE": 9.897148,
-   "trailingEps": 83.69,
+   "trailingEps": 82.46,
    "priceToBook": 1.6864119,
    "returnOnEquity": 0.20151,
    "returnOnAssets": 0.04938,
@@ -521,7 +521,7 @@
   }
  },
  "2360.TW": {
-  "fetched": "2026-12-04",
+  "fetched": "2026-12-07",
   "info": {
    "longName": "Chroma ATE Inc.",
    "shortName": "CHROMA ATE INC",
@@ -554,7 +554,7 @@
   }
  },
  "2379.TW": {
-  "fetched": "2026-12-04",
+  "fetched": "2026-12-07",
   "info": {
    "longName": "Realtek Semiconductor Corp.",
    "shortName": "REALTEK SEMICONDUCTOR CORP",
@@ -566,9 +566,9 @@
    "regularMarketPrice": 696.0,
    "previousClose": 709.0,
    "marketCap": 356952637440,
-   "trailingPE": 25.226532,
+   "trailingPE": 24.532957,
    "forwardPE": 17.456926,
-   "trailingEps": 27.59,
+   "trailingEps": 28.37,
    "priceToBook": 6.5598493,
    "returnOnEquity": 0.29201,
    "returnOnAssets": 0.061139997,
@@ -587,7 +587,7 @@
   }
  },
  "2382.TW": {
-  "fetched": "2026-12-04",
+  "fetched": "2026-12-07",
   "info": {
    "longName": "Quanta Computer Inc.",
    "shortName": "QUANTA COMPUTER",
@@ -599,9 +599,9 @@
    "regularMarketPrice": 270.0,
    "previousClose": 278.0,
    "marketCap": 1106870009856,
-   "trailingPE": 12.042819,
+   "trailingPE": 12.239347,
    "forwardPE": 8.51667,
-   "trailingEps": 22.42,
+   "trailingEps": 22.06,
    "priceToBook": 3.2161233,
    "returnOnEquity": 0.34754002,
    "returnOnAssets": 0.04225,
@@ -620,7 +620,7 @@
   }
  },
  "2383.TW": {
-  "fetched": "2026-12-04",
+  "fetched": "2026-12-07",
   "info": {
    "longName": "Elite Material Co., Ltd.",
    "shortName": "ELITE MATERIAL CO",
@@ -632,9 +632,9 @@
    "regularMarketPrice": 4470.0,
    "previousClose": 4595.0,
    "marketCap": 1601694859264,
-   "trailingPE": 43.588493,
+   "trailingPE": 47.915104,
    "forwardPE": 15.863954,
-   "trailingEps": 102.55,
+   "trailingEps": 93.29,
    "priceToBook": 21.801155,
    "returnOnEquity": 0.56771,
    "returnOnAssets": 0.18683,
@@ -653,7 +653,7 @@
   }
  },
  "2395.TW": {
-  "fetched": "2026-12-04",
+  "fetched": "2026-12-07",
   "info": {
    "longName": "Advantech Co., Ltd.",
    "shortName": "ADVANTECH CO LTD",
@@ -686,7 +686,7 @@
   }
  },
  "2412.TW": {
-  "fetched": "2026-12-04",
+  "fetched": "2026-12-07",
   "info": {
    "longName": "Chunghwa Telecom Co., Ltd.",
    "shortName": "CHUNGHWA TELECOM",
@@ -719,7 +719,7 @@
   }
  },
  "2454.TW": {
-  "fetched": "2026-12-04",
+  "fetched": "2026-12-07",
   "info": {
    "longName": "MediaTek Inc.",
    "shortName": "MEDIATEK INC",
@@ -752,7 +752,7 @@
   }
  },
  "2603.TW": {
-  "fetched": "2026-12-04",
+  "fetched": "2026-12-07",
   "info": {
    "longName": "Evergreen Marine Corporation (Taiwan) Ltd.",
    "shortName": "EVERGREEN MARINE CORP(TAIWAN)",
@@ -764,9 +764,9 @@
    "regularMarketPrice": 266.5,
    "previousClose": 269.5,
    "marketCap": 576983924736,
-   "trailingPE": 7.2834105,
+   "trailingPE": 7.2695036,
    "forwardPE": 8.038721,
-   "trailingEps": 38.59,
+   "trailingEps": 36.66,
    "priceToBook": 0.9479061,
    "returnOnEquity": 0.13586001,
    "returnOnAssets": 0.058969997,
@@ -785,7 +785,7 @@
   }
  },
  "2609.TW": {
-  "fetched": "2026-12-04",
+  "fetched": "2026-12-07",
   "info": {
    "longName": "Yang Ming Marine Transport Corporation",
    "shortName": "YANG MING MARINE TRANSPORT CORP",
@@ -818,7 +818,7 @@
   }
  },
  "2615.TW": {
-  "fetched": "2026-12-04",
+  "fetched": "2026-12-07",
   "info": {
    "longName": "Wan Hai Lines Ltd.",
    "shortName": "WAN HAI LINES",
@@ -832,7 +832,7 @@
    "marketCap": 291839213568,
    "trailingPE": 5.7268724,
    "forwardPE": 8.143973,
-   "trailingEps": 18.42,
+   "trailingEps": 18.16,
    "priceToBook": 0.9426694,
    "returnOnEquity": 0.17959,
    "returnOnAssets": 0.07179,
@@ -851,7 +851,7 @@
   }
  },
  "2880.TW": {
-  "fetched": "2026-12-04",
+  "fetched": "2026-12-07",
   "info": {
    "longName": "Hua Nan Financial Holdings Co., Ltd.",
    "shortName": "HUA NAN FINANCIAL HOLDINGS CO",
@@ -863,9 +863,9 @@
    "regularMarketPrice": 41.95,
    "previousClose": 41.6,
    "marketCap": 587737268224,
-   "trailingPE": 22.433155,
+   "trailingPE": 22.31383,
    "forwardPE": 16.637714,
-   "trailingEps": 1.87,
+   "trailingEps": 1.88,
    "priceToBook": 2.3401763,
    "returnOnEquity": 0.13798,
    "returnOnAssets": 0.0073900004,
@@ -881,7 +881,7 @@
   }
  },
  "2881.TW": {
-  "fetched": "2026-12-04",
+  "fetched": "2026-12-07",
   "info": {
    "longName": "Fubon Financial Holding Co., Ltd.",
    "shortName": "FUBON FINANCIAL HLDG CO LTD",
@@ -914,7 +914,7 @@
   }
  },
  "2882.TW": {
-  "fetched": "2026-12-04",
+  "fetched": "2026-12-07",
   "info": {
    "longName": "Cathay Financial Holding Co., Ltd.",
    "shortName": "CATHAY FINANCIAL HLDG CO",
@@ -928,7 +928,7 @@
    "marketCap": 1417045606400,
    "trailingPE": 14.417911,
    "forwardPE": 11.120589,
-   "trailingEps": 6.63,
+   "trailingEps": 6.7,
    "priceToBook": 1.2782512,
    "returnOnEquity": 0.12993,
    "returnOnAssets": 0.00324,
@@ -947,7 +947,7 @@
   }
  },
  "2883.TW": {
-  "fetched": "2026-12-04",
+  "fetched": "2026-12-07",
   "info": {
    "longName": "KGI Financial Holding Co., Ltd.",
    "shortName": "KGI FINANCIAL HOLDING CO LTD",
@@ -980,7 +980,7 @@
   }
  },
  "2884.TW": {
-  "fetched": "2026-12-04",
+  "fetched": "2026-12-07",
   "info": {
    "longName": "E.SUN Financial Holding Company, Ltd.",
    "shortName": "E SUN FINANCIAL HOLDINGS",
@@ -1010,7 +1010,7 @@
   }
  },
  "2885.TW": {
-  "fetched": "2026-12-04",
+  "fetched": "2026-12-07",
   "info": {
    "longName": "Yuanta Financial Holding Co., Ltd.",
    "shortName": "YUANTA FINANCIAL HOLDING CO. LT",
@@ -1042,7 +1042,7 @@
   }
  },
  "2886.TW": {
-  "fetched": "2026-12-04",
+  "fetched": "2026-12-07",
   "info": {
    "longName": "Mega Financial Holding Co., Ltd.",
    "shortName": "MEGA FINANCIAL HOLDING CO",
@@ -1054,9 +1054,9 @@
    "regularMarketPrice": 47.45,
    "previousClose": 48.0,
    "marketCap": 703843794944,
-   "trailingPE": 20.541126,
+   "trailingPE": 20.105934,
    "forwardPE": 16.440247,
-   "trailingEps": 2.31,
+   "trailingEps": 2.36,
    "priceToBook": 1.7237622,
    "returnOnEquity": 0.1001,
    "returnOnAssets": 0.0076,
@@ -1072,7 +1072,7 @@
   }
  },
  "2887.TW": {
-  "fetched": "2026-12-04",
+  "fetched": "2026-12-07",
   "info": {
    "longName": "TS Financial Holding Co., Ltd.",
    "shortName": "TS FINANCIAL HOLDING CO LTD",
@@ -1102,7 +1102,7 @@
   }
  },
  "2890.TW": {
-  "fetched": "2026-12-04",
+  "fetched": "2026-12-07",
   "info": {
    "longName": "SinoPac Financial Holdings Company Limited",
    "shortName": "SINOPAC FINANCIAL HLDGS CO LTD",
@@ -1116,7 +1116,7 @@
    "marketCap": 616886763520,
    "trailingPE": 19.900497,
    "forwardPE": 14.297459,
-   "trailingEps": 1.97,
+   "trailingEps": 2.01,
    "priceToBook": 2.1110408,
    "returnOnEquity": 0.17131001,
    "returnOnAssets": 0.01163,
@@ -1132,7 +1132,7 @@
   }
  },
  "2891.TW": {
-  "fetched": "2026-12-04",
+  "fetched": "2026-12-07",
   "info": {
    "longName": "CTBC Financial Holding Co., Ltd.",
    "shortName": "CTBC FINANCIAL HOLDINGS COMPANY",
@@ -1165,7 +1165,7 @@
   }
  },
  "2892.TW": {
-  "fetched": "2026-12-04",
+  "fetched": "2026-12-07",
   "info": {
    "longName": "First Financial Holding Co., Ltd.",
    "shortName": "FIRST FINANCIAL HOLDING CO LTD",
@@ -1195,7 +1195,7 @@
   }
  },
  "2912.TW": {
-  "fetched": "2026-12-04",
+  "fetched": "2026-12-07",
   "info": {
    "longName": "President Chain Store Corporation",
    "shortName": "PRESIDENT CHAIN STORE CORP",
@@ -1207,9 +1207,9 @@
    "regularMarketPrice": 201.0,
    "previousClose": 204.5,
    "marketCap": 208964075520,
-   "trailingPE": 17.898487,
+   "trailingPE": 18.07554,
    "forwardPE": 16.288559,
-   "trailingEps": 11.23,
+   "trailingEps": 11.12,
    "priceToBook": 4.7169814,
    "returnOnEquity": 0.26303,
    "returnOnAssets": 0.029690001,
@@ -1228,7 +1228,7 @@
   }
  },
  "3008.TW": {
-  "fetched": "2026-12-04",
+  "fetched": "2026-12-07",
   "info": {
    "longName": "Largan Precision Co., Ltd.",
    "shortName": "LARGAN PRECISION CO",
@@ -1242,7 +1242,7 @@
    "marketCap": 578782035968,
    "trailingPE": 25.026865,
    "forwardPE": 23.695564,
-   "trailingEps": 180.17,
+   "trailingEps": 176.81,
    "priceToBook": 3.025153,
    "returnOnEquity": 0.121829994,
    "returnOnAssets": 0.0635,
@@ -1261,7 +1261,7 @@
   }
  },
  "3017.TW": {
-  "fetched": "2026-12-04",
+  "fetched": "2026-12-07",
   "info": {
    "longName": "Asia Vital Components Co., Ltd.",
    "shortName": "ASIA VITAL COMPONENTS CO LTD",
@@ -1294,7 +1294,7 @@
   }
  },
  "3034.TW": {
-  "fetched": "2026-12-04",
+  "fetched": "2026-12-07",
   "info": {
    "longName": "Novatek Microelectronics Corp.",
    "shortName": "NOVATEK MICROELECTRONICS",
@@ -1327,7 +1327,7 @@
   }
  },
  "3045.TW": {
-  "fetched": "2026-12-04",
+  "fetched": "2026-12-07",
   "info": {
    "longName": "Taiwan Mobile Co., Ltd.",
    "shortName": "TAIWAN MOBILE CO",
@@ -1339,9 +1339,9 @@
    "regularMarketPrice": 122.0,
    "previousClose": 121.0,
    "marketCap": 369761386496,
-   "trailingPE": 22.80374,
+   "trailingPE": 22.509224,
    "forwardPE": 20.760021,
-   "trailingEps": 5.35,
+   "trailingEps": 5.42,
    "priceToBook": 4.199656,
    "returnOnEquity": 0.19792,
    "returnOnAssets": 0.06337,
@@ -1360,7 +1360,7 @@
   }
  },
  "3231.TW": {
-  "fetched": "2026-12-04",
+  "fetched": "2026-12-07",
   "info": {
    "longName": "Wistron Corporation",
    "shortName": "WISTRON CORPORATION",
@@ -1393,7 +1393,7 @@
   }
  },
  "3653.TW": {
-  "fetched": "2026-12-04",
+  "fetched": "2026-12-07",
   "info": {
    "longName": "Jentech Precision Industrial Co., Ltd",
    "shortName": "JENTECH PRECISION INDUSTRIAL CO",
@@ -1405,9 +1405,9 @@
    "regularMarketPrice": 5100.0,
    "previousClose": 5415.0,
    "marketCap": 750738145280,
-   "trailingPE": 88.72652,
+   "trailingPE": 93.20175,
    "forwardPE": 26.833298,
-   "trailingEps": 57.48,
+   "trailingEps": 54.72,
    "priceToBook": 27.85363,
    "returnOnEquity": 0.34714,
    "returnOnAssets": 0.199,
@@ -1426,7 +1426,7 @@
   }
  },
  "3661.TW": {
-  "fetched": "2026-12-04",
+  "fetched": "2026-12-07",
   "info": {
    "longName": "Alchip Technologies, Limited",
    "shortName": "ALCHIP TECHNOLOGIES LIMITD",
@@ -1438,9 +1438,9 @@
    "regularMarketPrice": 4220.0,
    "previousClose": 4200.0,
    "marketCap": 364397002752,
-   "trailingPE": 43.92173,
+   "trailingPE": 46.941044,
    "forwardPE": 20.35934,
-   "trailingEps": 96.08,
+   "trailingEps": 89.9,
    "priceToBook": 5.717669,
    "returnOnEquity": 0.15342,
    "returnOnAssets": 0.06805,
@@ -1459,7 +1459,7 @@
   }
  },
  "3663.TWO": {
-  "fetched": "2026-12-04",
+  "fetched": "2026-12-07",
   "info": {
    "longName": "ThinTech Materials Technology Co., Ltd.",
    "shortName": "THINTECH MATERIALS TECHN CO LTD",
@@ -1471,9 +1471,9 @@
    "regularMarketPrice": 44.45,
    "previousClose": 46.15,
    "marketCap": 4822558208,
-   "trailingPE": 123.47222,
+   "trailingPE": 127.00001,
    "forwardPE": 94.57447,
-   "trailingEps": 0.36,
+   "trailingEps": 0.35,
    "priceToBook": 1.5105689,
    "returnOnEquity": 0.01385,
    "returnOnAssets": 0.00847,
@@ -1490,7 +1490,7 @@
   }
  },
  "3711.TW": {
-  "fetched": "2026-12-04",
+  "fetched": "2026-12-07",
   "info": {
    "longName": "ASE Technology Holding Co., Ltd.",
    "shortName": "ASE TECHNOLOGY HOLDING CO LTD",
@@ -1523,7 +1523,7 @@
   }
  },
  "4904.TW": {
-  "fetched": "2026-12-04",
+  "fetched": "2026-12-07",
   "info": {
    "longName": "Far EasTone Telecommunications Co., Ltd.",
    "shortName": "FAR EASTONE TELECOMMUNICATIONS",
@@ -1535,9 +1535,9 @@
    "regularMarketPrice": 103.0,
    "previousClose": 102.5,
    "marketCap": 371593609216,
-   "trailingPE": 24.465557,
+   "trailingPE": 24.70024,
    "forwardPE": 22.152872,
-   "trailingEps": 4.21,
+   "trailingEps": 4.17,
    "priceToBook": 4.1353836,
    "returnOnEquity": 0.16449,
    "returnOnAssets": 0.06466,
@@ -1556,7 +1556,7 @@
   }
  },
  "4938.TW": {
-  "fetched": "2026-12-04",
+  "fetched": "2026-12-07",
   "info": {
    "longName": "Pegatron Corporation",
    "shortName": "PEGATRON CORPORATION",
@@ -1570,7 +1570,7 @@
    "marketCap": 225272381440,
    "trailingPE": 14.876325,
    "forwardPE": 10.076833,
-   "trailingEps": 5.8,
+   "trailingEps": 5.66,
    "priceToBook": 1.0180886,
    "returnOnEquity": 0.09031,
    "returnOnAssets": 0.01609,
@@ -1589,7 +1589,7 @@
   }
  },
  "5880.TW": {
-  "fetched": "2026-12-04",
+  "fetched": "2026-12-07",
   "info": {
    "longName": "Taiwan Cooperative Financial Holding Co., Ltd.",
    "shortName": "TAIWAN COOPERATIVE FINANCIAL HL",
@@ -1619,7 +1619,7 @@
   }
  },
  "6505.TW": {
-  "fetched": "2026-12-04",
+  "fetched": "2026-12-07",
   "info": {
    "longName": "Formosa Petrochemical Corporation",
    "shortName": "FORMOSA PETROCHEMICAL CORPORATI",
@@ -1631,9 +1631,9 @@
    "regularMarketPrice": 85.9,
    "previousClose": 90.1,
    "marketCap": 818279940096,
-   "trailingPE": 10.7375,
+   "trailingPE": 11.287779,
    "forwardPE": 12.890601,
-   "trailingEps": 8.0,
+   "trailingEps": 7.61,
    "priceToBook": 1.482338,
    "returnOnEquity": 0.16680999,
    "returnOnAssets": 0.10441,
@@ -1652,7 +1652,7 @@
   }
  },
  "6669.TW": {
-  "fetched": "2026-12-04",
+  "fetched": "2026-12-07",
   "info": {
    "longName": "Wiwynn Corporation",
    "shortName": "WIWYNN CORPORATION",
@@ -1664,9 +1664,9 @@
    "regularMarketPrice": 1550.0,
    "previousClose": 1640.0,
    "marketCap": 905240182784,
-   "trailingPE": 13.101175,
+   "trailingPE": 13.81708,
    "forwardPE": 7.921766,
-   "trailingEps": 118.31,
+   "trailingEps": 112.18,
    "priceToBook": 4.8170156,
    "returnOnEquity": 0.44749,
    "returnOnAssets": 0.108109996,
@@ -1685,7 +1685,7 @@
   }
  },
  "AAPL": {
-  "fetched": "2026-12-04",
+  "fetched": "2026-12-07",
   "info": {
    "longName": "Apple Inc.",
    "shortName": "Apple Inc.",
@@ -1693,14 +1693,14 @@
    "industry": "Consumer Electronics",
    "currency": "USD",
    "financialCurrency": "USD",
-   "currentPrice": 346.85,
-   "regularMarketPrice": 346.85,
-   "previousClose": 350.95,
-   "marketCap": 5040487530496,
-   "trailingPE": 39.059685,
-   "forwardPE": 32.806095,
-   "trailingEps": 8.88,
-   "priceToBook": 44.969532,
+   "currentPrice": 345.87,
+   "regularMarketPrice": 345.87,
+   "previousClose": 346.85,
+   "marketCap": 5026245771264,
+   "trailingPE": 38.51559,
+   "forwardPE": 32.713406,
+   "trailingEps": 8.98,
+   "priceToBook": 44.842476,
    "returnOnEquity": 1.42257,
    "returnOnAssets": 0.25868,
    "operatingMargins": 0.33009997,
@@ -1714,11 +1714,11 @@
    "freeCashflow": 105658376192,
    "dividendRate": 1.08,
    "trailingAnnualDividendRate": 1.06,
-   "trailingAnnualDividendYield": 0.003020373
+   "trailingAnnualDividendYield": 0.003056076
   }
  },
  "ABBV": {
-  "fetched": "2026-12-04",
+  "fetched": "2026-12-07",
   "info": {
    "longName": "AbbVie Inc.",
    "shortName": "AbbVie Inc.",
@@ -1726,14 +1726,14 @@
    "industry": "Drug Manufacturers - General",
    "currency": "USD",
    "financialCurrency": "USD",
-   "currentPrice": 285.6,
-   "regularMarketPrice": 285.6,
-   "previousClose": 286.2,
-   "marketCap": 504831213568,
-   "trailingPE": 49.072166,
-   "forwardPE": 17.610334,
+   "currentPrice": 289.55,
+   "regularMarketPrice": 289.55,
+   "previousClose": 285.6,
+   "marketCap": 511813255168,
+   "trailingPE": 49.750854,
+   "forwardPE": 17.853893,
    "trailingEps": 5.82,
-   "priceToBook": -110.1427,
+   "priceToBook": -111.66602,
    "returnOnAssets": 0.10736,
    "operatingMargins": 0.36635,
    "grossMargins": 0.73724,
@@ -1745,11 +1745,11 @@
    "freeCashflow": 17693124608,
    "dividendRate": 6.92,
    "trailingAnnualDividendRate": 6.92,
-   "trailingAnnualDividendYield": 0.024178894
+   "trailingAnnualDividendYield": 0.024229692
   }
  },
  "ABT": {
-  "fetched": "2026-12-04",
+  "fetched": "2026-12-07",
   "info": {
    "longName": "Abbott Laboratories",
    "shortName": "Abbott Laboratories",
@@ -1757,14 +1757,14 @@
    "industry": "Medical Devices",
    "currency": "USD",
    "financialCurrency": "USD",
-   "currentPrice": 102.11,
-   "regularMarketPrice": 102.11,
-   "previousClose": 106.08,
-   "marketCap": 176848568320,
-   "trailingPE": 39.577522,
-   "forwardPE": 17.218353,
-   "trailingEps": 2.58,
-   "priceToBook": 3.4658203,
+   "currentPrice": 103.81,
+   "regularMarketPrice": 103.81,
+   "previousClose": 102.11,
+   "marketCap": 179792855040,
+   "trailingPE": 38.735073,
+   "forwardPE": 17.505016,
+   "trailingEps": 2.68,
+   "priceToBook": 3.5235217,
    "returnOnEquity": 0.09137999,
    "returnOnAssets": 0.04902,
    "operatingMargins": 0.15648,
@@ -1778,11 +1778,11 @@
    "freeCashflow": 6066999808,
    "dividendRate": 2.52,
    "trailingAnnualDividendRate": 2.52,
-   "trailingAnnualDividendYield": 0.023755655
+   "trailingAnnualDividendYield": 0.024679268
   }
  },
  "ACN": {
-  "fetched": "2026-12-04",
+  "fetched": "2026-12-07",
   "info": {
    "longName": "Accenture plc",
    "shortName": "Accenture plc",
@@ -1790,14 +1790,14 @@
    "industry": "Information Technology Services",
    "currency": "USD",
    "financialCurrency": "USD",
-   "currentPrice": 249.7,
-   "regularMarketPrice": 249.7,
-   "previousClose": 235.43,
-   "marketCap": 147507150848,
-   "trailingPE": 17.364395,
-   "forwardPE": 15.73057,
-   "trailingEps": 14.38,
-   "priceToBook": 4.7106986,
+   "currentPrice": 256.63,
+   "regularMarketPrice": 256.63,
+   "previousClose": 249.7,
+   "marketCap": 151600955392,
+   "trailingPE": 18.925516,
+   "forwardPE": 16.153856,
+   "trailingEps": 13.56,
+   "priceToBook": 4.841436,
    "returnOnEquity": 0.26025,
    "returnOnAssets": 0.10954001,
    "operatingMargins": 0.16419001,
@@ -1811,11 +1811,11 @@
    "freeCashflow": 10684486656,
    "dividendRate": 6.84,
    "trailingAnnualDividendRate": 6.6,
-   "trailingAnnualDividendYield": 0.028033812
+   "trailingAnnualDividendYield": 0.026431719
   }
  },
  "ADBE": {
-  "fetched": "2026-12-04",
+  "fetched": "2026-12-07",
   "info": {
    "longName": "Adobe Inc.",
    "shortName": "Adobe Inc.",
@@ -1823,14 +1823,14 @@
    "industry": "Software - Application",
    "currency": "USD",
    "financialCurrency": "USD",
-   "currentPrice": 217.81,
-   "regularMarketPrice": 217.81,
-   "previousClose": 222.81,
-   "marketCap": 84771651584,
-   "trailingPE": 12.4391775,
-   "forwardPE": 7.9471874,
-   "trailingEps": 17.51,
-   "priceToBook": 7.2393394,
+   "currentPrice": 218.6,
+   "regularMarketPrice": 218.6,
+   "previousClose": 217.81,
+   "marketCap": 85079121920,
+   "trailingPE": 12.205472,
+   "forwardPE": 7.953881,
+   "trailingEps": 17.91,
+   "priceToBook": 7.265597,
    "returnOnEquity": 0.61902,
    "returnOnAssets": 0.20075001,
    "operatingMargins": 0.36323002,
@@ -1847,7 +1847,7 @@
   }
  },
  "AMAT": {
-  "fetched": "2026-12-04",
+  "fetched": "2026-12-07",
   "info": {
    "longName": "Applied Materials, Inc.",
    "shortName": "Applied Materials, Inc.",
@@ -1855,14 +1855,14 @@
    "industry": "Semiconductor Equipment & Materials",
    "currency": "USD",
    "financialCurrency": "USD",
-   "currentPrice": 344.08,
-   "regularMarketPrice": 344.08,
-   "previousClose": 331.23,
-   "marketCap": 273061003264,
-   "trailingPE": 26.245613,
-   "forwardPE": 13.893992,
-   "trailingEps": 13.11,
-   "priceToBook": 10.451687,
+   "currentPrice": 321.6,
+   "regularMarketPrice": 321.6,
+   "previousClose": 344.08,
+   "marketCap": 255220940800,
+   "trailingPE": 25.48336,
+   "forwardPE": 12.986248,
+   "trailingEps": 12.62,
+   "priceToBook": 9.768841,
    "returnOnEquity": 0.4337,
    "returnOnAssets": 0.17363001,
    "operatingMargins": 0.32944,
@@ -1880,7 +1880,7 @@
   }
  },
  "AMD": {
-  "fetched": "2026-12-04",
+  "fetched": "2026-12-07",
   "info": {
    "longName": "Advanced Micro Devices, Inc.",
    "shortName": "Advanced Micro Devices, Inc.",
@@ -1888,14 +1888,14 @@
    "industry": "Semiconductors",
    "currency": "USD",
    "financialCurrency": "USD",
-   "currentPrice": 490.43,
-   "regularMarketPrice": 490.43,
-   "previousClose": 457.75,
-   "marketCap": 811693834240,
-   "trailingPE": 104.79274,
-   "forwardPE": 27.804913,
+   "currentPrice": 451.14,
+   "regularMarketPrice": 451.14,
+   "previousClose": 490.488,
+   "marketCap": 746666328064,
+   "trailingPE": 96.397446,
+   "forwardPE": 25.624002,
    "trailingEps": 4.68,
-   "priceToBook": 11.760629,
+   "priceToBook": 10.818446,
    "returnOnEquity": 0.1196,
    "returnOnAssets": 0.05895,
    "operatingMargins": 0.17820999,
@@ -1912,7 +1912,7 @@
   }
  },
  "AMGN": {
-  "fetched": "2026-12-04",
+  "fetched": "2026-12-07",
   "info": {
    "longName": "Amgen Inc.",
    "shortName": "Amgen Inc.",
@@ -1920,14 +1920,14 @@
    "industry": "Drug Manufacturers - General",
    "currency": "USD",
    "financialCurrency": "USD",
-   "currentPrice": 477.52,
-   "regularMarketPrice": 477.52,
-   "previousClose": 482.4,
-   "marketCap": 258296053760,
-   "trailingPE": 27.957846,
-   "forwardPE": 18.969305,
-   "trailingEps": 17.08,
-   "priceToBook": 17.996532,
+   "currentPrice": 485.35,
+   "regularMarketPrice": 485.35,
+   "previousClose": 477.52,
+   "marketCap": 262531399680,
+   "trailingPE": 28.136232,
+   "forwardPE": 19.28035,
+   "trailingEps": 17.25,
+   "priceToBook": 18.291626,
    "returnOnEquity": 0.78353,
    "returnOnAssets": 0.08912,
    "operatingMargins": 0.34120998,
@@ -1941,11 +1941,11 @@
    "freeCashflow": 7376750080,
    "dividendRate": 10.08,
    "trailingAnnualDividendRate": 9.94,
-   "trailingAnnualDividendYield": 0.020605307
+   "trailingAnnualDividendYield": 0.020815881
   }
  },
  "AMZN": {
-  "fetched": "2026-12-04",
+  "fetched": "2026-12-07",
   "info": {
    "longName": "Amazon.com, Inc.",
    "shortName": "Amazon.com, Inc.",
@@ -1953,14 +1953,14 @@
    "industry": "Internet Retail",
    "currency": "USD",
    "financialCurrency": "USD",
-   "currentPrice": 258.78,
-   "regularMarketPrice": 258.78,
-   "previousClose": 262.47,
-   "marketCap": 2798223884288,
-   "trailingPE": 20.919968,
-   "forwardPE": 23.684616,
+   "currentPrice": 254.52,
+   "regularMarketPrice": 254.52,
+   "previousClose": 258.78,
+   "marketCap": 2752159940608,
+   "trailingPE": 20.575586,
+   "forwardPE": 23.294724,
    "trailingEps": 12.37,
-   "priceToBook": 4.5594378,
+   "priceToBook": 4.4843807,
    "returnOnEquity": 0.27416,
    "returnOnAssets": 0.06618,
    "operatingMargins": 0.13087,
@@ -1977,7 +1977,7 @@
   }
  },
  "AVGO": {
-  "fetched": "2026-12-04",
+  "fetched": "2026-12-07",
   "info": {
    "longName": "Broadcom Inc.",
    "shortName": "Broadcom Inc.",
@@ -1985,14 +1985,14 @@
    "industry": "Semiconductors",
    "currency": "USD",
    "financialCurrency": "USD",
-   "currentPrice": 344.08,
-   "regularMarketPrice": 344.08,
-   "previousClose": 340.36,
-   "marketCap": 1642510548992,
-   "trailingPE": 41.706665,
-   "forwardPE": 17.822327,
+   "currentPrice": 317.18,
+   "regularMarketPrice": 317.18,
+   "previousClose": 344.08,
+   "marketCap": 1514099965952,
+   "trailingPE": 38.44606,
+   "forwardPE": 16.428988,
    "trailingEps": 8.25,
-   "priceToBook": 16.477348,
+   "priceToBook": 15.1891575,
    "returnOnEquity": 0.44245,
    "returnOnAssets": 0.15369001,
    "operatingMargins": 0.48815,
@@ -2006,11 +2006,11 @@
    "freeCashflow": 30596499456,
    "dividendRate": 2.6,
    "trailingAnnualDividendRate": 2.6,
-   "trailingAnnualDividendYield": 0.0076389704
+   "trailingAnnualDividendYield": 0.007556382
   }
  },
  "BAC": {
-  "fetched": "2026-12-04",
+  "fetched": "2026-12-07",
   "info": {
    "longName": "Bank of America Corporation",
    "shortName": "Bank of America Corporation",
@@ -2018,14 +2018,14 @@
    "industry": "Banks - Diversified",
    "currency": "USD",
    "financialCurrency": "USD",
-   "currentPrice": 47.49,
-   "regularMarketPrice": 47.49,
-   "previousClose": 48.5,
-   "marketCap": 327690944512,
-   "trailingPE": 11.582928,
-   "forwardPE": 9.182117,
-   "trailingEps": 4.1,
-   "priceToBook": 1.2097822,
+   "currentPrice": 46.8,
+   "regularMarketPrice": 46.8,
+   "previousClose": 47.17,
+   "marketCap": 322929786880,
+   "trailingPE": 11.169451,
+   "forwardPE": 9.048706,
+   "trailingEps": 4.19,
+   "priceToBook": 1.1922047,
    "returnOnEquity": 0.1073,
    "returnOnAssets": 0.00944,
    "operatingMargins": 0.35306,
@@ -2036,11 +2036,11 @@
    "earningsQuarterlyGrowth": -0.168,
    "dividendRate": 1.28,
    "trailingAnnualDividendRate": 1.16,
-   "trailingAnnualDividendYield": 0.023917526
+   "trailingAnnualDividendYield": 0.024591902
   }
  },
  "BRK-B": {
-  "fetched": "2026-12-04",
+  "fetched": "2026-12-07",
   "info": {
    "longName": "Berkshire Hathaway Inc.",
    "shortName": "Berkshire Hathaway Inc. New",
@@ -2048,14 +2048,14 @@
    "industry": "Insurance - Diversified",
    "currency": "USD",
    "financialCurrency": "USD",
-   "currentPrice": 574.46,
-   "regularMarketPrice": 574.46,
-   "previousClose": 575.96,
-   "marketCap": 1220451368960,
-   "trailingPE": 16.118406,
-   "forwardPE": 25.177261,
-   "trailingEps": 35.64,
-   "priceToBook": 0.0010709286,
+   "currentPrice": 581.95,
+   "regularMarketPrice": 581.95,
+   "previousClose": 574.46,
+   "marketCap": 1236364034048,
+   "trailingPE": 16.287434,
+   "forwardPE": 25.505531,
+   "trailingEps": 35.73,
+   "priceToBook": 0.0010848917,
    "returnOnEquity": 0.10574,
    "returnOnAssets": 0.05197,
    "operatingMargins": 0.26602,
@@ -2072,7 +2072,7 @@
   }
  },
  "CAT": {
-  "fetched": "2026-12-04",
+  "fetched": "2026-12-07",
   "info": {
    "longName": "Caterpillar Inc.",
    "shortName": "Caterpillar, Inc.",
@@ -2080,14 +2080,14 @@
    "industry": "Farm & Heavy Construction Machinery",
    "currency": "USD",
    "financialCurrency": "USD",
-   "currentPrice": 596.11,
-   "regularMarketPrice": 596.11,
-   "previousClose": 586.16,
-   "marketCap": 272776462336,
-   "trailingPE": 23.006947,
-   "forwardPE": 18.53543,
-   "trailingEps": 25.91,
-   "priceToBook": 12.697239,
+   "currentPrice": 586.44,
+   "regularMarketPrice": 586.44,
+   "previousClose": 596.11,
+   "marketCap": 268351537152,
+   "trailingPE": 23.0157,
+   "forwardPE": 18.234753,
+   "trailingEps": 25.48,
+   "priceToBook": 12.491266,
    "returnOnEquity": 0.56135,
    "returnOnAssets": 0.09094,
    "operatingMargins": 0.18761,
@@ -2101,11 +2101,11 @@
    "freeCashflow": 3973250048,
    "dividendRate": 6.52,
    "trailingAnnualDividendRate": 6.28,
-   "trailingAnnualDividendYield": 0.010713799
+   "trailingAnnualDividendYield": 0.010534969
   }
  },
  "COST": {
-  "fetched": "2026-12-04",
+  "fetched": "2026-12-07",
   "info": {
    "longName": "Costco Wholesale Corporation",
    "shortName": "Costco Wholesale Corporation",
@@ -2113,14 +2113,14 @@
    "industry": "Discount Stores",
    "currency": "USD",
    "financialCurrency": "USD",
-   "currentPrice": 1095.26,
-   "regularMarketPrice": 1095.26,
-   "previousClose": 1090.29,
-   "marketCap": 485341855744,
-   "trailingPE": 52.885567,
-   "forwardPE": 43.70551,
-   "trailingEps": 20.71,
-   "priceToBook": 13.560064,
+   "currentPrice": 1105.04,
+   "regularMarketPrice": 1105.04,
+   "previousClose": 1095.26,
+   "marketCap": 489675653120,
+   "trailingPE": 53.22929,
+   "forwardPE": 44.099995,
+   "trailingEps": 20.76,
+   "priceToBook": 13.681148,
    "returnOnEquity": 0.28402,
    "returnOnAssets": 0.0866,
    "operatingMargins": 0.03797,
@@ -2134,11 +2134,11 @@
    "freeCashflow": 6752750080,
    "dividendRate": 5.88,
    "trailingAnnualDividendRate": 5.54,
-   "trailingAnnualDividendYield": 0.005081217
+   "trailingAnnualDividendYield": 0.0050581596
   }
  },
  "CRM": {
-  "fetched": "2026-12-04",
+  "fetched": "2026-12-07",
   "info": {
    "longName": "Salesforce, Inc.",
    "shortName": "Salesforce, Inc.",
@@ -2146,32 +2146,32 @@
    "industry": "Software - Application",
    "currency": "USD",
    "financialCurrency": "USD",
-   "currentPrice": 182.88,
-   "regularMarketPrice": 182.88,
-   "previousClose": 192.37,
-   "marketCap": 145572478976,
-   "trailingPE": 16.73193,
-   "forwardPE": 11.406822,
+   "currentPrice": 180.23,
+   "regularMarketPrice": 180.23,
+   "previousClose": 182.88,
+   "marketCap": 143463071744,
+   "trailingPE": 16.489477,
+   "forwardPE": 11.241533,
    "trailingEps": 10.93,
-   "priceToBook": 3.9217706,
-   "returnOnEquity": 0.19381,
-   "returnOnAssets": 0.05704,
-   "operatingMargins": 0.21519,
-   "grossMargins": 0.77282,
-   "profitMargins": 0.2199,
-   "revenueGrowth": 0.108,
-   "earningsGrowth": 1.189,
-   "earningsQuarterlyGrowth": 0.869,
-   "debtToEquity": 110.417,
-   "currentRatio": 0.839,
-   "freeCashflow": 17731874816,
+   "priceToBook": 3.8649426,
+   "returnOnEquity": 0.19033001,
+   "returnOnAssets": 0.059109997,
+   "operatingMargins": 0.21486,
+   "grossMargins": 0.7725,
+   "profitMargins": 0.21209998,
+   "revenueGrowth": 0.134,
+   "earningsGrowth": 0.128,
+   "earningsQuarterlyGrowth": -0.025,
+   "debtToEquity": 103.174,
+   "currentRatio": 0.73,
+   "freeCashflow": 17157874688,
    "dividendRate": 1.76,
    "trailingAnnualDividendRate": 1.712,
-   "trailingAnnualDividendYield": 0.008899516
+   "trailingAnnualDividendYield": 0.0093613295
   }
  },
  "CSCO": {
-  "fetched": "2026-12-04",
+  "fetched": "2026-12-07",
   "info": {
    "longName": "Cisco Systems, Inc.",
    "shortName": "Cisco Systems, Inc.",
@@ -2179,14 +2179,14 @@
    "industry": "Communication Equipment",
    "currency": "USD",
    "financialCurrency": "USD",
-   "currentPrice": 109.06,
-   "regularMarketPrice": 109.06,
-   "previousClose": 101.44,
-   "marketCap": 429963378688,
-   "trailingPE": 29.005318,
-   "forwardPE": 18.00606,
-   "trailingEps": 4.04,
-   "priceToBook": 8.315669,
+   "currentPrice": 109.46,
+   "regularMarketPrice": 109.46,
+   "previousClose": 109.06,
+   "marketCap": 431540371456,
+   "trailingPE": 29.111702,
+   "forwardPE": 18.0721,
+   "trailingEps": 3.76,
+   "priceToBook": 8.3461685,
    "returnOnEquity": 0.3038,
    "returnOnAssets": 0.09077,
    "operatingMargins": 0.27172002,
@@ -2200,11 +2200,11 @@
    "freeCashflow": 10410250240,
    "dividendRate": 1.68,
    "trailingAnnualDividendRate": 1.67,
-   "trailingAnnualDividendYield": 0.016462933
+   "trailingAnnualDividendYield": 0.015312672
   }
  },
  "CVX": {
-  "fetched": "2026-12-04",
+  "fetched": "2026-12-07",
   "info": {
    "longName": "Chevron Corporation",
    "shortName": "Chevron Corporation",
@@ -2212,14 +2212,14 @@
    "industry": "Oil & Gas Integrated",
    "currency": "USD",
    "financialCurrency": "USD",
-   "currentPrice": 212.33,
-   "regularMarketPrice": 212.33,
-   "previousClose": 215.67,
-   "marketCap": 414309679104,
-   "trailingPE": 15.833707,
-   "forwardPE": 12.823556,
+   "currentPrice": 212.31,
+   "regularMarketPrice": 212.31,
+   "previousClose": 212.33,
+   "marketCap": 414270652416,
+   "trailingPE": 15.832214,
+   "forwardPE": 12.822348,
    "trailingEps": 13.41,
-   "priceToBook": 2.13202,
+   "priceToBook": 2.131819,
    "returnOnEquity": 0.13853,
    "returnOnAssets": 0.0647,
    "operatingMargins": 0.15105,
@@ -2233,11 +2233,11 @@
    "freeCashflow": 26048374784,
    "dividendRate": 7.12,
    "trailingAnnualDividendRate": 7.05,
-   "trailingAnnualDividendYield": 0.03268883
+   "trailingAnnualDividendYield": 0.033203032
   }
  },
  "DIS": {
-  "fetched": "2026-12-04",
+  "fetched": "2026-12-07",
   "info": {
    "longName": "The Walt Disney Company",
    "shortName": "Walt Disney Company (The)",
@@ -2245,14 +2245,14 @@
    "industry": "Entertainment",
    "currency": "USD",
    "financialCurrency": "USD",
-   "currentPrice": 129.95,
-   "regularMarketPrice": 129.95,
-   "previousClose": 131.35,
-   "marketCap": 221958455296,
-   "trailingPE": 23.081705,
-   "forwardPE": 15.177013,
-   "trailingEps": 5.57,
-   "priceToBook": 2.0202727,
+   "currentPrice": 130.03,
+   "regularMarketPrice": 130.03,
+   "previousClose": 129.95,
+   "marketCap": 222095097856,
+   "trailingPE": 23.095915,
+   "forwardPE": 15.1863575,
+   "trailingEps": 5.63,
+   "priceToBook": 2.0215166,
    "returnOnEquity": 0.09127,
    "returnOnAssets": 0.0525,
    "operatingMargins": 0.16565001,
@@ -2266,11 +2266,11 @@
    "freeCashflow": 7451375104,
    "dividendRate": 2.0,
    "trailingAnnualDividendRate": 2.0,
-   "trailingAnnualDividendYield": 0.015226494
+   "trailingAnnualDividendYield": 0.015390535
   }
  },
  "GE": {
-  "fetched": "2026-12-04",
+  "fetched": "2026-12-07",
   "info": {
    "longName": "GE Aerospace",
    "shortName": "GE Aerospace",
@@ -2278,14 +2278,14 @@
    "industry": "Aerospace & Defense",
    "currency": "USD",
    "financialCurrency": "USD",
-   "currentPrice": 339.54,
-   "regularMarketPrice": 339.54,
-   "previousClose": 338.16,
-   "marketCap": 350864310272,
-   "trailingPE": 38.627987,
-   "forwardPE": 36.500496,
-   "trailingEps": 8.79,
-   "priceToBook": 20.02477,
+   "currentPrice": 336.82,
+   "regularMarketPrice": 336.82,
+   "previousClose": 339.54,
+   "marketCap": 348053602304,
+   "trailingPE": 38.493713,
+   "forwardPE": 36.208096,
+   "trailingEps": 8.75,
+   "priceToBook": 19.864355,
    "returnOnEquity": 0.50165004,
    "returnOnAssets": 0.050640002,
    "operatingMargins": 0.19681999,
@@ -2299,11 +2299,11 @@
    "freeCashflow": 6332375040,
    "dividendRate": 1.88,
    "trailingAnnualDividendRate": 1.77,
-   "trailingAnnualDividendYield": 0.0052342084
+   "trailingAnnualDividendYield": 0.005212935
   }
  },
  "GOOGL": {
-  "fetched": "2026-12-04",
+  "fetched": "2026-12-07",
   "info": {
    "longName": "Alphabet Inc.",
    "shortName": "Alphabet Inc.",
@@ -2311,14 +2311,14 @@
    "industry": "Internet Content & Information",
    "currency": "USD",
    "financialCurrency": "USD",
-   "currentPrice": 291.71,
-   "regularMarketPrice": 291.71,
-   "previousClose": 291.63,
-   "marketCap": 3586282487808,
-   "trailingPE": 15.232898,
-   "forwardPE": 19.069277,
+   "currentPrice": 285.39,
+   "regularMarketPrice": 285.39,
+   "previousClose": 291.71,
+   "marketCap": 3508584841216,
+   "trailingPE": 14.902873,
+   "forwardPE": 18.656136,
    "trailingEps": 19.15,
-   "priceToBook": 5.437684,
+   "priceToBook": 5.3198752,
    "returnOnEquity": 0.44286,
    "returnOnAssets": 0.12743,
    "operatingMargins": 0.33321,
@@ -2332,11 +2332,11 @@
    "freeCashflow": -1162499968,
    "dividendRate": 0.88,
    "trailingAnnualDividendRate": 0.86,
-   "trailingAnnualDividendYield": 0.0029489421
+   "trailingAnnualDividendYield": 0.0029481335
   }
  },
  "GS": {
-  "fetched": "2026-12-04",
+  "fetched": "2026-12-07",
   "info": {
    "longName": "The Goldman Sachs Group, Inc.",
    "shortName": "Goldman Sachs Group, Inc. (The)",
@@ -2344,14 +2344,14 @@
    "industry": "Capital Markets",
    "currency": "USD",
    "financialCurrency": "USD",
-   "currentPrice": 842.57,
-   "regularMarketPrice": 842.57,
-   "previousClose": 846.95,
-   "marketCap": 243026329600,
-   "trailingPE": 12.1145935,
-   "forwardPE": 11.332602,
+   "currentPrice": 819.5,
+   "regularMarketPrice": 819.5,
+   "previousClose": 842.57,
+   "marketCap": 236372148224,
+   "trailingPE": 11.782889,
+   "forwardPE": 11.022309,
    "trailingEps": 69.55,
-   "priceToBook": 2.2962878,
+   "priceToBook": 2.2334142,
    "returnOnEquity": 0.17712,
    "returnOnAssets": 0.01112,
    "operatingMargins": 0.39498,
@@ -2364,11 +2364,11 @@
    "currentRatio": 1.606,
    "dividendRate": 20.0,
    "trailingAnnualDividendRate": 18.0,
-   "trailingAnnualDividendYield": 0.02125273
+   "trailingAnnualDividendYield": 0.02136321
   }
  },
  "HD": {
-  "fetched": "2026-12-04",
+  "fetched": "2026-12-07",
   "info": {
    "longName": "The Home Depot, Inc.",
    "shortName": "Home Depot, Inc. (The)",
@@ -2376,14 +2376,14 @@
    "industry": "Home Improvement Retail",
    "currency": "USD",
    "financialCurrency": "USD",
-   "currentPrice": 354.87,
-   "regularMarketPrice": 354.87,
-   "previousClose": 354.0,
-   "marketCap": 354107817984,
-   "trailingPE": 24.575485,
-   "forwardPE": 22.635435,
+   "currentPrice": 356.79,
+   "regularMarketPrice": 356.79,
+   "previousClose": 354.87,
+   "marketCap": 356023697408,
+   "trailingPE": 24.70845,
+   "forwardPE": 22.757904,
    "trailingEps": 14.44,
-   "priceToBook": 19.530544,
+   "priceToBook": 19.636213,
    "returnOnEquity": 0.94803,
    "returnOnAssets": 0.1179,
    "operatingMargins": 0.11919,
@@ -2397,11 +2397,11 @@
    "freeCashflow": 11576625152,
    "dividendRate": 9.32,
    "trailingAnnualDividendRate": 2.33,
-   "trailingAnnualDividendYield": 0.0065819207
+   "trailingAnnualDividendYield": 0.0065657846
   }
  },
  "IBM": {
-  "fetched": "2026-12-04",
+  "fetched": "2026-12-07",
   "info": {
    "longName": "International Business Machines Corporation",
    "shortName": "International Business Machines",
@@ -2409,14 +2409,14 @@
    "industry": "Information Technology Services",
    "currency": "USD",
    "financialCurrency": "USD",
-   "currentPrice": 274.67,
-   "regularMarketPrice": 274.67,
-   "previousClose": 252.66,
-   "marketCap": 259596353536,
-   "trailingPE": 21.559656,
-   "forwardPE": 20.741272,
-   "trailingEps": 12.74,
-   "priceToBook": 7.3050537,
+   "currentPrice": 270.61,
+   "regularMarketPrice": 270.61,
+   "previousClose": 274.67,
+   "marketCap": 255759138816,
+   "trailingPE": 23.089588,
+   "forwardPE": 20.434685,
+   "trailingEps": 11.72,
+   "priceToBook": 7.1970744,
    "returnOnEquity": 0.34769002,
    "returnOnAssets": 0.05328,
    "operatingMargins": 0.18383,
@@ -2430,11 +2430,11 @@
    "freeCashflow": 12354875392,
    "dividendRate": 6.76,
    "trailingAnnualDividendRate": 6.74,
-   "trailingAnnualDividendYield": 0.026676165
+   "trailingAnnualDividendYield": 0.024538536
   }
  },
  "INTU": {
-  "fetched": "2026-12-04",
+  "fetched": "2026-12-07",
   "info": {
    "longName": "Intuit Inc.",
    "shortName": "Intuit Inc.",
@@ -2442,14 +2442,14 @@
    "industry": "Software - Application",
    "currency": "USD",
    "financialCurrency": "USD",
-   "currentPrice": 272.51,
-   "regularMarketPrice": 272.51,
-   "previousClose": 276.53,
-   "marketCap": 71798038528,
-   "trailingPE": 15.509961,
-   "forwardPE": 10.52107,
+   "currentPrice": 276.65,
+   "regularMarketPrice": 276.65,
+   "previousClose": 272.51,
+   "marketCap": 72888795136,
+   "trailingPE": 15.745589,
+   "forwardPE": 10.680906,
    "trailingEps": 17.57,
-   "priceToBook": 3.9535458,
+   "priceToBook": 4.0136085,
    "returnOnEquity": 0.25641,
    "returnOnAssets": 0.11833999,
    "operatingMargins": 0.29758,
@@ -2463,11 +2463,11 @@
    "freeCashflow": 6919499776,
    "dividendRate": 5.52,
    "trailingAnnualDividendRate": 4.98,
-   "trailingAnnualDividendYield": 0.018008895
+   "trailingAnnualDividendYield": 0.018274559
   }
  },
  "ISRG": {
-  "fetched": "2026-12-04",
+  "fetched": "2026-12-07",
   "info": {
    "longName": "Intuitive Surgical, Inc.",
    "shortName": "Intuitive Surgical, Inc.",
@@ -2475,14 +2475,14 @@
    "industry": "Medical Instruments & Supplies",
    "currency": "USD",
    "financialCurrency": "USD",
-   "currentPrice": 419.0,
-   "regularMarketPrice": 419.0,
-   "previousClose": 420.49,
-   "marketCap": 145243717632,
-   "trailingPE": 51.664616,
-   "forwardPE": 33.601906,
+   "currentPrice": 421.63,
+   "regularMarketPrice": 421.63,
+   "previousClose": 419.0,
+   "marketCap": 146155388928,
+   "trailingPE": 51.988907,
+   "forwardPE": 33.81282,
    "trailingEps": 8.11,
-   "priceToBook": 9.084405,
+   "priceToBook": 9.141426,
    "returnOnEquity": 0.17932,
    "returnOnAssets": 0.118549995,
    "operatingMargins": 0.31702,
@@ -2498,7 +2498,7 @@
   }
  },
  "JNJ": {
-  "fetched": "2026-12-04",
+  "fetched": "2026-12-07",
   "info": {
    "longName": "Johnson & Johnson",
    "shortName": "Johnson & Johnson",
@@ -2506,14 +2506,14 @@
    "industry": "Drug Manufacturers - General",
    "currency": "USD",
    "financialCurrency": "USD",
-   "currentPrice": 264.38,
-   "regularMarketPrice": 264.38,
-   "previousClose": 267.53,
-   "marketCap": 636444737536,
-   "trailingPE": 40.611366,
-   "forwardPE": 22.866365,
-   "trailingEps": 6.51,
-   "priceToBook": 7.805728,
+   "currentPrice": 268.29,
+   "regularMarketPrice": 268.29,
+   "previousClose": 264.38,
+   "marketCap": 645857280000,
+   "trailingPE": 40.711685,
+   "forwardPE": 23.204544,
+   "trailingEps": 6.59,
+   "priceToBook": 7.9211698,
    "returnOnEquity": 0.20018,
    "returnOnAssets": 0.0846,
    "operatingMargins": 0.26588,
@@ -2527,11 +2527,11 @@
    "freeCashflow": 18501875712,
    "dividendRate": 5.36,
    "trailingAnnualDividendRate": 5.28,
-   "trailingAnnualDividendYield": 0.019736106
+   "trailingAnnualDividendYield": 0.019971253
   }
  },
  "JPM": {
-  "fetched": "2026-12-04",
+  "fetched": "2026-12-07",
   "info": {
    "longName": "JPMorgan Chase & Co.",
    "shortName": "JP Morgan Chase & Co.",
@@ -2539,14 +2539,14 @@
    "industry": "Banks - Diversified",
    "currency": "USD",
    "financialCurrency": "USD",
-   "currentPrice": 320.91,
-   "regularMarketPrice": 320.91,
-   "previousClose": 325.1,
-   "marketCap": 852211662848,
-   "trailingPE": 13.638334,
-   "forwardPE": 12.5027075,
-   "trailingEps": 23.53,
-   "priceToBook": 2.4256787,
+   "currentPrice": 317.85,
+   "regularMarketPrice": 317.85,
+   "previousClose": 320.91,
+   "marketCap": 844085526528,
+   "trailingPE": 13.332634,
+   "forwardPE": 12.38349,
+   "trailingEps": 23.84,
+   "priceToBook": 2.402549,
    "returnOnEquity": 0.18013,
    "returnOnAssets": 0.01367,
    "operatingMargins": 0.44787997,
@@ -2557,11 +2557,11 @@
    "earningsQuarterlyGrowth": 0.063,
    "dividendRate": 6.6,
    "trailingAnnualDividendRate": 6.15,
-   "trailingAnnualDividendYield": 0.018917257
+   "trailingAnnualDividendYield": 0.019164251
   }
  },
  "KO": {
-  "fetched": "2026-12-04",
+  "fetched": "2026-12-07",
   "info": {
    "longName": "The Coca-Cola Company",
    "shortName": "Coca-Cola Company (The)",
@@ -2569,14 +2569,14 @@
    "industry": "Beverages - Non-Alcoholic",
    "currency": "USD",
    "financialCurrency": "USD",
-   "currentPrice": 94.85,
-   "regularMarketPrice": 94.85,
-   "previousClose": 94.58,
-   "marketCap": 408035426304,
-   "trailingPE": 27.97935,
-   "forwardPE": 26.84201,
+   "currentPrice": 95.72,
+   "regularMarketPrice": 95.72,
+   "previousClose": 94.85,
+   "marketCap": 411778088960,
+   "trailingPE": 28.235989,
+   "forwardPE": 27.088217,
    "trailingEps": 3.39,
-   "priceToBook": 10.918613,
+   "priceToBook": 11.018764,
    "returnOnEquity": 0.40592998,
    "returnOnAssets": 0.09594,
    "operatingMargins": 0.32172,
@@ -2590,11 +2590,11 @@
    "freeCashflow": 4349000192,
    "dividendRate": 2.12,
    "trailingAnnualDividendRate": 2.1,
-   "trailingAnnualDividendYield": 0.022203425
+   "trailingAnnualDividendYield": 0.022140222
   }
  },
  "LIN": {
-  "fetched": "2026-12-04",
+  "fetched": "2026-12-07",
   "info": {
    "longName": "Linde plc",
    "shortName": "Linde plc",
@@ -2602,14 +2602,14 @@
    "industry": "Specialty Chemicals",
    "currency": "USD",
    "financialCurrency": "USD",
-   "currentPrice": 528.14,
-   "regularMarketPrice": 528.14,
-   "previousClose": 521.56,
-   "marketCap": 242460508160,
-   "trailingPE": 35.069057,
-   "forwardPE": 26.9888,
+   "currentPrice": 528.92,
+   "regularMarketPrice": 528.92,
+   "previousClose": 528.14,
+   "marketCap": 242818580480,
+   "trailingPE": 35.12085,
+   "forwardPE": 27.028658,
    "trailingEps": 15.06,
-   "priceToBook": 6.1503882,
+   "priceToBook": 6.1594715,
    "returnOnEquity": 0.17723,
    "returnOnAssets": 0.071729995,
    "operatingMargins": 0.27565,
@@ -2623,11 +2623,11 @@
    "freeCashflow": 4192624896,
    "dividendRate": 6.4,
    "trailingAnnualDividendRate": 6.3,
-   "trailingAnnualDividendYield": 0.012079148
+   "trailingAnnualDividendYield": 0.011928655
   }
  },
  "LLY": {
-  "fetched": "2026-12-04",
+  "fetched": "2026-12-07",
   "info": {
    "longName": "Eli Lilly and Company",
    "shortName": "Eli Lilly and Company",
@@ -2635,14 +2635,14 @@
    "industry": "Drug Manufacturers - General",
    "currency": "USD",
    "financialCurrency": "USD",
-   "currentPrice": 1390.95,
-   "regularMarketPrice": 1390.95,
-   "previousClose": 1410.55,
-   "marketCap": 1238981804032,
-   "trailingPE": 45.785057,
-   "forwardPE": 27.232107,
-   "trailingEps": 30.38,
-   "priceToBook": 30.782082,
+   "currentPrice": 1424.07,
+   "regularMarketPrice": 1424.07,
+   "previousClose": 1390.95,
+   "marketCap": 1268483227648,
+   "trailingPE": 46.22103,
+   "forwardPE": 27.877607,
+   "trailingEps": 30.81,
+   "priceToBook": 31.515036,
    "returnOnEquity": 0.86024004,
    "returnOnAssets": 0.21062,
    "operatingMargins": 0.51254004,
@@ -2656,11 +2656,11 @@
    "freeCashflow": 9343699968,
    "dividendRate": 6.92,
    "trailingAnnualDividendRate": 6.69,
-   "trailingAnnualDividendYield": 0.0047428305
+   "trailingAnnualDividendYield": 0.0048096627
   }
  },
  "MA": {
-  "fetched": "2026-12-04",
+  "fetched": "2026-12-07",
   "info": {
    "longName": "Mastercard Incorporated",
    "shortName": "Mastercard Incorporated",
@@ -2668,14 +2668,14 @@
    "industry": "Credit Services",
    "currency": "USD",
    "financialCurrency": "USD",
-   "currentPrice": 666.83,
-   "regularMarketPrice": 666.83,
-   "previousClose": 672.19,
-   "marketCap": 580926373888,
-   "trailingPE": 34.894295,
-   "forwardPE": 28.791134,
+   "currentPrice": 668.06,
+   "regularMarketPrice": 668.06,
+   "previousClose": 666.83,
+   "marketCap": 581997953024,
+   "trailingPE": 34.95866,
+   "forwardPE": 28.84424,
    "trailingEps": 19.11,
-   "priceToBook": 86.12037,
+   "priceToBook": 86.27922,
    "returnOnEquity": 2.31366,
    "returnOnAssets": 0.24451,
    "operatingMargins": 0.60069,
@@ -2689,11 +2689,11 @@
    "freeCashflow": 16629250048,
    "dividendRate": 4.0,
    "trailingAnnualDividendRate": 3.48,
-   "trailingAnnualDividendYield": 0.0051771076
+   "trailingAnnualDividendYield": 0.0052187215
   }
  },
  "MCD": {
-  "fetched": "2026-12-04",
+  "fetched": "2026-12-07",
   "info": {
    "longName": "McDonald's Corporation",
    "shortName": "McDonald's Corporation",
@@ -2701,14 +2701,14 @@
    "industry": "Restaurants",
    "currency": "USD",
    "financialCurrency": "USD",
-   "currentPrice": 281.0,
-   "regularMarketPrice": 281.0,
-   "previousClose": 278.6,
-   "marketCap": 198325518336,
-   "trailingPE": 22.039215,
-   "forwardPE": 20.600101,
-   "trailingEps": 12.75,
-   "priceToBook": -578.1893,
+   "currentPrice": 284.64,
+   "regularMarketPrice": 284.64,
+   "previousClose": 281.0,
+   "marketCap": 200894578688,
+   "trailingPE": 22.518988,
+   "forwardPE": 20.866951,
+   "trailingEps": 12.64,
+   "priceToBook": -585.679,
    "returnOnAssets": 0.13194999,
    "operatingMargins": 0.46077,
    "grossMargins": 0.5762,
@@ -2720,11 +2720,11 @@
    "freeCashflow": 5669749760,
    "dividendRate": 7.72,
    "trailingAnnualDividendRate": 7.44,
-   "trailingAnnualDividendYield": 0.026704952
+   "trailingAnnualDividendYield": 0.02647687
   }
  },
  "META": {
-  "fetched": "2026-12-04",
+  "fetched": "2026-12-07",
   "info": {
    "longName": "Meta Platforms, Inc.",
    "shortName": "Meta Platforms, Inc.",
@@ -2732,14 +2732,14 @@
    "industry": "Internet Content & Information",
    "currency": "USD",
    "financialCurrency": "USD",
-   "currentPrice": 627.51,
-   "regularMarketPrice": 627.51,
-   "previousClose": 646.3,
-   "marketCap": 1604066869248,
-   "trailingPE": 20.70307,
-   "forwardPE": 17.647516,
+   "currentPrice": 625.7,
+   "regularMarketPrice": 625.7,
+   "previousClose": 627.51,
+   "marketCap": 1599440158720,
+   "trailingPE": 20.643353,
+   "forwardPE": 17.596613,
    "trailingEps": 30.31,
-   "priceToBook": 5.888408,
+   "priceToBook": 5.8714237,
    "returnOnEquity": 0.32264,
    "returnOnAssets": 0.14577,
    "operatingMargins": 0.37777,
@@ -2753,11 +2753,11 @@
    "freeCashflow": 16848499712,
    "dividendRate": 2.1,
    "trailingAnnualDividendRate": 2.1,
-   "trailingAnnualDividendYield": 0.003249265
+   "trailingAnnualDividendYield": 0.00334656
   }
  },
  "MRK": {
-  "fetched": "2026-12-04",
+  "fetched": "2026-12-07",
   "info": {
    "longName": "Merck & Co., Inc.",
    "shortName": "Merck & Company, Inc.",
@@ -2765,14 +2765,14 @@
    "industry": "Drug Manufacturers - General",
    "currency": "USD",
    "financialCurrency": "USD",
-   "currentPrice": 142.75,
-   "regularMarketPrice": 142.75,
-   "previousClose": 142.72,
-   "marketCap": 351913836544,
-   "trailingPE": 144.19193,
-   "forwardPE": 15.923088,
+   "currentPrice": 144.56,
+   "regularMarketPrice": 144.56,
+   "previousClose": 142.75,
+   "marketCap": 356375920640,
+   "trailingPE": 146.0202,
+   "forwardPE": 16.124985,
    "trailingEps": 0.99,
-   "priceToBook": 7.8438377,
+   "priceToBook": 7.9432936,
    "returnOnEquity": 0.05057,
    "returnOnAssets": 0.11289,
    "operatingMargins": 0.35161,
@@ -2786,11 +2786,11 @@
    "freeCashflow": 14024250368,
    "dividendRate": 3.52,
    "trailingAnnualDividendRate": 3.36,
-   "trailingAnnualDividendYield": 0.0235426
+   "trailingAnnualDividendYield": 0.023537653
   }
  },
  "MSFT": {
-  "fetched": "2026-12-04",
+  "fetched": "2026-12-07",
   "info": {
    "longName": "Microsoft Corporation",
    "shortName": "Microsoft Corporation",
@@ -2798,14 +2798,14 @@
    "industry": "Software - Infrastructure",
    "currency": "USD",
    "financialCurrency": "USD",
-   "currentPrice": 467.11,
-   "regularMarketPrice": 467.11,
-   "previousClose": 476.54,
-   "marketCap": 3468849577984,
-   "trailingPE": 24.379436,
-   "forwardPE": 19.27991,
+   "currentPrice": 450.0,
+   "regularMarketPrice": 450.0,
+   "previousClose": 467.11,
+   "marketCap": 3341787594752,
+   "trailingPE": 23.486431,
+   "forwardPE": 18.573696,
    "trailingEps": 19.16,
-   "priceToBook": 7.373364,
+   "priceToBook": 7.1032815,
    "returnOnEquity": 0.34221,
    "returnOnAssets": 0.14408,
    "operatingMargins": 0.47104,
@@ -2819,11 +2819,11 @@
    "freeCashflow": 2994125056,
    "dividendRate": 3.92,
    "trailingAnnualDividendRate": 3.71,
-   "trailingAnnualDividendYield": 0.0077852854
+   "trailingAnnualDividendYield": 0.007942455
   }
  },
  "NFLX": {
-  "fetched": "2026-12-04",
+  "fetched": "2026-12-07",
   "info": {
    "longName": "Netflix, Inc.",
    "shortName": "Netflix, Inc.",
@@ -2831,14 +2831,14 @@
    "industry": "Entertainment",
    "currency": "USD",
    "financialCurrency": "USD",
-   "currentPrice": 59.78,
-   "regularMarketPrice": 59.78,
-   "previousClose": 60.2,
-   "marketCap": 245476163584,
-   "trailingPE": 17.377907,
-   "forwardPE": 15.861686,
-   "trailingEps": 3.44,
-   "priceToBook": 8.381941,
+   "currentPrice": 57.98,
+   "regularMarketPrice": 57.98,
+   "previousClose": 59.78,
+   "marketCap": 238084784128,
+   "trailingPE": 16.757225,
+   "forwardPE": 15.384085,
+   "trailingEps": 3.46,
+   "priceToBook": 8.129557,
    "returnOnEquity": 0.53463,
    "returnOnAssets": 0.17124,
    "operatingMargins": 0.31296,
@@ -2855,7 +2855,7 @@
   }
  },
  "NOW": {
-  "fetched": "2026-12-04",
+  "fetched": "2026-12-07",
   "info": {
    "longName": "ServiceNow, Inc.",
    "shortName": "ServiceNow, Inc.",
@@ -2863,14 +2863,14 @@
    "industry": "Software - Application",
    "currency": "USD",
    "financialCurrency": "USD",
-   "currentPrice": 87.75,
-   "regularMarketPrice": 87.75,
-   "previousClose": 90.04,
-   "marketCap": 91077214208,
-   "trailingPE": 63.129498,
-   "forwardPE": 18.261505,
+   "currentPrice": 84.46,
+   "regularMarketPrice": 84.46,
+   "previousClose": 87.75,
+   "marketCap": 87662469120,
+   "trailingPE": 60.76259,
+   "forwardPE": 17.576828,
    "trailingEps": 1.39,
-   "priceToBook": 6.954351,
+   "priceToBook": 6.693612,
    "returnOnEquity": 0.11846,
    "returnOnAssets": 0.045879997,
    "operatingMargins": 0.12753999,
@@ -2887,7 +2887,7 @@
   }
  },
  "NVDA": {
-  "fetched": "2026-12-04",
+  "fetched": "2026-12-07",
   "info": {
    "longName": "NVIDIA Corporation",
    "shortName": "NVIDIA Corporation",
@@ -2895,14 +2895,14 @@
    "industry": "Semiconductors",
    "currency": "USD",
    "financialCurrency": "USD",
-   "currentPrice": 150.57,
-   "regularMarketPrice": 150.57,
-   "previousClose": 151.72,
-   "marketCap": 3635813810176,
-   "trailingPE": 16.295456,
-   "forwardPE": 9.067598,
-   "trailingEps": 9.24,
-   "priceToBook": 13.611463,
+   "currentPrice": 138.81,
+   "regularMarketPrice": 138.81,
+   "previousClose": 150.57,
+   "marketCap": 3351845011456,
+   "trailingPE": 14.909774,
+   "forwardPE": 8.359389,
+   "trailingEps": 9.31,
+   "priceToBook": 12.548364,
    "returnOnEquity": 1.17364,
    "returnOnAssets": 0.56036,
    "operatingMargins": 0.66082,
@@ -2916,11 +2916,11 @@
    "freeCashflow": 99241377792,
    "dividendRate": 1.0,
    "trailingAnnualDividendRate": 0.52,
-   "trailingAnnualDividendYield": 0.003427366
+   "trailingAnnualDividendYield": 0.003453543
   }
  },
  "ORCL": {
-  "fetched": "2026-12-04",
+  "fetched": "2026-12-07",
   "info": {
    "longName": "Oracle Corporation",
    "shortName": "Oracle Corporation",
@@ -2928,14 +2928,14 @@
    "industry": "Software - Infrastructure",
    "currency": "USD",
    "financialCurrency": "USD",
-   "currentPrice": 107.69,
-   "regularMarketPrice": 107.69,
-   "previousClose": 107.19,
-   "marketCap": 335745974272,
-   "trailingPE": 16.800312,
-   "forwardPE": 9.737938,
-   "trailingEps": 6.41,
-   "priceToBook": 5.26756,
+   "currentPrice": 97.52,
+   "regularMarketPrice": 97.52,
+   "previousClose": 107.69,
+   "marketCap": 304038871040,
+   "trailingPE": 15.285266,
+   "forwardPE": 8.818308,
+   "trailingEps": 6.38,
+   "priceToBook": 4.7701035,
    "returnOnEquity": 0.41192,
    "returnOnAssets": 0.06357,
    "operatingMargins": 0.34272,
@@ -2949,11 +2949,11 @@
    "freeCashflow": -45853626368,
    "dividendRate": 2.0,
    "trailingAnnualDividendRate": 2.0,
-   "trailingAnnualDividendYield": 0.018658457
+   "trailingAnnualDividendYield": 0.018571826
   }
  },
  "PEP": {
-  "fetched": "2026-12-04",
+  "fetched": "2026-12-07",
   "info": {
    "longName": "PepsiCo, Inc.",
    "shortName": "Pepsico, Inc.",
@@ -2961,14 +2961,14 @@
    "industry": "Beverages - Non-Alcoholic",
    "currency": "USD",
    "financialCurrency": "USD",
-   "currentPrice": 139.51,
-   "regularMarketPrice": 139.51,
-   "previousClose": 141.37,
-   "marketCap": 190116003840,
-   "trailingPE": 17.771975,
-   "forwardPE": 16.23835,
-   "trailingEps": 7.85,
-   "priceToBook": 8.536376,
+   "currentPrice": 138.17,
+   "regularMarketPrice": 138.17,
+   "previousClose": 138.03,
+   "marketCap": 188289941504,
+   "trailingPE": 17.379875,
+   "forwardPE": 16.08238,
+   "trailingEps": 7.95,
+   "priceToBook": 8.454384,
    "returnOnEquity": 0.52187,
    "returnOnAssets": 0.09017,
    "operatingMargins": 0.16046,
@@ -2982,11 +2982,11 @@
    "freeCashflow": 9044249600,
    "dividendRate": 5.92,
    "trailingAnnualDividendRate": 5.805,
-   "trailingAnnualDividendYield": 0.04106246
+   "trailingAnnualDividendYield": 0.042056073
   }
  },
  "PG": {
-  "fetched": "2026-12-04",
+  "fetched": "2026-12-07",
   "info": {
    "longName": "The Procter & Gamble Company",
    "shortName": "Procter & Gamble Company (The)",
@@ -2994,14 +2994,14 @@
    "industry": "Household & Personal Products",
    "currency": "USD",
    "financialCurrency": "USD",
-   "currentPrice": 175.15,
-   "regularMarketPrice": 175.15,
-   "previousClose": 174.32,
-   "marketCap": 405959671808,
-   "trailingPE": 26.259369,
-   "forwardPE": 23.549103,
-   "trailingEps": 6.67,
-   "priceToBook": 7.469402,
+   "currentPrice": 175.88,
+   "regularMarketPrice": 175.88,
+   "previousClose": 175.15,
+   "marketCap": 407651680256,
+   "trailingPE": 26.487953,
+   "forwardPE": 23.647255,
+   "trailingEps": 6.64,
+   "priceToBook": 7.5005336,
    "returnOnEquity": 0.29609,
    "returnOnAssets": 0.104890004,
    "operatingMargins": 0.24885,
@@ -3015,11 +3015,11 @@
    "freeCashflow": 12652999680,
    "dividendRate": 4.35,
    "trailingAnnualDividendRate": 4.291,
-   "trailingAnnualDividendYield": 0.024615647
+   "trailingAnnualDividendYield": 0.024499001
   }
  },
  "QCOM": {
-  "fetched": "2026-12-04",
+  "fetched": "2026-12-07",
   "info": {
    "longName": "QUALCOMM Incorporated",
    "shortName": "QUALCOMM Incorporated",
@@ -3027,14 +3027,14 @@
    "industry": "Semiconductors",
    "currency": "USD",
    "financialCurrency": "USD",
-   "currentPrice": 169.03,
-   "regularMarketPrice": 169.03,
-   "previousClose": 165.68,
-   "marketCap": 180862091264,
-   "trailingPE": 13.113266,
-   "forwardPE": 13.875731,
-   "trailingEps": 12.89,
-   "priceToBook": 5.9603653,
+   "currentPrice": 161.97,
+   "regularMarketPrice": 161.97,
+   "previousClose": 169.03,
+   "marketCap": 173307904000,
+   "trailingPE": 12.753544,
+   "forwardPE": 13.338516,
+   "trailingEps": 12.7,
+   "priceToBook": 5.7114143,
    "returnOnEquity": 0.52814996,
    "returnOnAssets": 0.10126001,
    "operatingMargins": 0.20849001,
@@ -3046,11 +3046,11 @@
    "freeCashflow": 9107125248,
    "dividendRate": 3.68,
    "trailingAnnualDividendRate": 3.62,
-   "trailingAnnualDividendYield": 0.02184935
+   "trailingAnnualDividendYield": 0.021416316
   }
  },
  "TMO": {
-  "fetched": "2026-12-04",
+  "fetched": "2026-12-07",
   "info": {
    "longName": "Thermo Fisher Scientific Inc.",
    "shortName": "Thermo Fisher Scientific Inc",
@@ -3058,14 +3058,14 @@
    "industry": "Diagnostics & Research",
    "currency": "USD",
    "financialCurrency": "USD",
-   "currentPrice": 694.51,
-   "regularMarketPrice": 694.51,
-   "previousClose": 702.5,
-   "marketCap": 257326989312,
-   "trailingPE": 36.630276,
-   "forwardPE": 24.99453,
+   "currentPrice": 705.92,
+   "regularMarketPrice": 705.92,
+   "previousClose": 694.51,
+   "marketCap": 261554552832,
+   "trailingPE": 37.232067,
+   "forwardPE": 25.40516,
    "trailingEps": 18.96,
-   "priceToBook": 4.6990805,
+   "priceToBook": 4.776281,
    "returnOnEquity": 0.13379,
    "returnOnAssets": 0.05193,
    "operatingMargins": 0.19062,
@@ -3079,11 +3079,11 @@
    "freeCashflow": 6441625088,
    "dividendRate": 1.88,
    "trailingAnnualDividendRate": 1.84,
-   "trailingAnnualDividendYield": 0.0026192171
+   "trailingAnnualDividendYield": 0.0026493499
   }
  },
  "TSLA": {
-  "fetched": "2026-12-04",
+  "fetched": "2026-12-07",
   "info": {
    "longName": "Tesla, Inc.",
    "shortName": "Tesla, Inc.",
@@ -3091,14 +3091,14 @@
    "industry": "Auto Manufacturers",
    "currency": "USD",
    "financialCurrency": "USD",
-   "currentPrice": 424.76,
-   "regularMarketPrice": 424.76,
-   "previousClose": 424.59,
-   "marketCap": 1678973468672,
-   "trailingPE": 466.76923,
-   "forwardPE": 196.7192,
+   "currentPrice": 410.65,
+   "regularMarketPrice": 410.65,
+   "previousClose": 424.76,
+   "marketCap": 1623200104448,
+   "trailingPE": 451.2637,
+   "forwardPE": 190.18442,
    "trailingEps": 0.91,
-   "priceToBook": 18.804676,
+   "priceToBook": 18.180008,
    "returnOnEquity": 0.03844,
    "returnOnAssets": 0.01512,
    "operatingMargins": 0.03403,
@@ -3115,7 +3115,7 @@
   }
  },
  "TXN": {
-  "fetched": "2026-12-04",
+  "fetched": "2026-12-07",
   "info": {
    "longName": "Texas Instruments Incorporated",
    "shortName": "Texas Instruments Incorporated",
@@ -3123,14 +3123,14 @@
    "industry": "Semiconductors",
    "currency": "USD",
    "financialCurrency": "USD",
-   "currentPrice": 294.63,
-   "regularMarketPrice": 294.63,
-   "previousClose": 284.85,
-   "marketCap": 269224148992,
-   "trailingPE": 36.96738,
-   "forwardPE": 25.051634,
-   "trailingEps": 7.97,
-   "priceToBook": 14.036685,
+   "currentPrice": 282.19,
+   "regularMarketPrice": 282.19,
+   "previousClose": 294.63,
+   "marketCap": 257856847872,
+   "trailingPE": 36.600517,
+   "forwardPE": 23.993893,
+   "trailingEps": 7.71,
+   "priceToBook": 13.444021,
    "returnOnEquity": 0.39723998,
    "returnOnAssets": 0.14847,
    "operatingMargins": 0.41091,
@@ -3144,11 +3144,11 @@
    "freeCashflow": 4778625024,
    "dividendRate": 6.08,
    "trailingAnnualDividendRate": 5.68,
-   "trailingAnnualDividendYield": 0.019940319
+   "trailingAnnualDividendYield": 0.019278416
   }
  },
  "UBER": {
-  "fetched": "2026-12-04",
+  "fetched": "2026-12-07",
   "info": {
    "longName": "Uber Technologies, Inc.",
    "shortName": "Uber Technologies, Inc.",
@@ -3156,14 +3156,14 @@
    "industry": "Software - Application",
    "currency": "USD",
    "financialCurrency": "USD",
-   "currentPrice": 65.34,
-   "regularMarketPrice": 65.34,
-   "previousClose": 66.13,
-   "marketCap": 133417615360,
-   "trailingPE": 38.43529,
-   "forwardPE": 14.837792,
+   "currentPrice": 64.56,
+   "regularMarketPrice": 64.56,
+   "previousClose": 65.34,
+   "marketCap": 131824934912,
+   "trailingPE": 37.976467,
+   "forwardPE": 14.6606655,
    "trailingEps": 1.7,
-   "priceToBook": 4.817518,
+   "priceToBook": 4.760009,
    "returnOnEquity": 0.123339996,
    "returnOnAssets": 0.06542,
    "operatingMargins": 0.12444,
@@ -3180,7 +3180,7 @@
   }
  },
  "UNH": {
-  "fetched": "2026-12-04",
+  "fetched": "2026-12-07",
   "info": {
    "longName": "UnitedHealth Group Incorporated",
    "shortName": "UnitedHealth Group Incorporated",
@@ -3188,14 +3188,14 @@
    "industry": "Healthcare Plans",
    "currency": "USD",
    "financialCurrency": "USD",
-   "currentPrice": 362.97,
-   "regularMarketPrice": 362.97,
-   "previousClose": 359.25,
-   "marketCap": 325229314048,
-   "trailingPE": 20.506779,
-   "forwardPE": 15.467344,
-   "trailingEps": 17.7,
-   "priceToBook": 3.3153396,
+   "currentPrice": 362.16,
+   "regularMarketPrice": 362.16,
+   "previousClose": 362.97,
+   "marketCap": 324503535616,
+   "trailingPE": 20.671232,
+   "forwardPE": 15.432828,
+   "trailingEps": 17.52,
+   "priceToBook": 3.307941,
    "returnOnEquity": 0.15773,
    "returnOnAssets": 0.05243,
    "operatingMargins": 0.058530003,
@@ -3209,11 +3209,11 @@
    "freeCashflow": 26501249024,
    "dividendRate": 9.28,
    "trailingAnnualDividendRate": 9.06,
-   "trailingAnnualDividendYield": 0.025219208
+   "trailingAnnualDividendYield": 0.024960741
   }
  },
  "V": {
-  "fetched": "2026-12-04",
+  "fetched": "2026-12-07",
   "info": {
    "longName": "Visa Inc.",
    "shortName": "Visa Inc.",
@@ -3221,14 +3221,14 @@
    "industry": "Credit Services",
    "currency": "USD",
    "financialCurrency": "USD",
-   "currentPrice": 430.33,
-   "regularMarketPrice": 430.33,
-   "previousClose": 433.11,
-   "marketCap": 802909716480,
-   "trailingPE": 34.929382,
-   "forwardPE": 25.106182,
+   "currentPrice": 430.97,
+   "regularMarketPrice": 430.97,
+   "previousClose": 430.33,
+   "marketCap": 804103847936,
+   "trailingPE": 34.98133,
+   "forwardPE": 25.14352,
    "trailingEps": 12.32,
-   "priceToBook": 22.451609,
+   "priceToBook": 22.485,
    "returnOnEquity": 0.63507,
    "returnOnAssets": 0.19613001,
    "operatingMargins": 0.66306996,
@@ -3242,11 +3242,11 @@
    "freeCashflow": 20983375872,
    "dividendRate": 3.12,
    "trailingAnnualDividendRate": 2.79,
-   "trailingAnnualDividendYield": 0.0064417818
+   "trailingAnnualDividendYield": 0.0064833965
   }
  },
  "WMT": {
-  "fetched": "2026-12-04",
+  "fetched": "2026-12-07",
   "info": {
    "longName": "Walmart Inc.",
    "shortName": "Walmart Inc.",
@@ -3254,14 +3254,14 @@
    "industry": "Discount Stores",
    "currency": "USD",
    "financialCurrency": "USD",
-   "currentPrice": 126.04,
-   "regularMarketPrice": 126.04,
-   "previousClose": 126.64,
-   "marketCap": 998044008448,
-   "trailingPE": 45.666668,
-   "forwardPE": 39.04222,
+   "currentPrice": 126.76,
+   "regularMarketPrice": 126.76,
+   "previousClose": 126.04,
+   "marketCap": 1003745312768,
+   "trailingPE": 45.927536,
+   "forwardPE": 39.265247,
    "trailingEps": 2.76,
-   "priceToBook": 10.189991,
+   "priceToBook": 10.248201,
    "returnOnEquity": 0.20552999,
    "returnOnAssets": 0.06321,
    "operatingMargins": 0.04073,
@@ -3275,11 +3275,11 @@
    "freeCashflow": 4599124992,
    "dividendRate": 0.99,
    "trailingAnnualDividendRate": 0.965,
-   "trailingAnnualDividendYield": 0.007620025
+   "trailingAnnualDividendYield": 0.0076562995
   }
  },
  "XOM": {
-  "fetched": "2026-12-04",
+  "fetched": "2026-12-07",
   "info": {
    "longName": "ExxonMobil Holdings Corporation",
    "shortName": "ExxonMobil Holdings Corporation",
@@ -3287,14 +3287,14 @@
    "industry": "Oil & Gas Integrated",
    "currency": "USD",
    "financialCurrency": "USD",
-   "currentPrice": 161.37,
-   "regularMarketPrice": 161.37,
-   "previousClose": 163.06,
-   "marketCap": 658264096768,
-   "trailingPE": 16.60185,
-   "forwardPE": 12.924861,
+   "currentPrice": 162.3,
+   "regularMarketPrice": 162.3,
+   "previousClose": 161.37,
+   "marketCap": 662057844736,
+   "trailingPE": 16.69753,
+   "forwardPE": 12.99935,
    "trailingEps": 9.72,
-   "priceToBook": 2.4766333,
+   "priceToBook": 2.4909067,
    "returnOnEquity": 0.15528,
    "returnOnAssets": 0.06753,
    "operatingMargins": 0.12875,
@@ -3308,7 +3308,7 @@
    "freeCashflow": 28318750720,
    "dividendRate": 4.28,
    "trailingAnnualDividendRate": 4.12,
-   "trailingAnnualDividendYield": 0.025266772
+   "trailingAnnualDividendYield": 0.025531387
   }
  }
 }
