@@ -518,6 +518,14 @@ def test_news_scoring():
     assert score_items([], "台積電", "2330", now)["score"] is None
     # 公司名稱裡的關鍵字不算:旺宏的「旺」、合作金庫的「合作」
     assert score_items([{"title": "合作金庫 董事會今召開", "source": "", "link": "", "time": ""}], "合作金庫", "5880", now)["pos"] == 0
+    # 同名排除、別名、報價頁
+    t = lambda x: {"title": x, "source": "", "link": "", "time": ""}
+    yy = score_items([t("王陽明新片殺青"), t("陽明交大合併五年"), t("陽明 外資買超 股價走揚"), t("陽明(2609) 個股概覽"),
+                      t("貨櫃三雄 長榮、萬海、陽明 運價回升")], "陽明", "2609", now, exclude=("王陽明", "陽明交大"))
+    assert yy["count"] == 2 and yy["pos"] == 2
+    assert score_items([t("和泰 11 月掛牌數成長")], "和泰車", "2207", now, aliases=("和泰",))["count"] == 1
+    assert score_items([t("長榮航 外籍機師爭議")], "長榮", "2603", now, exclude=("長榮航",))["count"] == 0
+    assert "%22%E5%92%8C%E6%B3%B0%22" in search_url("和泰車", "2207", 3, ("和泰",))     # "和泰" 在查詢裡
     assert "when%3A3d" in search_url("台積電", "2330", 3) and "ceid=TW%3Azh-Hant" in search_url("台積電", "2330", 3)
 
 

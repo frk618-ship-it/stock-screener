@@ -290,7 +290,9 @@ def attach_news(cfg: Config, markets: list[dict], extra_rows: dict[str, list[dic
         if m["key"] not in want:
             continue
         rows = m["rows"] + [r for r in extra_rows.get(m["key"], []) if r not in m["rows"]]
-        got = (fetch or fetch_news)({r["symbol"]: r["name"] for r in rows}, days=int(cfg.news.get("days", 3)))
+        kw = {"aliases": {str(k): v for k, v in (cfg.news.get("aliases") or {}).items()},
+              "exclude": {str(k): v for k, v in (cfg.news.get("exclude") or {}).items()}} if fetch is None else {}
+        got = (fetch or fetch_news)({r["symbol"]: r["name"] for r in rows}, days=int(cfg.news.get("days", 3)), **kw)
         for r in rows:
             if r["symbol"] in got:
                 r["news"] = got[r["symbol"]]
