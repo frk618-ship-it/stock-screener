@@ -33,6 +33,7 @@ class Config:
     fundamentals_max_age_days: int = 3
     filters: dict = field(default_factory=dict)
     us_aliases: dict[str, str] = field(default_factory=dict)   # 中文名稱 -> 美股代號(診斷用)
+    news: dict = field(default_factory=dict)                   # 消息面(Google News):markets、days
 
 
 def _merge(base: dict, over: dict | None) -> dict:
@@ -71,6 +72,7 @@ def parse_config(raw: dict) -> Config:
         fundamentals_max_age_days=int(raw.get("fundamentals_max_age_days", 3)),
         filters=filters,
         us_aliases={str(k): str(v) for k, v in (raw.get("us_aliases") or {}).items()},
+        news=dict(raw.get("news") or {}),
     )
 
 

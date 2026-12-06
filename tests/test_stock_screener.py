@@ -482,3 +482,66 @@ def test_levels_backtest_rules():
                                            + 0.5 * (1 - 0.001425) * 89 / 100 * (1 - 0.004425))) < 1e-9
     hold = simulate_levels(snaps, prices, [d0, d1], w, 60, 10, "none", False)
     assert abs(hold["returns"][0] - (0.5 * (1 - 0.001425) * (104 / 100 + 89 / 100) - 1)) < 1e-9
+
+
+SAMPLE_RSS = """<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel><title>Google News</title>
+<item><title>台積電法說會 營收創新高、上修全年展望 - 經濟日報</title><link>https://news.google.com/a1</link>
+  <pubDate>Fri, 05 Dec 2026 08:00:00 GMT</pubDate><source url="https://money.udn.com">經濟日報</source></item>
+<item><title>台積電法說會 營收創新高、上修全年展望 - 工商時報</title><link>https://news.google.com/a2</link>
+  <pubDate>Fri, 05 Dec 2026 09:00:00 GMT</pubDate><source url="https://ctee.com.tw">工商時報</source></item>
+<item><title>2330 外資賣超 股價收黑 - 鉅亨網</title><link>https://news.google.com/a3</link>
+  <pubDate>Thu, 04 Dec 2026 10:00:00 GMT</pubDate><source url="https://cnyes.com">鉅亨網</source></item>
+<item><title>台積電赴美設廠進度說明 - 中央社</title><link>https://news.google.com/a4</link>
+  <pubDate>Thu, 04 Dec 2026 06:00:00 GMT</pubDate><source url="https://cna.com.tw">中央社</source></item>
+<item><title>半導體類股今日表現 - 某網站</title><link>https://news.google.com/a5</link>
+  <pubDate>Fri, 05 Dec 2026 06:00:00 GMT</pubDate><source url="https://x.com">某網站</source></item>
+<item><title>台積電十天前的舊聞 大漲 - 舊報</title><link>https://news.google.com/a6</link>
+  <pubDate>Mon, 24 Nov 2026 06:00:00 GMT</pubDate><source url="https://old.com">舊報</source></item>
+</channel></rss>"""
+
+
+def test_news_scoring():
+    from datetime import datetime, timezone
+
+    from stock_screener.news import parse_rss, score_items, search_url, sentiment
+
+    items = parse_rss(SAMPLE_RSS)
+    assert items[0]["title"] == "台積電法說會 營收創新高、上修全年展望" and items[0]["source"] == "經濟日報"
+    now = datetime(2026, 12, 6, tzinfo=timezone.utc)
+    nw = score_items(items, "台積電", "2330", now, days=3)
+    # 轉載去重、無關(沒提到公司)與超過 3 天的新聞不算 → 3 則:正 1、負 1、中性 1
+    assert (nw["count"], nw["pos"], nw["neg"]) == (3, 1, 1) and nw["score"] == 50.0 and nw["label"] == "中性"
+    assert [x["s"] for x in nw["items"]] == [1, -1, 0]           # 有立場的先列
+    assert sentiment("旺宏擴產 營收年增") == 1 and sentiment("虧損收斂") == 1 and sentiment("砍單衝擊 股價重挫") == -1
+    only_pos = score_items(items[:1], "台積電", "2330", now)
+    assert only_pos["score"] == round(50 + 50 / 3, 1) and only_pos["label"] == "偏多"
+    assert score_items([], "台積電", "2330", now)["score"] is None
+    # 公司名稱裡的關鍵字不算:旺宏的「旺」、合作金庫的「合作」
+    assert score_items([{"title": "合作金庫 董事會今召開", "source": "", "link": "", "time": ""}], "合作金庫", "5880", now)["pos"] == 0
+    assert "when%3A3d" in search_url("台積電", "2330", 3) and "ceid=TW%3Azh-Hant" in search_url("台積電", "2330", 3)
+
+
+def test_attach_news_and_page(tmp_path):
+    from stock_screener.cli import attach_news
+    from stock_screener.config import parse_config
+    from stock_screener.news import fetch_news
+    from stock_screener.report import build_snapshot, render_markdown
+    from datetime import datetime, timezone
+
+    cfg = parse_config({"news": {"markets": ["tw"], "days": 3},
+                        "markets": {"tw": {"name": "台股", "stocks": {"2330.TW": "台積電"}}, "us": {"name": "美股", "stocks": {}}}})
+    got = fetch_news({"2330.TW": "台積電", "9999.TW": "壞掉"}, get=lambda url: SAMPLE_RSS if "2330" in url else b"<bad",
+                     now=datetime(2026, 12, 6, tzinfo=timezone.utc), pause=0)
+    assert set(got) == {"2330.TW"} and got["2330.TW"]["count"] == 3
+    row = {"symbol": "2330.TW", "name": "台積電", "score": 70.0, "pick": True, "excluded": [], "rank": 1,
+           "technical": {"score": 70, "metrics": {"price": 1000}, "signals": []}, "fundamental": {"score": 70, "metrics": {}}}
+    markets = [{"key": "tw", "name": "台股", "rows": [row], "picks": ["2330.TW"], "weights": {}, "benchmark": "^TWII"},
+               {"key": "us", "name": "美股", "rows": [], "picks": [], "weights": {}, "benchmark": "^GSPC"}]
+    attach_news(cfg, markets, {}, fetch=lambda stocks, days: {s: got["2330.TW"] for s in stocks})
+    assert row["news"]["label"] == "中性" and "news" not in markets[1] and markets[0]["news_note"] == ""
+    md = render_markdown(build_snapshot(markets, cfg, "2026-12-06"))
+    assert "**消息面**" in md and "| 2330.TW | 台積電 | 中性 50 | 3(1 / 1) | 台積電法說會 營收創新高、上修全年展望 |" in md
+    attach_news(cfg, markets, {}, fetch=lambda stocks, days: {})
+    assert "無法取得" in markets[0]["news_note"]
+    from stock_screener.page import render_page
+    assert "function newsHtml" in render_page(None)

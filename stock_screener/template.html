@@ -88,6 +88,13 @@ section { margin-bottom: 40px; }
 .facts b.up, .plan .up { color: var(--up); } .facts b.down, .plan .down { color: var(--down); }
 .sigs { font-size: 13px; color: var(--muted); }
 .sigs .w { color: var(--watch); }
+.news { font-size: 13px; color: var(--ink-2); display: grid; gap: 2px; }
+.news .nh { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; }
+.news .nh .lbl { color: var(--muted); }
+.news ul { list-style: none; margin: 0; padding: 0; }
+.news li { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.news li .sg { display: inline-block; width: 1.2em; font-weight: 700; } .news li .sg.p { color: var(--up); } .news li .sg.n { color: var(--down); }
+.news li a { color: var(--ink); } .news li small { color: var(--muted); margin-left: 6px; }
 .ai { font-size: 13px; color: var(--ink-2); } .ai b { color: var(--ink); }
 .foot-note { font-size: 12px; color: var(--muted); margin-top: 10px; }
 
@@ -230,6 +237,17 @@ function meter(label, v) {
 }
 const meters = r => `<div class="scores">${meter("技術", r.technical.score) + meter("財務", r.fundamental.score) + (r.chip ? meter("籌碼", r.chip.score) : "")}</div>`;
 const chipsHtml = r => signals(r).map(x => WARN.has(x) ? `<span class="w">${esc(x)}</span>` : esc(x)).join(" · ");
+/* 消息面(Google News 近幾日新聞標題正負面;只當參考,不計入綜合分數) */
+const NEWS_CLS = {"偏多": "good", "中性": "na", "偏空": "bad", "無新聞": "na"};
+const ntime = t => t ? new Date(t).toLocaleString("zh-TW", {timeZone: "Asia/Taipei", month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit", hour12: false}) : "";
+function newsHtml(nw, max = 3, stale = "") {
+  if (!nw) return "";
+  const items = (nw.items || []).slice(0, max).map(x => `<li><span class="sg ${x.s > 0 ? "p" : x.s < 0 ? "n" : ""}" title="${x.s > 0 ? "正面" : x.s < 0 ? "負面" : "中性"}">${x.s > 0 ? "+" : x.s < 0 ? "−" : "·"}</span><a href="${esc(x.link)}" target="_blank" rel="noopener noreferrer">${esc(x.title)}</a><small>${esc(x.source)} ${esc(ntime(x.time))}</small></li>`).join("");
+  return `<div class="news"><div class="nh"><span class="lbl">消息面</span><span class="st ${NEWS_CLS[nw.label] || "na"}">${esc(nw.label)}${nw.score == null ? "" : " " + num(nw.score, 0)}</span>
+    <span>近 ${nw.days} 日 ${nw.count} 則新聞(正面 ${nw.pos}、負面 ${nw.neg})${stale}</span></div>${items ? `<ul>${items}</ul>` : ""}</div>`;
+}
+const newsOf = sym => { for (const m of DATA?.markets || []) { const r = m.rows.find(x => x.symbol === sym); if (r?.news) return r.news; } return DIAG[sym]?.row?.news; };
+
 const ST = {buy: "可分批進場", wait: "可買進(追價風險較高)", below: "可買進(低於月線)", weak: "趨勢偏弱"};
 
 /* 建議進出場點位(levels.py / live.js 依技術面規則計算,僅供參考) */
@@ -261,6 +279,7 @@ function card(r, i) {
     <div class="body">
       ${meters(r)}
       ${lvHtml(r)}
+      ${newsHtml(r.news)}
       <div class="facts">
         ${fact("股價", num(t.price, 2))}${fact("6 個月", pct(t.ret_6m), cls(t.ret_6m))}${fact("相對大盤 3M", pct(t.rel_3m), cls(t.rel_3m))}${fact("RSI / K", `${num(t.rsi, 0)} / ${num(t.k, 0)}`)}
         ${fact("ROE", pct(f.roe, 1, false))}${fact("營收年增", pct(f.revenue_growth), cls(f.revenue_growth))}${fact("本益比", num(f.pe))}${fact("殖利率", pct(f.dividend_yield, 2, false))}
@@ -281,6 +300,7 @@ const COLS = [
   ["fund", "財務", r => r.fundamental.score, v => `${num(v, 0)}<span class="mini"><i style="width:${v ?? 0}%"></i></span>`],
   ["chip", "籌碼", r => r.chip?.score, v => `${num(v, 0)}<span class="mini"><i style="width:${v ?? 0}%"></i></span>`, "", "chip"],
   ["fnet", "外資 20 日", r => r.chip?.metrics?.foreign_net_lots, v => `<span class="${cls(v)}">${lots(v)}</span>`, "", "chip"],
+  ["news", "消息", r => r.news?.score, (v, r) => r.news ? `<span class="st ${NEWS_CLS[r.news.label] || "na"}" title="近 ${r.news.days} 日 ${r.news.count} 則新聞(正 ${r.news.pos} / 負 ${r.news.neg})">${v == null ? "—" : num(v, 0)}</span>` : "—", "", "news"],
   ["ret6", "6 個月", r => r.technical.metrics.ret_6m, v => `<span class="${cls(v)}">${pct(v)}</span>`],
   ["rsi", "RSI", r => r.technical.metrics.rsi, v => num(v, 0)],
   ["roe", "ROE", r => r.fundamental.metrics.roe, v => pct(v, 1, false)],
@@ -299,7 +319,8 @@ function tally(rows) {
 function render(m) {
   history.replaceState(null, "", "#" + m.key);
   const hasChip = m.rows.some(r => r.chip);
-  const cols = COLS.filter(c => c[5] !== "chip" || hasChip);
+  const hasNews = m.rows.some(r => r.news);
+  const cols = COLS.filter(c => (c[5] !== "chip" || hasChip) && (c[5] !== "news" || hasNews));
   const rows = Object.fromEntries(m.rows.map(r => [r.symbol, r]));
   const summary = DATA.commentary?.markets?.[m.key];
   const w = m.weights || {};
@@ -308,7 +329,7 @@ function render(m) {
   const hist = HISTORY.filter(h => h.picks[m.key]).slice(0, 10);
   const streak = sym => { let n = 0; for (const h of HISTORY) { if ((h.picks[m.key] || []).includes(sym)) n++; else break; } return n; };
   document.getElementById("market").innerHTML = `
-    <p class="note">${esc(formula)}。${bench} ${m.chip_note ? `<b>${esc(m.chip_note)}</b>。` : ""} ${summary ? esc(summary) : ""}</p>
+    <p class="note">${esc(formula)}。${bench} ${m.chip_note ? `<b>${esc(m.chip_note)}</b>。` : ""}${m.news_note ? `<b>${esc(m.news_note)}</b>。` : ""}${hasNews ? "消息面為 Google News 近幾日新聞標題的正負面評比,只當參考,不計入綜合分數。" : ""} ${summary ? esc(summary) : ""}</p>
     <section><div class="sechd"><h2>精選 ${m.picks.length} 檔</h2>${tally(m.picks.map(s => rows[s]))}</div>
       ${m.picks.length ? `<div class="picks">${m.picks.map((s, i) => card(rows[s], i)).join("")}</div>
         <p class="foot-note">點位依月線與 ATR 計算,當作風險參考:收盤跌破停損價就出場。回測顯示「等拉回才買」與「跌破季線、達目標就賣」都會讓報酬變差,所以不必等拉回;但離進場區間越遠,追價風險越高,建議分批。僅供參考。</p>` : '<p class="note">本次沒有股票同時通過必要條件與分數門檻。</p>'}
@@ -450,6 +471,7 @@ function dcard(res, tok, state = {}) {
     <div class="meters">${meters(r)}</div>
     <div class="sw"><div><h3>優勢</h3><ul>${li(d.strengths)}</ul></div><div><h3>弱點</h3><ul>${li(d.weaknesses)}</ul></div></div>
     ${lvHtml(r)}
+    ${(() => { const nw = r.news || newsOf(r.symbol); return nw ? newsHtml(nw, 5, r.news ? "" : "(每日選股時更新)") : res.market === "tw" ? '<div class="dmeta">消息面:這檔股票不在每日選股或診斷紀錄中,暫無新聞評比(新聞在每日選股時更新)。</div>' : ""; })()}
     ${chips ? `<div class="sigs">${chips}</div>` : ""}
     <div class="dmeta">${r.live ? "即時診斷 · 股價資料至" : "資料日期"} ${esc(state.date || r.date || "")}(${esc(mk)})${r.live && r.fundamental?.metrics?.period ? ` · 財報 ${esc(r.fundamental.metrics.period)}` : ""}</div>
   </article>`;

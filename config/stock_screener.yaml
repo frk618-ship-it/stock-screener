@@ -51,6 +51,11 @@ chip:
   foreign_holding: {weight: 1, bad: -1.0, good: 1.0}     # 外資持股比例變化(百分點)
   margin_change:   {weight: 1, bad: 0.20, good: -0.05}   # 融資餘額變化率(融資減少代表籌碼較安定)
 
+# 消息面(Google News 近 N 天新聞標題的正負面,見 stock_screener/news.py):只當參考評比,不計入綜合分數
+news:
+  markets: [tw]
+  days: 3
+
 # 個別市場可覆寫權重與財務指標門檻(例如台股本益比普遍較低、殖利率較高)
 market_overrides:
   tw:
