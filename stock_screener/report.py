@@ -101,6 +101,17 @@ def render_markdown(snap: dict) -> str:
                     lines.append(f"| {sym} | {rows[sym]['name']} | {_num(rows[sym]['technical']['metrics'].get('price'), 2)} | "
                                  f"{lv['entry_low']:g}–{lv['entry_high']:g} | {lv['stop']:g} | {lv['target']:g} | {lv['note']} |")
                 lines.append("")
+            nw_rows = [(sym, rows[sym]["news"]) for sym in m["picks"] if rows[sym].get("news")]
+            if nw_rows:
+                d = nw_rows[0][1]["days"]
+                lines += [f"**消息面**(Google News 近 {d} 日新聞標題正負面;參考評比,不計入綜合分數)", "",
+                          "| 代號 | 名稱 | 消息面 | 新聞數(正 / 負) | 最新重點標題 |", "|---|---|---:|---:|---|"]
+                for sym, nw in nw_rows:
+                    head = next((x for x in nw["items"] if x["s"]), (nw["items"] or [None])[0])
+                    title = head["title"].replace("|", "/") if head else "—"
+                    lines.append(f"| {sym} | {rows[sym]['name']} | {nw['label']} {_num(nw['score'], 0)} | "
+                                 f"{nw['count']}({nw['pos']} / {nw['neg']}) | {title} |")
+                lines.append("")
             notes = [(sym, (c.get("picks") or {}).get(sym)) for sym in m["picks"]]
             if any(n for _, n in notes):
                 lines += ["**AI 點評**", ""]

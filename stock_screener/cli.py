@@ -144,6 +144,7 @@ def main(argv: list[str] | None = None) -> int:
     r.add_argument("--data-dir", default="data/stock_screener", help="快取資料夾(財務資料、台股清單)")
     r.add_argument("--no-llm", action="store_true", help="不呼叫 Claude 撰寫點評")
     r.add_argument("--no-chips", action="store_true", help="不抓台股籌碼資料")
+    r.add_argument("--no-news", action="store_true", help="不抓 Google News 消息面")
     r.add_argument("--model", help="Claude 模型 ID(預設 claude-opus-5-5 或 STOCK_SCREENER_MODEL)")
     r.add_argument("--site", help="同時輸出網頁到此資料夾,例如 site/stocks")
 
@@ -256,6 +257,8 @@ def _run(p, args) -> int:
         if e["market"] in keys:
             extra.setdefault(e["market"], {})[sym] = e["row"]["name"]
     markets, extra_rows = run_screen(cfg, src, keys, data_dir / "fundamentals.json", today, extra)
+    if not args.no_news:
+        attach_news(cfg, markets, extra_rows)
     commentary = None
     if not args.no_llm and os.environ.get("ANTHROPIC_API_KEY"):
         from .commentary import write_commentary
@@ -276,6 +279,22 @@ def _run(p, args) -> int:
     _summary(snap)
     print(f"\n報告:{md}\n資料:{js}")
     return 0 if any(any(r["score"] is not None for r in m["rows"]) for m in snap["markets"]) else 1
+
+
+def attach_news(cfg: Config, markets: list[dict], extra_rows: dict[str, list[dict]], fetch=None) -> None:
+    """消息面:每檔股票的 Google News 近 N 天新聞評比,存在 row["news"](不影響綜合分數)。"""
+    from .news import fetch_news
+
+    want = set(cfg.news.get("markets") or [])
+    for m in markets:
+        if m["key"] not in want:
+            continue
+        rows = m["rows"] + [r for r in extra_rows.get(m["key"], []) if r not in m["rows"]]
+        got = (fetch or fetch_news)({r["symbol"]: r["name"] for r in rows}, days=int(cfg.news.get("days", 3)))
+        for r in rows:
+            if r["symbol"] in got:
+                r["news"] = got[r["symbol"]]
+        m["news_note"] = "" if got else "本次無法取得 Google News 新聞,消息面暫缺"
 
 
 def _us_store(data_dir: Path) -> dict:
