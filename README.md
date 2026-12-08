@@ -118,6 +118,18 @@ reports/stocks/YYYY-MM-DD.md / .json、GitHub Pages
   台股 / 美股財務資料(`tw_fundamentals.json`、`us_fundamentals.json`),再抓全部股價計算排名(`reports/stocks/sectors.json`),然後重新發布網頁。
 - 命令列:`python -m stock_screener tw-fundamentals --max 50`、`python -m stock_screener sectors`。
 
+## 績效追蹤
+
+網頁「績效追蹤」分頁:每份報告的精選股發布後實際漲跌多少、有沒有贏大盤,用來累積公開、不挑結果的實際紀錄。
+
+- 進場價 = 報告日當天(或之後第一個交易日)的收盤價;報告在開盤前發布,用收盤價比開盤價保守。報酬算到最新收盤價(已還原除權息),
+  大盤用同一段期間的指數(台股 ^TWII、美股 ^GSPC),超額報酬 = 報酬 − 大盤。後來被剔除的股票也照算。
+- 同一個進場日之前發布多份報告(例如週末重跑)時只算最後一份,避免重複計算。
+- 顯示:平均報酬 / 超額報酬 / 上漲比例、精選組合與大盤的累積報酬圖(每天等權持有最近一份報告的精選股,未計手續費與稅)、
+  持有 5 / 20 / 60 個交易日的平均報酬、各期報告與每筆精選的明細。
+- 每天選股(`run`)時自動更新 `reports/stocks/track.json`;也可手動執行 `python -m stock_screener track`。
+- 紀錄短時漲跌主要是運氣,至少累積數個月、跨過不同盤勢後才有參考價值。過去績效不代表未來表現。
+
 ## 安裝成 App(手機 / 電腦)
 
 網站是 PWA(漸進式網頁應用程式),不用上架 App Store,直接從網站安裝:
@@ -140,6 +152,7 @@ python -m stock_screener run --no-chips      # 不抓台股籌碼資料
 python -m stock_screener diagnose 2330 聯發科 AAPL 輝達   # 個股診斷
 python -m stock_screener explain 2330.TW     # 查看單一股票在最近一次結果中的評分細節
 python -m stock_screener site -o site/stocks # 用最近一次結果產生網頁
+python -m stock_screener track               # 更新歷史精選績效追蹤(reports/stocks/track.json)
 python -m stock_screener us-fundamentals --max 50   # 更新網頁即時診斷用的美股財務資料
 ```
 
