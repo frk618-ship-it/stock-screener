@@ -553,3 +553,48 @@ def test_attach_news_and_page(tmp_path):
     assert "無法取得" in markets[0]["news_note"]
     from stock_screener.page import render_page
     assert "function newsHtml" in render_page(None)
+
+
+def test_track_performance(tmp_path):
+    from stock_screener.page import render_page, write_site
+    from stock_screener.track import build, load_reports, update
+
+    def snap(d, picks):
+        rows = [{"symbol": s, "name": s.lower(), "score": 70.0} for s in ("A", "B", "C")]
+        return {"date": d, "markets": [{"key": "tw", "name": "台股", "benchmark": "IX", "picks": picks, "rows": rows}]}
+
+    days = pd.bdate_range("2026-12-01", periods=6)          # 12-01 (Tue) … 12-08 (Tue)
+    s = lambda xs: pd.DataFrame({"Close": xs}, index=days)
+    prices = {"A": s([10, 10, 11, 12, 12, 13]), "B": s([20, 20, 20, 18, 18, 18]), "C": s([5, 5, 5, 5, 5, 6]),
+              "IX": s([100, 100, 101, 102, 102, 103])}
+    for d, p in (("2026-12-02", ["A", "B"]), ("2026-12-05", ["C"]), ("2026-12-06", ["A"]), ("2026-12-09", ["B"])):
+        (tmp_path / f"{d}.json").write_text(json.dumps(snap(d, p)), encoding="utf-8")
+    reports = load_reports(tmp_path)
+    assert [r["date"] for r in reports] == ["2026-12-02", "2026-12-05", "2026-12-06", "2026-12-09"]
+    m = build(reports, prices)["markets"][0]
+    # 12-05 (Sat) and 12-06 (Sun) both enter on Monday 12-07: only the later one counts
+    assert [c["date"] for c in m["cohorts"]] == ["2026-12-09", "2026-12-06", "2026-12-02"]
+    a = next(p for p in m["picks"] if p["date"] == "2026-12-02" and p["symbol"] == "A")
+    assert a["entry_date"] == "2026-12-02" and a["entry"] == 10 and a["ret"] == pytest.approx(0.3, abs=1e-4)
+    assert a["bench"] == pytest.approx(0.03) and a["excess"] == pytest.approx(0.27) and a["days"] == 4
+    assert next(p for p in m["picks"] if p["date"] == "2026-12-09")["status"] == "待進場"
+    late = next(p for p in m["picks"] if p["date"] == "2026-12-06")
+    assert late["entry_date"] == "2026-12-07" and late["ret"] == pytest.approx(13 / 12 - 1, abs=1e-4)
+    s_ = m["summary"]
+    assert s_["picks"] == 4 and s_["tracked"] == 3 and s_["win_rate"] == pytest.approx(2 / 3, abs=1e-3)
+    assert s_["avg_ret"] == pytest.approx((0.3 - 0.1 + 1 / 12) / 3, abs=1e-4)
+    # curve: hold A+B from 12-03, then A (entered 12-07) from 12-08
+    assert [p["date"] for p in m["curve"]][:2] == ["2026-12-02", "2026-12-03"]
+    assert m["curve"][1]["port"] == pytest.approx(0.05) and m["curve"][-1]["bench"] == pytest.approx(0.03)
+    assert m["curve"][-1]["port"] == pytest.approx(1.05 * (1 + (1 / 11 - 0.1) / 2) * (13 / 12) - 1, abs=1e-4)
+
+    class Src:
+        def history(self, symbols, period):
+            assert set(symbols) == {"IX", "A", "B", "C"}
+            return prices
+
+    update(tmp_path, Src())
+    assert json.loads((tmp_path / "track.json").read_text(encoding="utf-8"))["reports"] == 4
+    html = write_site(None, tmp_path / "site", tmp_path).read_text(encoding="utf-8")
+    assert '"key":"tw"' in html and "function renderTrack" in html
+    assert "const TRACK = null" in render_page(None)

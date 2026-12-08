@@ -38,6 +38,7 @@
   --color-bad: oklch(50% 0.18 27); --color-bad-soft: oklch(94.5% 0.03 25);
   --color-up: oklch(50% 0.18 27); --color-down: oklch(46% 0.13 150);
   --color-bar: oklch(49% 0.14 250); --color-track: oklch(91% 0.008 70);
+  --color-series-port: oklch(49% 0.14 250); --color-series-bench: oklch(46% 0.012 60);
   --font-display: "Host Grotesk", "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", ui-sans-serif, system-ui, sans-serif;
   --font-body: var(--font-display);
   --font-outlier: "Atkinson Hyperlegible Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
@@ -56,6 +57,7 @@
     --color-bad: oklch(70% 0.17 25); --color-bad-soft: oklch(24.5% 0.035 25);
     --color-up: oklch(70% 0.17 25); --color-down: oklch(76% 0.15 150);
     --color-bar: oklch(77% 0.12 245); --color-track: oklch(31% 0.01 250);
+    --color-series-port: oklch(66% 0.13 245); --color-series-bench: oklch(56% 0.01 250);
   }
 }
 [data-mode="dark"] {
@@ -69,6 +71,7 @@
   --color-bad: oklch(70% 0.17 25); --color-bad-soft: oklch(24.5% 0.035 25);
   --color-up: oklch(70% 0.17 25); --color-down: oklch(76% 0.15 150);
   --color-bar: oklch(77% 0.12 245); --color-track: oklch(31% 0.01 250);
+    --color-series-port: oklch(66% 0.13 245); --color-series-bench: oklch(56% 0.01 250);
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -247,6 +250,27 @@ td .sym { margin-left: var(--space-2xs); }
 .sk i { display: block; height: 12px; border-radius: 2px; background: var(--color-paper-3); }
 .sk i:nth-child(1) { width: 60%; } .sk i:nth-child(2) { width: 85%; } .sk i:nth-child(3) { width: 40%; }
 
+/* performance tracking */
+.chart { position: relative; margin: 0 0 var(--space-xs); padding: var(--space-md) var(--space-md) var(--space-xs); border: var(--rule-hair) solid var(--color-rule); border-radius: var(--radius-card); background: var(--color-paper-2); color: var(--color-ink); }
+.chart svg { display: block; width: 100%; height: auto; overflow: visible; touch-action: pan-y; }
+.chart .grid { stroke: var(--color-rule); stroke-width: 1; }
+.chart .zero { stroke: var(--color-rule-2); stroke-width: 1; }
+.chart .ax { fill: var(--color-muted); font-family: var(--font-outlier); font-size: 12px; }
+.chart .port { fill: none; stroke: var(--color-series-port); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.chart .bench { fill: none; stroke: var(--color-series-bench); stroke-width: 2; stroke-dasharray: 5 4; stroke-linejoin: round; }
+.chart .dot { stroke: var(--color-paper-2); stroke-width: 2; }
+.chart .dot.port { fill: var(--color-series-port); } .chart .dot.bench { fill: var(--color-series-bench); stroke-dasharray: none; }
+.chart .lab { fill: var(--color-ink); font-size: 12px; }
+.chart .xh { stroke: var(--color-muted); stroke-width: 1; }
+.legend { display: flex; flex-wrap: wrap; gap: var(--space-xs) var(--space-lg); margin: 0 0 var(--space-xs); font-size: var(--text-sm); color: var(--color-ink-2); }
+.legend span { display: inline-flex; align-items: center; gap: var(--space-xs); }
+.legend i { display: inline-block; width: 20px; height: 0; border-top: 2px solid var(--color-series-port); }
+.legend i.b { border-top: 2px dashed var(--color-series-bench); }
+.tip { position: absolute; z-index: var(--z-raised); min-width: 10rem; padding: var(--space-xs) var(--space-sm); border: var(--rule-hair) solid var(--color-rule-2); border-radius: var(--radius-pill); background: var(--color-paper); color: var(--color-ink); font-size: var(--text-sm); pointer-events: none; }
+.tip div { display: flex; justify-content: space-between; gap: var(--space-md); }
+.tip .k { font-size: var(--text-sm); }
+td .st { font-size: var(--text-sm); color: var(--color-muted); }
+
 /* install, footer */
 .ios-tip { max-width: 75ch; margin: 0 0 var(--space-md); padding: var(--space-sm) var(--space-md); border: var(--rule-hair) solid var(--color-rule); border-radius: var(--radius-pill); font-size: var(--text-sm); color: var(--color-ink-2); }
 footer { margin-top: var(--space-2xl); padding-top: var(--space-md); border-top: var(--rule-hair) solid var(--color-rule); font-size: var(--text-sm); color: var(--color-muted); }
@@ -295,6 +319,7 @@ const REPO = /*__REPO__*/"";
 const USLIST = /*__USLIST__*/[];     // [[代號, 名稱]]:有財務資料的美股
 const CFG = /*__CONFIG__*/{};        // 評分設定(與每日選股相同)
 const SECTORS = /*__SECTORS__*/null;  // 產業排名(sectors.json)
+const TRACK = /*__TRACK__*/null;      // 歷史精選績效追蹤(track.json)
 const app = document.getElementById("app");
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const pct = (v, d = 1, sign = true) => v == null ? "—" : (sign && v > 0 ? "+" : "") + (v * 100).toFixed(d) + "%";
@@ -318,6 +343,7 @@ function init() {
     (DATA.commentary ? `<span>AI 點評:${esc(DATA.commentary.model)}</span>` : "");
   TABS = [...DATA.markets.map(m => ({key: m.key, label: `${esc(m.name)}<span class="m">${m.picks.length}</span>`, show: () => render(m)})),
           ...(SECTORS ? [{key: "sector", label: "產業排名", show: () => renderSectors()}] : []),
+          ...(TRACK ? [{key: "track", label: "績效追蹤", show: () => renderTrack()}] : []),
           {key: "diag", label: "個股診斷", show: () => renderDiag()}];
   app.innerHTML = `<div class="tabs" role="tablist">${TABS.map((t, i) => `<button type="button" role="tab" data-i="${i}">${t.label}</button>`).join("")}</div><div id="market"></div>`;
   app.querySelectorAll(".tabs button").forEach(b => b.onclick = () => show(+b.dataset.i));
@@ -329,12 +355,14 @@ function show(i, q) {
   app.querySelectorAll(".tabs button").forEach((x, j) => x.setAttribute("aria-selected", j === i));
   if (TABS[i].key === "diag") renderDiag(q);
   else if (TABS[i].key === "sector") renderSectors(q);
+  else if (TABS[i].key === "track") renderTrack(q);
   else TABS[i].show();
 }
 
 function route() {
   const h = decodeURIComponent(location.hash.slice(1));
   if (h.startsWith("diag")) return show(TABS.length - 1, h.slice(5));
+  if (h.startsWith("track")) { const i = TABS.findIndex(t => t.key === "track"); if (i >= 0) return show(i, h.slice(6)); }
   if (h.startsWith("sector")) { const i = TABS.findIndex(t => t.key === "sector"); if (i >= 0) return show(i, h.slice(7)); }
   show(Math.max(0, TABS.findIndex(t => t.key === h)));
 }
@@ -476,6 +504,97 @@ function render(m) {
   });
   q.oninput = only.onchange = fill;
   fill();
+}
+
+/* ------------------------------------------------------------ 歷史精選績效追蹤 */
+
+function curveSvg(pts, w) {
+  const h = 260, L = 52, R = 112, T = 12, B = 28, iw = Math.max(80, w - L - R), ih = h - T - B;
+  const ys = pts.flatMap(p => [p.port, p.bench, 0]);
+  let lo = Math.min(...ys), hi = Math.max(...ys); const pad = Math.max(0.005, (hi - lo) * 0.12); lo -= pad; hi += pad;
+  const x = i => L + (pts.length === 1 ? iw / 2 : i / (pts.length - 1) * iw), y = v => T + (hi - v) / (hi - lo) * ih;
+  const step = [0.005, 0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1].find(s => (hi - lo) / s <= 5) || 1;
+  const ticks = []; for (let v = Math.ceil(lo / step) * step; v <= hi; v += step) ticks.push(Math.round(v / step) * step);
+  const line = k => pts.map((p, i) => `${i ? "L" : "M"}${x(i).toFixed(1)},${y(p[k]).toFixed(1)}`).join("");
+  const last = pts[pts.length - 1], n = pts.length - 1;
+  let ly = {port: y(last.port), bench: y(last.bench)};
+  if (Math.abs(ly.port - ly.bench) < 16) { const mid = (ly.port + ly.bench) / 2, up = ly.port <= ly.bench ? -8 : 8; ly = {port: mid + up, bench: mid - up}; }
+  return `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" role="img" aria-label="精選組合與大盤的累積報酬,最新 ${pct(last.port)} 對 ${pct(last.bench)}">
+    ${ticks.map(v => `<line class="${Math.abs(v) < 1e-9 ? "zero" : "grid"}" x1="${L}" x2="${L + iw}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}"/><text class="ax" x="${L - 8}" y="${(y(v) + 4).toFixed(1)}" text-anchor="end">${pct(v, step < 0.01 ? 1 : 0)}</text>`).join("")}
+    <text class="ax" x="${L}" y="${h - 6}">${esc(pts[0].date.slice(5))}</text>${n ? `<text class="ax" x="${L + iw}" y="${h - 6}" text-anchor="end">${esc(last.date.slice(5))}</text>` : ""}
+    <path class="bench" d="${line("bench")}"/><path class="port" d="${line("port")}"/>
+    <circle class="dot bench" cx="${x(n)}" cy="${y(last.bench)}" r="4"/><circle class="dot port" cx="${x(n)}" cy="${y(last.port)}" r="4"/>
+    <text class="lab" x="${x(n) + 10}" y="${(ly.port + 4).toFixed(1)}">精選 ${pct(last.port)}</text>
+    <text class="lab" x="${x(n) + 10}" y="${(ly.bench + 4).toFixed(1)}">大盤 ${pct(last.bench)}</text>
+    <line class="xh" y1="${T}" y2="${T + ih}" x1="0" x2="0" visibility="hidden"/>
+    <rect x="${L}" y="${T}" width="${iw}" height="${ih}" fill="transparent" data-l="${L}" data-iw="${iw}"/></svg>`;
+}
+
+function hoverCurve(box, pts) {
+  const svg = box.querySelector("svg"), rect = svg.querySelector("rect"), xh = svg.querySelector(".xh"), tip = box.querySelector(".tip");
+  const L = +rect.dataset.l, iw = +rect.dataset.iw;
+  const move = e => {
+    const b = svg.getBoundingClientRect(), sx = (e.clientX - b.left) * (svg.viewBox.baseVal.width / b.width);
+    const i = pts.length === 1 ? 0 : Math.max(0, Math.min(pts.length - 1, Math.round((sx - L) / iw * (pts.length - 1))));
+    const px = L + (pts.length === 1 ? iw / 2 : i / (pts.length - 1) * iw), p = pts[i];
+    xh.setAttribute("x1", px); xh.setAttribute("x2", px); xh.setAttribute("visibility", "visible");
+    tip.innerHTML = `<span class="k m">${esc(p.date)}</span><div><span>精選組合</span><b class="m ${cls(p.port)}">${pct(p.port, 2)}</b></div>
+      <div><span>大盤</span><b class="m ${cls(p.bench)}">${pct(p.bench, 2)}</b></div><div><span>差距</span><b class="m">${pct(p.port - p.bench, 2)}</b></div>`;
+    tip.hidden = false;
+    const left = px / svg.viewBox.baseVal.width * b.width + svg.offsetLeft;
+    tip.style.left = Math.min(box.clientWidth - tip.offsetWidth - 8, Math.max(8, left + 12)) + "px"; tip.style.top = "12px";
+  };
+  rect.addEventListener("pointermove", move); rect.addEventListener("pointerdown", move);
+  rect.addEventListener("pointerleave", () => { tip.hidden = true; xh.setAttribute("visibility", "hidden"); });
+}
+
+function renderTrack(q = "") {
+  const mk = TRACK.markets.find(m => m.key === q) || TRACK.markets[0];
+  const s = mk.summary, rate = v => v == null ? "—" : Math.round(v * 100) + "%";
+  const hz = [5, 20, 60].filter(h => s[`n_${h}`]);
+  const nm = sym => (mk.picks.find(p => p.symbol === sym) || {}).name || sym;
+  const px = v => v == null ? "—" : Number(v).toLocaleString("en-US", {maximumFractionDigits: 2});
+  document.getElementById("market").innerHTML = `
+    <section>
+      <div class="seg" role="group" aria-label="市場">${TRACK.markets.map(m => `<button type="button" data-m="${m.key}" aria-pressed="${m === mk}">${esc(m.name)}</button>`).join("")}</div>
+      <p class="hint">追蹤每份報告的精選股發布後的實際表現:進場價為報告日當天(或之後第一個交易日)的收盤價,報酬為到最新收盤價為止(已還原除權息),
+        大盤用同一段期間的 <span class="m">${esc(mk.benchmark || "")}</span>。不挑結果,後來被剔除的股票也照算。
+        自 <span class="m">${esc(TRACK.first)}</span> 起共 <span class="m">${TRACK.reports}</span> 份報告,更新於 <span class="m">${esc(TRACK.generated_at.slice(0, 10))}</span>。</p>
+      <div class="panels">
+        <div><span class="k">精選股平均報酬</span><span class="reading ${cls(s.avg_ret)}">${pct(s.avg_ret, 2)}</span><span class="k">同期大盤 <span class="m ${cls(s.avg_bench)}">${pct(s.avg_bench, 2)}</span></span></div>
+        <div><span class="k">平均超額報酬</span><span class="reading ${cls(s.avg_excess)}">${pct(s.avg_excess, 2)}</span><span class="k"><span class="m">${rate(s.beat_rate)}</span> 的精選股贏過大盤</span></div>
+        <div><span class="k">上漲比例</span><span class="reading">${rate(s.win_rate)}</span><span class="k">已追蹤 <span class="m">${s.tracked}</span> 筆,共 <span class="m">${s.unique}</span> 檔股票${s.picks > s.tracked ? `,<span class="m">${s.picks - s.tracked}</span> 筆尚未計算` : ""}</span></div>
+      </div>
+      <p class="note">紀錄還很短(<span class="m">${TRACK.reports}</span> 份報告),短期漲跌主要是運氣,至少累積數個月、跨過不同盤勢後才有參考價值。</p>
+    </section>
+    <section><div class="sechd"><h2>累積報酬:精選組合與大盤</h2><span class="k">每天等權持有最近一份報告的精選股,未計手續費與稅</span></div>
+      ${mk.curve.length > 1 ? `<div class="legend"><span><i></i>精選組合</span><span><i class="b"></i>大盤 ${esc(mk.benchmark || "")}</span></div>
+        <div class="chart" id="curve"><div class="tip" hidden></div></div>` : '<p class="empty">還不到兩個交易日,累積報酬圖會在下一個交易日後出現。</p>'}
+    </section>
+    <section><div class="sechd"><h2>持有固定天數</h2></div>
+      ${hz.length ? `<div class="tbl"><table><thead><tr><th class="l">持有</th><th>筆數</th><th>平均報酬</th><th>上漲比例</th></tr></thead><tbody>
+        ${hz.map(h => `<tr><td class="l">${h} 個交易日</td><td class="num">${s[`n_${h}`]}</td><td class="num ${cls(s[`avg_${h}`])}">${pct(s[`avg_${h}`], 2)}</td><td class="num">${rate(s[`win_${h}`])}</td></tr>`).join("")}
+        </tbody></table></div>` : '<p class="hint">精選股持有滿 5 個交易日後,這裡會列出持有 5、20、60 個交易日的平均報酬與上漲比例。</p>'}
+    </section>
+    <section><div class="sechd"><h2>各期報告</h2><span class="k">同一個進場日前有多份報告時只算最後一份</span></div>
+      <div class="tbl"><table><thead><tr><th class="l">報告日期</th><th class="l">進場日</th><th>檔數</th><th>平均報酬</th><th>大盤</th><th>超額</th><th class="l">表現最佳</th></tr></thead><tbody>
+      ${mk.cohorts.map(c => `<tr><td class="l num">${esc(c.date)}</td><td class="l num">${c.entry_date ? esc(c.entry_date) : '<span class="st">待進場</span>'}</td><td class="num">${c.n}</td>
+        <td class="num ${cls(c.ret)}">${pct(c.ret, 2)}</td><td class="num ${cls(c.bench)}">${pct(c.bench, 2)}</td><td class="num ${cls(c.excess)}">${pct(c.excess, 2)}</td>
+        <td class="l">${c.best ? esc(nm(c.best)) : "—"}</td></tr>`).join("")}
+      </tbody></table></div>
+    </section>
+    <section><div class="sechd"><h2>每筆精選</h2><span class="k"><span class="m">${mk.picks.length}</span> 筆,新的在上面</span></div>
+      <div class="tbl"><table><thead><tr><th class="l">報告日期</th><th class="l pin">股票</th><th>入選分數</th><th>進場價</th><th>最新價</th><th>交易日</th><th>報酬</th><th>大盤</th><th>超額</th></tr></thead><tbody>
+      ${mk.picks.map(p => `<tr><td class="l num">${esc(p.date)}</td><td class="l pin"><a href="#diag=${encodeURIComponent(p.symbol.replace(/\.TWO?$/, ""))}">${esc(p.name)}</a><span class="sym">${esc(p.symbol)}</span></td>
+        <td class="num">${num(p.score)}</td>${p.ret == null ? `<td class="num">${px(p.entry)}</td><td colspan="5" class="l"><span class="st">${esc(p.status)}</span></td>` :
+        `<td class="num">${px(p.entry)}</td><td class="num">${px(p.last)}</td><td class="num">${p.days}</td><td class="num ${cls(p.ret)}">${pct(p.ret, 2)}</td>
+        <td class="num ${cls(p.bench)}">${pct(p.bench, 2)}</td><td class="num ${cls(p.excess)}">${pct(p.excess, 2)}</td>`}</tr>`).join("")}
+      </tbody></table></div>
+      <p class="foot-note">過去績效不代表未來表現。本頁依固定規則自動計算,僅供研究參考,不構成任何投資建議。</p>
+    </section>`;
+  document.querySelectorAll(".seg button").forEach(b => b.onclick = () => { location.hash = `track=${b.dataset.m}`; });
+  const box = document.getElementById("curve");
+  if (box) { box.insertAdjacentHTML("beforeend", curveSvg(mk.curve, Math.max(320, box.clientWidth - 32))); hoverCurve(box, mk.curve); }
 }
 
 /* ------------------------------------------------------------ 產業排名 */

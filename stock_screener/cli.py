@@ -193,6 +193,9 @@ def main(argv: list[str] | None = None) -> int:
     lb.add_argument("-o", "--out", default="reports/backtest/levels")
     lb.add_argument("--data-dir", default="data/stock_screener")
 
+    tr = sub.add_parser("track", help="歷史精選績效追蹤:更新每份報告精選股發布後的報酬(reports/stocks/track.json)")
+    tr.add_argument("-i", "--input", default="reports/stocks")
+
     e = sub.add_parser("explain", help="顯示單一股票在最近一次結果中的評分細節")
     e.add_argument("symbol")
     e.add_argument("-i", "--input", default="reports/stocks")
@@ -226,6 +229,17 @@ def main(argv: list[str] | None = None) -> int:
         return _sectors(args)
     if args.command in ("backtest", "levels-backtest"):
         return _backtest(args)
+    if args.command == "track":
+        data = _track(Path(args.input))
+        if not data:
+            print("尚無選股結果")
+            return 1
+        for m in data["markets"]:
+            s = m["summary"]
+            pc = lambda v: "—" if v is None else f"{v * 100:+.2f}%"
+            print(f"{m['name']}:追蹤 {s['tracked']} / {s['picks']} 筆,平均報酬 {pc(s['avg_ret'])},"
+                  f"大盤 {pc(s['avg_bench'])},超額 {pc(s['avg_excess'])}")
+        return 0
     if args.command == "explain":
         snap = load_latest(Path(args.input))
         if not snap:
@@ -268,6 +282,7 @@ def _run(p, args) -> int:
         log.info("未設定 ANTHROPIC_API_KEY,略過 Claude 點評")
     snap = build_snapshot(markets, cfg, today.isoformat(), commentary)
     js, md = write_reports(snap, out)
+    _track(out, src.yahoo)
     if store:
         _store_rows(store, extra_rows, today.isoformat())
         save_store(store_path, store)
@@ -279,6 +294,21 @@ def _run(p, args) -> int:
     _summary(snap)
     print(f"\n報告:{md}\n資料:{js}")
     return 0 if any(any(r["score"] is not None for r in m["rows"]) for m in snap["markets"]) else 1
+
+
+def _track(reports_dir: Path, source=None) -> dict | None:
+    """歷史精選績效追蹤;抓不到價格時不影響選股結果。"""
+    from .track import update
+
+    try:
+        if source is None:
+            from .data import YahooSource
+
+            source = YahooSource()
+        return update(reports_dir, source)
+    except Exception as exc:                                   # 網路或資料問題:保留上一次的 track.json
+        log.warning("績效追蹤更新失敗:%s", exc)
+        return None
 
 
 def attach_news(cfg: Config, markets: list[dict], extra_rows: dict[str, list[dict]], fetch=None) -> None:
