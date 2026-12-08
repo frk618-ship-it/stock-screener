@@ -60,7 +60,11 @@ def write_site(snapshot: dict | None, out_dir: Path, reports_dir: Path | None = 
 
     from .track import FILE, load as load_track
 
+    from .sectors import TW_MERGE, US_SECTORS
+
     sectors = load_sectors(reports_dir / "sectors.json") if reports_dir else None
+    if sectors:                                      # 個股的產業名稱 → 產業排名的名稱(找同業平均用)
+        sectors = {**sectors, "alias": {**TW_MERGE, **US_SECTORS}}
     track = load_track(reports_dir / FILE) if reports_dir else None
     page.write_text(render_page(snapshot, past, diagnoses, tw, aliases, repo, page_list(us_store), page_config(cfg),
                                 sectors, track), encoding="utf-8")

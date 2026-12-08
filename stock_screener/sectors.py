@@ -37,6 +37,26 @@ US_SECTORS = {"Technology": "科技", "Financial Services": "金融", "Healthcar
               "Real Estate": "不動產", "Utilities": "公用事業"}
 
 
+# 個股診斷「綜合比較」的面向(與 template.html 的 AXES 相同):評分細項(0–1)平均 × 100
+ASPECTS = {
+    "趨勢": ("technical", ("trend", "rel_strength", "high_52w")),
+    "動能": ("technical", ("momentum", "rsi", "macd", "kd", "volume")),
+    "獲利能力": ("fundamental", ("roe", "operating_margin", "gross_margin")),
+    "成長性": ("fundamental", ("revenue_growth", "earnings_growth")),
+    "財務體質": ("fundamental", ("debt_to_equity", "current_ratio", "fcf_yield")),
+    "估值": ("fundamental", ("pe", "peg", "pb", "dividend_yield")),
+}
+
+
+def aspects(tech: dict, fund: dict) -> dict[str, float | None]:
+    out = {}
+    for name, (sec, keys) in ASPECTS.items():
+        parts = (tech if sec == "technical" else fund).get("parts") or {}
+        xs = [parts[k] for k in keys if parts.get(k) is not None]
+        out[name] = round(sum(xs) / len(xs) * 100, 1) if xs else None
+    return out
+
+
 def tw_industry(name: str) -> str | None:
     name = TW_MERGE.get(name, name)
     return None if name in TW_SKIP else name
@@ -119,7 +139,7 @@ def rank_market(cfg: Config, key: str, members: dict[str, tuple[str, str]], stor
             "level": _level(score, excluded, cfg.min_score), "excluded": excluded, "pick": sym in picks,
             "price": tm.get("price"), "ret_6m": tm.get("ret_6m"), "roe": fm.get("roe"), "pe": fm.get("pe"),
             "dividend_yield": fm.get("dividend_yield"), "revenue_growth": fm.get("revenue_growth"),
-            "market_cap": fm.get("market_cap"),
+            "market_cap": fm.get("market_cap"), "_asp": aspects(tech, fund),
         })
     industries = []
     for ind, rows in groups.items():
@@ -130,10 +150,16 @@ def rank_market(cfg: Config, key: str, members: dict[str, tuple[str, str]], stor
         for i, r in enumerate(rows, 1):
             r["rank"] = i
         good = [r for r in rows if r["level"] == "績優股"]
+        asp = {}
+        for a in ASPECTS:                                  # 同業平均(診斷比較的基準)
+            xs = [r["_asp"][a] for r in rows if r["_asp"][a] is not None]
+            asp[a] = round(sum(xs) / len(xs), 1) if len(xs) >= MIN_GROUP else None
+        for r in rows:
+            r.pop("_asp")
         industries.append({
             "name": ind, "count": len(rows), "scored": len(scored), "good": len(good),
             "avg": round(sum(r["score"] for r in scored) / len(scored), 1),
-            "top": rows[:TOP],
+            "top": rows[:TOP], "aspects": asp,
         })
     industries.sort(key=lambda g: (g["good"], g["avg"]), reverse=True)
     return {"key": key, "name": mk.name, "weights": weights,
