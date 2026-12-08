@@ -262,6 +262,11 @@ td .sym { margin-left: var(--space-2xs); }
 .radar .poly { stroke-width: 2; stroke-linejoin: round; fill-opacity: 0.1; }
 .radar .vx { stroke: var(--color-paper-2); stroke-width: 2; }
 .radar .hit { fill: transparent; cursor: default; }
+.radar .base { fill: var(--color-series-bench); fill-opacity: 0.06; stroke: var(--color-series-bench); stroke-width: 2; stroke-dasharray: 5 4; stroke-linejoin: round; }
+.radar .vx.b { fill: var(--color-series-bench); }
+.radar .legend { margin: var(--space-xs) 0 0; }
+.legend i.s1 { border-top-color: var(--color-s1); } .legend i.s2 { border-top-color: var(--color-s2); } .legend i.s3 { border-top-color: var(--color-s3); }
+.cmp .seg { margin: 0; }
 .s1 { stroke: var(--color-s1); fill: var(--color-s1); } .s2 { stroke: var(--color-s2); fill: var(--color-s2); } .s3 { stroke: var(--color-s3); fill: var(--color-s3); }
 .radar .vx.s1, .radar .vx.s2, .radar .vx.s3 { stroke: var(--color-paper-2); }
 .picker { display: flex; flex-wrap: wrap; gap: var(--space-xs); }
@@ -782,7 +787,7 @@ async function runDiag(text) {
     }
     if (id !== runId) return;
     document.getElementById("dc" + i).innerHTML = html;
-    if (got.length >= 2) renderCompare(got);
+    if (got.length) renderCompare(got);
   }
   btn.disabled = false; btn.textContent = "診斷";
 }
@@ -802,7 +807,15 @@ function avgParts(sec, keys) {
   const xs = keys.map(k => sec?.parts?.[k]).filter(v => v != null);
   return xs.length ? Math.round(xs.reduce((a, b) => a + b, 0) / xs.length * 1000) / 10 : null;
 }
-let CMP = {items: [], on: [], user: false, slot: {}};
+let CMP = {items: [], on: [], user: false, slot: {}, mode: "multi", peer: null};
+const PEER_AX = ["趨勢", "動能", "獲利能力", "成長性", "財務體質", "估值"];   // 產業排名沒有籌碼與消息面
+function peerOf(r) {                         // 同業平均:產業排名(sectors.json)裡同產業全部股票的各面向平均
+  if (!SECTORS || !r) return null;
+  const key = /\.TWO?$/.test(r.symbol) ? "tw" : "us", raw = key === "tw" ? r.industry : r.sector;
+  const name = SECTORS.alias?.[raw] || raw, m = SECTORS.markets.find(x => x.key === key);
+  const g = m && name ? m.industries.find(x => x.name === name) : null;
+  return g?.aspects && Object.values(g.aspects).some(v => v != null) ? {name: g.name, count: g.count, avg: g.avg, aspects: g.aspects} : null;
+}
 function assignSlots() {                     // 顏色跟著股票走:留下來的股票保留原本的顏色,新加入的用空出來的顏色
   const slot = {};
   for (const s of CMP.on) if (CMP.slot[s]) slot[s] = CMP.slot[s];
@@ -811,7 +824,7 @@ function assignSlots() {                     // 顏色跟著股票走:留下來�
   CMP.slot = slot;
 }
 
-function radarSvg(items, axes) {
+function radarSvg(items, axes, base = null) {
   const W = 400, H = 320, cx = W / 2, cy = H / 2 + 2, R = 126, n = axes.length;
   const ang = i => -Math.PI / 2 + i * 2 * Math.PI / n, pt = (i, v) => [cx + Math.cos(ang(i)) * R * v / 100, cy + Math.sin(ang(i)) * R * v / 100];
   const rings = [25, 50, 75, 100].map(v => `<polygon class="ring" points="${axes.map((_, i) => pt(i, v).map(x => x.toFixed(1)).join(",")).join(" ")}"/>`).join("");
@@ -819,19 +832,23 @@ function radarSvg(items, axes) {
   const labels = axes.map(([name], i) => { const [x, y] = pt(i, 118), c = Math.cos(ang(i));
     return `<text class="ax" x="${x.toFixed(1)}" y="${(y + 4).toFixed(1)}" text-anchor="${Math.abs(c) < 0.2 ? "middle" : c > 0 ? "start" : "end"}">${name}</text>`; }).join("");
   const ticks = [50, 100].map(v => `<text class="tick" x="${cx + 4}" y="${(cy - R * v / 100 - 3).toFixed(1)}">${v}</text>`).join("");
-  const polys = items.map((it, k) => `<polygon class="poly s${it.slot}" points="${it.vals.map((v, i) => pt(i, v ?? 0).map(x => x.toFixed(1)).join(",")).join(" ")}"/>`).join("");
+  const basePoly = base ? `<polygon class="base" points="${base.map((v, i) => pt(i, v ?? 0).map(x => x.toFixed(1)).join(",")).join(" ")}"/>` +
+    base.map((v, i) => { const [x, y] = pt(i, v ?? 0); return `<circle class="vx b" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3"/><circle class="hit" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="10" data-s="b" data-i="${i}"/>`; }).join("") : "";
+  const polys = basePoly + items.map((it, k) => `<polygon class="poly s${it.slot}" points="${it.vals.map((v, i) => pt(i, v ?? 0).map(x => x.toFixed(1)).join(",")).join(" ")}"/>`).join("");
   const dots = items.map(it => it.vals.map((v, i) => { const [x, y] = pt(i, v ?? 0);
     return `<circle class="vx s${it.slot}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4"/><circle class="hit" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="11" data-s="${it.slot}" data-i="${i}"/>`; }).join("")).join("");
-  const desc = items.map(it => `${it.row.name}:` + axes.map(([a], i) => `${a} ${it.vals[i] == null ? "無資料" : Math.round(it.vals[i])}`).join("、")).join(";");
+  const desc = (base ? [{row: {name: "同業平均"}, vals: base}] : []).concat(items).map(it => `${it.row.name}:` + axes.map(([a], i) => `${a} ${it.vals[i] == null ? "無資料" : Math.round(it.vals[i])}`).join("、")).join(";");
   return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="綜合比較雷達圖。${esc(desc)}">${rings}${spokes}${ticks}${polys}${dots}${labels}</svg>`;
 }
 
 function renderCompare(got) {
   const seen = new Set(), items = got.filter(g => !seen.has(g.row.symbol) && seen.add(g.row.symbol));
-  if (items.length < 2) return;
+  if (items.length < 2 && !peerOf(items[0]?.row)) return;
   const ranked = [...items].sort((a, b) => (b.row.score ?? -1) - (a.row.score ?? -1)).map(g => g.row.symbol);
-  if (got !== CMP.got) CMP = {got, items, on: [], user: false, slot: {}};
+  if (got !== CMP.got) CMP = {got, items, on: [], user: false, slot: {}, mode: "multi", peer: null};
   CMP.items = items;
+  if (items.length < 2) CMP.mode = "peer";
+  if (!CMP.peer || !items.some(g => g.row.symbol === CMP.peer)) CMP.peer = (items.find(g => peerOf(g.row)) || {}).row?.symbol || null;
   if (!CMP.user) CMP.on = ranked.slice(0, 3);                       // 使用者自己選過就不再自動換
   assignSlots();
   drawCompare();
@@ -839,18 +856,28 @@ function renderCompare(got) {
 
 function drawCompare() {
   const box = document.getElementById("dcmp"); if (!box) return;
-  const {items, on} = CMP;
+  const {items, on} = CMP, peerMode = CMP.mode === "peer";
   const vals = g => AXES.map(([, f]) => f(g.row));
-  const sel = items.filter(g => on.includes(g.row.symbol)).map(g => ({row: g.row, slot: CMP.slot[g.row.symbol], all: vals(g)}));
-  const keepAx = AXES.map((_, i) => sel.every(it => it.all[i] != null));
+  const peers = Object.fromEntries(items.map(g => [g.row.symbol, peerOf(g.row)]));
+  const anyPeer = items.some(g => peers[g.row.symbol]);
+  // 雷達圖上的股票:多檔互比 = 選取的(最多 3 檔);對照同業 = 一檔 + 同業平均
+  const shown = peerMode ? items.filter(g => g.row.symbol === CMP.peer) : items.filter(g => on.includes(g.row.symbol));
+  const sel = shown.map(g => ({row: g.row, slot: CMP.slot[g.row.symbol] || 1, all: vals(g)}));
+  const peer = peerMode && sel[0] ? peers[sel[0].row.symbol] : null;
+  const baseAll = peer ? AXES.map(([a]) => peer.aspects[a] ?? null) : null;
+  const keepAx = AXES.map((_, i) => sel.every(it => it.all[i] != null) && (!baseAll || baseAll[i] != null));
   const axes = AXES.filter((_, i) => keepAx[i]), dropped = AXES.filter((_, i) => !keepAx[i]).map(a => a[0]);
   sel.forEach(it => it.vals = it.all.filter((_, i) => keepAx[i]));
-  const slotOf = sym => (sel.find(it => it.row.symbol === sym) || {}).slot;
+  const base = baseAll ? baseAll.filter((_, i) => keepAx[i]) : null;
+  const slotOf = sym => peerMode ? (sym === CMP.peer ? sel[0]?.slot : 0) : (sel.find(it => it.row.symbol === sym) || {}).slot;
   const px = v => v == null ? "—" : Number(v).toLocaleString("en-US", {maximumFractionDigits: 2});
+  const sign = v => (v > 0 ? "+" : v < 0 ? "−" : "±") + Math.abs(Math.round(v));
   const table = [
     ["綜合分數", r => r.score, v => num(v), true],
     ["判定", r => r.diagnosis?.level, v => esc(v || "—")],
-    ...AXES.map(([a, f]) => [a, f, v => v == null ? "—" : num(v, 0), true]),
+    ...AXES.map(([a, f]) => [a, f, (v, r) => (v == null ? "—" : num(v, 0)) +
+      (PEER_AX.includes(a) && peers[r.symbol] && peers[r.symbol].aspects[a] != null ? `<span class="subname">同業 ${num(peers[r.symbol].aspects[a], 0)}${v == null ? "" : `(${sign(v - peers[r.symbol].aspects[a])})`}</span>` : ""), true]),
+    ["所屬產業", r => peers[r.symbol]?.name, (v, r) => v ? `${esc(v)}<span class="subname">同業 ${peers[r.symbol].count} 檔</span>` : "—"],
     ["點位狀態", r => r.levels?.status, v => v ? esc(ST[v] || v) : "—"],
     ["股價", r => r.technical?.metrics?.price, px],
     ["6 個月", r => r.technical?.metrics?.ret_6m, v => `<span class="${cls(v)}">${pct(v)}</span>`, true],
@@ -862,36 +889,56 @@ function drawCompare() {
   const best = (f, mode) => { const xs = items.map(g => f(g.row)).filter(v => typeof v === "number"); if (xs.length < 2) return null;
     return mode === "low" ? Math.min(...xs.filter(v => v > 0)) : Math.max(...xs); };
   const verdict = items.map(g => {
-    const v = vals(g).map((x, i) => [AXES[i][0], x]).filter(([, x]) => x != null).sort((a, b) => b[1] - a[1]);
+    const p = peers[g.row.symbol], vs = vals(g);
+    const head = `<b>${esc(g.row.name)}</b>(綜合 <span class="m">${num(g.row.score)}</span>,${esc(g.row.diagnosis?.level || "—")})`;
+    if (peerMode) {
+      if (!p) return `<li>${head}:找不到同業平均資料。</li>`;
+      const d = AXES.map(([a], i) => [a, vs[i], p.aspects[a]]).filter(([, v, b]) => v != null && b != null).map(([a, v, b]) => [a, v - b]);
+      const up = d.filter(x => x[1] >= 10).sort((x, y) => y[1] - x[1]).slice(0, 3), dn = d.filter(x => x[1] <= -10).sort((x, y) => x[1] - y[1]).slice(0, 3);
+      const fmt = xs => xs.map(([a, v]) => `${a}(<span class="m">${sign(v)}</span>)`).join("、");
+      return `<li>${head},與${esc(p.name)}同業比:高於同業${up.length ? fmt(up) : "的面向不明顯"};低於同業${dn.length ? fmt(dn) : "的面向不明顯"}。</li>`;
+    }
+    const v = vs.map((x, i) => [AXES[i][0], x]).filter(([, x]) => x != null).sort((a, b) => b[1] - a[1]);
     const hi = v.filter(([, x]) => x >= 60).slice(0, 2).map(a => a[0]), lo = v.filter(([, x]) => x < 40).slice(-2).reverse().map(a => a[0]);
-    return `<li><b>${esc(g.row.name)}</b>(綜合 <span class="m">${num(g.row.score)}</span>,${esc(g.row.diagnosis?.level || "—")}):強項${hi.length ? hi.join("、") : "不明顯"};弱項${lo.length ? lo.join("、") : "不明顯"}。</li>`;
+    return `<li>${head}:強項${hi.length ? hi.join("、") : "不明顯"};弱項${lo.length ? lo.join("、") : "不明顯"}。</li>`;
   }).join("");
   const top = [...items].sort((a, b) => (b.row.score ?? -1) - (a.row.score ?? -1))[0];
+  const legend = peerMode && sel[0] ? `<div class="legend"><span><i class="s${sel[0].slot}"></i>${esc(sel[0].row.name)}</span>${peer ? `<span><i class="b"></i>同業平均(${esc(peer.name)},${peer.count} 檔)</span>` : ""}</div>` : "";
+  const note = peerMode
+    ? `同業平均 = 產業排名中同產業全部股票各面向的平均(${esc(SECTORS?.date || "")} 更新);產業排名沒有籌碼與消息面,所以這兩項不比較。${peer ? "" : "這檔股票找不到同業平均資料(例如不在產業排名範圍內的美股)。"}`
+    : `綜合分數最高:<b>${esc(top.row.name)}</b>。${dropped.length ? `雷達圖略過${dropped.join("、")}(${dropped.includes("籌碼") || dropped.includes("消息面") ? "美股沒有籌碼與消息面資料,或" : ""}有股票缺資料)。` : ""}`;
   box.innerHTML = `
     <div class="sechd"><h2>綜合比較</h2><span class="k">各面向 0 到 100 分,越外圈越好</span></div>
-    <div class="picker" role="group" aria-label="選擇雷達圖要比較的股票(最多 3 檔)">${items.map(g => { const sl = slotOf(g.row.symbol);
-      return `<button type="button" data-s="${esc(g.row.symbol)}" aria-pressed="${!!sl}" ${!sl && on.length >= 3 ? "disabled" : ""}><i class="${sl ? "s" + sl : ""}"></i>${esc(g.row.name)}</button>`; }).join("")}</div>
-    ${items.length > 3 ? '<p class="hint">雷達圖一次最多疊 3 檔,點名稱切換;下方比較表列出全部。</p>' : ""}
+    ${items.length >= 2 && anyPeer ? `<div class="seg" role="group" aria-label="比較方式"><button type="button" data-mode="multi" aria-pressed="${!peerMode}">多檔互比</button><button type="button" data-mode="peer" aria-pressed="${peerMode}">對照同業平均</button></div>` : ""}
+    ${items.length >= 2 ? `<div class="picker" role="group" aria-label="${peerMode ? "選擇要對照同業平均的股票" : "選擇雷達圖要比較的股票(最多 3 檔)"}">${items.map(g => { const sl = slotOf(g.row.symbol);
+      const dis = peerMode ? !peers[g.row.symbol] : !sl && on.length >= 3;
+      return `<button type="button" data-s="${esc(g.row.symbol)}" aria-pressed="${!!sl}" ${dis ? "disabled" : ""}><i class="${sl ? "s" + sl : ""}"></i>${esc(g.row.name)}</button>`; }).join("")}</div>` : ""}
+    ${!peerMode && items.length > 3 ? '<p class="hint">雷達圖一次最多疊 3 檔,點名稱切換;下方比較表列出全部。</p>' : ""}
     <div class="cmp-grid">
-      <div class="radar">${axes.length >= 3 ? radarSvg(sel, axes) : '<p class="empty">共同有資料的面向不到 3 個,無法畫雷達圖,請看右側比較表。</p>'}<div class="tip" hidden></div></div>
+      <div class="radar">${axes.length >= 3 && sel.length ? radarSvg(sel, axes, base) : '<p class="empty">共同有資料的面向不到 3 個,無法畫雷達圖,請看右側比較表。</p>'}${legend}<div class="tip" hidden></div></div>
       <div><ul class="verdict">${verdict}</ul>
-        <p class="foot-note">綜合分數最高:<b>${esc(top.row.name)}</b>。${dropped.length ? `雷達圖略過${dropped.join("、")}(${dropped.includes("籌碼") || dropped.includes("消息面") ? "美股沒有籌碼與消息面資料,或" : ""}有股票缺資料)。` : ""}
+        <p class="foot-note">${note}
         各面向由評分細項平均而來:趨勢 = 均線、相對強弱、52 週高;動能 = 漲幅、RSI、MACD、KD、量能;估值的分數越高代表越便宜。僅供比較參考,不構成投資建議。</p></div>
     </div>
     <div class="tbl"><table><thead><tr><th class="l pin">項目</th>${items.map(g => `<th>${esc(g.row.name)}<span class="sym">${esc(g.row.symbol)}</span></th>`).join("")}</tr></thead><tbody>
-      ${table.map(([k, f, fmt, mode]) => { const b = mode ? best(f, mode) : null;
+      ${table.map(([k, f, fmt, mode]) => { const b = mode && items.length > 1 ? best(f, mode) : null;
         return `<tr><td class="l pin">${k}</td>${items.map(g => { const v = f(g.row); return `<td class="num${b != null && v === b ? " best" : ""}">${fmt(v, g.row)}</td>`; }).join("")}</tr>`; }).join("")}
     </tbody></table></div>
-    <p class="foot-note">底色標示該列最好的數值(本益比取最低的正值)。</p>`;
+    <p class="foot-note">${items.length > 1 ? "底色標示該列最好的數值(本益比取最低的正值)。" : ""}${anyPeer ? "「同業」為所屬產業的平均分數,括號內是與同業的差距。" : ""}</p>`;
+  box.querySelectorAll(".seg button").forEach(b => b.onclick = () => { CMP.mode = b.dataset.mode; drawCompare(); });
   box.querySelectorAll(".picker button").forEach(b => b.onclick = () => {
-    const s = b.dataset.s; CMP.on = CMP.on.includes(s) ? (CMP.on.length > 2 ? CMP.on.filter(x => x !== s) : CMP.on) : [...CMP.on, s].slice(0, 3);
+    const s = b.dataset.s;
+    if (peerMode) { CMP.peer = s; if (!CMP.slot[s]) CMP.slot = {...CMP.slot}; drawCompare(); return; }
+    CMP.on = CMP.on.includes(s) ? (CMP.on.length > 2 ? CMP.on.filter(x => x !== s) : CMP.on) : [...CMP.on, s].slice(0, 3);
     CMP.user = true; assignSlots(); drawCompare();
   });
   const tip = box.querySelector(".radar .tip"), radar = box.querySelector(".radar");
   box.querySelectorAll(".radar .hit").forEach(c => {
     c.addEventListener("pointerenter", () => {
-      const it = sel.find(x => x.slot === +c.dataset.s), i = +c.dataset.i, v = it.vals[i];
-      tip.innerHTML = `<span class="k">${esc(axes[i][0])}</span><div><span>${esc(it.row.name)}</span><b class="m">${v == null ? "—" : num(v, 0)}</b></div>`;
+      const i = +c.dataset.i, isBase = c.dataset.s === "b", it = isBase ? null : sel.find(x => x.slot === +c.dataset.s);
+      const v = isBase ? base[i] : it.vals[i], who = isBase ? `同業平均(${peer.name})` : it.row.name;
+      tip.innerHTML = `<span class="k">${esc(axes[i][0])}</span><div><span>${esc(who)}</span><b class="m">${v == null ? "—" : num(v, 0)}</b></div>` +
+        (peer && !isBase && base[i] != null ? `<div><span>同業平均</span><b class="m">${num(base[i], 0)}</b></div>` : "");
       tip.hidden = false;
       const rb = radar.getBoundingClientRect(), cb = c.getBoundingClientRect();
       tip.style.left = Math.min(rb.width - tip.offsetWidth - 8, Math.max(8, cb.left - rb.left + 16)) + "px";

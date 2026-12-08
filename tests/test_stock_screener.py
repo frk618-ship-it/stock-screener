@@ -426,10 +426,14 @@ def test_sector_ranking(tmp_path):
     top = res["industries"][0]["top"]
     assert top[-1]["symbol"] == "6488.TWO" and top[-1]["level"] != "績優股" and top[0]["pick"] is (top[0]["symbol"] == "2330.TW")
     assert res["industries"][0]["good"] == 2 and abs(top[0]["pe"] - top[0]["price"] / 10) < 1e-9   # 本益比用最新股價重算
+    asp = res["industries"][0]["aspects"]                               # 同業平均(診斷比較的基準)
+    assert set(asp) == {"趨勢", "動能", "獲利能力", "成長性", "財務體質", "估值"} and all("_asp" not in r for r in top)
+    assert 0 <= asp["趨勢"] <= 100 and asp["獲利能力"] is not None
     save(tmp_path / "sectors.json", {"date": "2026-12-05", "min_score": 60, "markets": [res]})
     assert load(tmp_path / "sectors.json")["markets"][0]["industries"][0]["good"] == 2
     page = write_site(None, tmp_path / "site", tmp_path).read_text(encoding="utf-8")
     assert '"industries":[{"name":"半導體業"' in page and "renderSectors" in page
+    assert '"alias":{' in page and "function peerOf" in page
 
 
 def test_levels_rules_and_ticks():
