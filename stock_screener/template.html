@@ -39,6 +39,7 @@
   --color-up: oklch(50% 0.18 27); --color-down: oklch(46% 0.13 150);
   --color-bar: oklch(49% 0.14 250); --color-track: oklch(91% 0.008 70);
   --color-series-port: oklch(49% 0.14 250); --color-series-bench: oklch(46% 0.012 60);
+  --color-s1: #257de0; --color-s2: #f47230; --color-s3: #00b894;
   --font-display: "Host Grotesk", "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", ui-sans-serif, system-ui, sans-serif;
   --font-body: var(--font-display);
   --font-outlier: "Atkinson Hyperlegible Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
@@ -58,6 +59,7 @@
     --color-up: oklch(70% 0.17 25); --color-down: oklch(76% 0.15 150);
     --color-bar: oklch(77% 0.12 245); --color-track: oklch(31% 0.01 250);
     --color-series-port: oklch(66% 0.13 245); --color-series-bench: oklch(56% 0.01 250);
+    --color-s1: #338ced; --color-s2: #e76624; --color-s3: #00a888;
   }
 }
 [data-mode="dark"] {
@@ -72,6 +74,7 @@
   --color-up: oklch(70% 0.17 25); --color-down: oklch(76% 0.15 150);
   --color-bar: oklch(77% 0.12 245); --color-track: oklch(31% 0.01 250);
     --color-series-port: oklch(66% 0.13 245); --color-series-bench: oklch(56% 0.01 250);
+    --color-s1: #338ced; --color-s2: #e76624; --color-s3: #00a888;
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -245,6 +248,36 @@ td .sym { margin-left: var(--space-2xs); }
 .sw ul { margin: 0; padding-left: var(--space-md); font-size: var(--text-sm); }
 .sw li span { color: var(--color-muted); }
 .dmeta { font-size: var(--text-sm); color: var(--color-muted); }
+
+/* diagnosis comparison */
+.cmp { display: grid; gap: var(--space-md); margin: 0 0 var(--space-xl); }
+.cmp:empty { display: none; }
+.cmp-grid { display: grid; grid-template-columns: minmax(0, 26rem) minmax(0, 1fr); gap: var(--space-lg); align-items: start; }
+.radar { position: relative; padding: var(--space-md); border: var(--rule-hair) solid var(--color-rule); border-radius: var(--radius-card); background: var(--color-paper-2); color: var(--color-ink); }
+.radar svg { display: block; width: 100%; height: auto; overflow: visible; }
+.radar .ring { fill: none; stroke: var(--color-rule); stroke-width: 1; }
+.radar .spoke { stroke: var(--color-rule); stroke-width: 1; }
+.radar .ax { fill: var(--color-ink-2); font-size: 12px; }
+.radar .tick { fill: var(--color-muted); font-family: var(--font-outlier); font-size: 12px; }
+.radar .poly { stroke-width: 2; stroke-linejoin: round; fill-opacity: 0.1; }
+.radar .vx { stroke: var(--color-paper-2); stroke-width: 2; }
+.radar .hit { fill: transparent; cursor: default; }
+.s1 { stroke: var(--color-s1); fill: var(--color-s1); } .s2 { stroke: var(--color-s2); fill: var(--color-s2); } .s3 { stroke: var(--color-s3); fill: var(--color-s3); }
+.radar .vx.s1, .radar .vx.s2, .radar .vx.s3 { stroke: var(--color-paper-2); }
+.picker { display: flex; flex-wrap: wrap; gap: var(--space-xs); }
+.picker button { display: inline-flex; align-items: center; gap: var(--space-xs); min-height: var(--control-h); padding: 0 var(--space-sm); border: var(--rule-hair) solid var(--color-rule-2); border-radius: var(--radius-pill); background: var(--color-paper-2); color: var(--color-ink-2); font-weight: 500; white-space: nowrap; cursor: pointer; transition: border-color var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out); }
+.picker button:hover { border-color: var(--color-muted); }
+.picker button:active { transform: translateY(1px); }
+.picker button[aria-pressed="true"] { border-color: var(--color-ink-2); color: var(--color-ink); background: var(--color-paper-3); }
+.picker button:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
+.picker i { display: inline-block; width: 16px; height: 0; border-top: 2px solid var(--color-rule-2); }
+.picker i.s1 { border-top-color: var(--color-s1); } .picker i.s2 { border-top-color: var(--color-s2); } .picker i.s3 { border-top-color: var(--color-s3); }
+.cmp td b { font-weight: 500; }
+.cmp td.best { font-weight: 500; background: var(--color-paper-3); }
+.cmp th .sym { margin-left: var(--space-2xs); }
+.cmp .verdict { display: grid; gap: var(--space-xs); margin: 0; padding: 0; list-style: none; font-size: var(--text-sm); color: var(--color-ink-2); }
+.cmp .verdict b { color: var(--color-ink); }
+@media (max-width: 60rem) { .cmp-grid { grid-template-columns: minmax(0, 1fr); } .radar { max-width: 30rem; } }
 .dwarn { font-size: var(--text-sm); color: var(--color-accent-text); }
 .sk { display: grid; gap: var(--space-xs); }
 .sk i { display: block; height: 12px; border-radius: 2px; background: var(--color-paper-3); }
@@ -732,6 +765,8 @@ async function runDiag(text) {
     (tokens(text).length > 10 ? '<p class="hint">一次最多診斷 10 檔。</p>' : "");
   const btn = document.querySelector("#df button[type=submit]");
   btn.disabled = true; btn.textContent = "診斷中…";
+  const got = [], cmp = document.getElementById("dcmp");
+  cmp.innerHTML = "";
   for (let i = 0; i < list.length; i++) {             // 一次一檔,避免同時大量請求
     const {tok, res} = list[i];
     if (res.error) continue;
@@ -739,14 +774,131 @@ async function runDiag(text) {
     try {
       const row = await diagnoseLive(res);
       html = dcard(res, tok, {row, date: row.date});
+      got.push({res, row});
     } catch (err) {
       const old = stored(res.sym);
       html = dcard(res, tok, old ? {row: old.row, date: old.date, error: err.message} : {error: err.message});
+      if (old) got.push({res, row: old.row});
     }
     if (id !== runId) return;
     document.getElementById("dc" + i).innerHTML = html;
+    if (got.length >= 2) renderCompare(got);
   }
   btn.disabled = false; btn.textContent = "診斷";
+}
+
+/* ------------------------------------------------------------ 多檔比較:雷達圖 + 比較表 */
+const AXES = [
+  ["趨勢", r => avgParts(r.technical, ["trend", "rel_strength", "high_52w"])],
+  ["動能", r => avgParts(r.technical, ["momentum", "rsi", "macd", "kd", "volume"])],
+  ["獲利能力", r => avgParts(r.fundamental, ["roe", "operating_margin", "gross_margin"])],
+  ["成長性", r => avgParts(r.fundamental, ["revenue_growth", "earnings_growth"])],
+  ["財務體質", r => avgParts(r.fundamental, ["debt_to_equity", "current_ratio", "fcf_yield"])],
+  ["估值", r => avgParts(r.fundamental, ["pe", "peg", "pb", "dividend_yield"])],
+  ["籌碼", r => r.chip?.score ?? null],
+  ["消息面", r => (r.news || newsOf(r.symbol))?.score ?? null],
+];
+function avgParts(sec, keys) {
+  const xs = keys.map(k => sec?.parts?.[k]).filter(v => v != null);
+  return xs.length ? Math.round(xs.reduce((a, b) => a + b, 0) / xs.length * 1000) / 10 : null;
+}
+let CMP = {items: [], on: [], user: false, slot: {}};
+function assignSlots() {                     // 顏色跟著股票走:留下來的股票保留原本的顏色,新加入的用空出來的顏色
+  const slot = {};
+  for (const s of CMP.on) if (CMP.slot[s]) slot[s] = CMP.slot[s];
+  const order = CMP.items.map(g => g.row.symbol).filter(s => CMP.on.includes(s));
+  for (const s of order) if (!slot[s]) slot[s] = [1, 2, 3].find(k => !Object.values(slot).includes(k));
+  CMP.slot = slot;
+}
+
+function radarSvg(items, axes) {
+  const W = 400, H = 320, cx = W / 2, cy = H / 2 + 2, R = 126, n = axes.length;
+  const ang = i => -Math.PI / 2 + i * 2 * Math.PI / n, pt = (i, v) => [cx + Math.cos(ang(i)) * R * v / 100, cy + Math.sin(ang(i)) * R * v / 100];
+  const rings = [25, 50, 75, 100].map(v => `<polygon class="ring" points="${axes.map((_, i) => pt(i, v).map(x => x.toFixed(1)).join(",")).join(" ")}"/>`).join("");
+  const spokes = axes.map((_, i) => { const [x, y] = pt(i, 100); return `<line class="spoke" x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}"/>`; }).join("");
+  const labels = axes.map(([name], i) => { const [x, y] = pt(i, 118), c = Math.cos(ang(i));
+    return `<text class="ax" x="${x.toFixed(1)}" y="${(y + 4).toFixed(1)}" text-anchor="${Math.abs(c) < 0.2 ? "middle" : c > 0 ? "start" : "end"}">${name}</text>`; }).join("");
+  const ticks = [50, 100].map(v => `<text class="tick" x="${cx + 4}" y="${(cy - R * v / 100 - 3).toFixed(1)}">${v}</text>`).join("");
+  const polys = items.map((it, k) => `<polygon class="poly s${it.slot}" points="${it.vals.map((v, i) => pt(i, v ?? 0).map(x => x.toFixed(1)).join(",")).join(" ")}"/>`).join("");
+  const dots = items.map(it => it.vals.map((v, i) => { const [x, y] = pt(i, v ?? 0);
+    return `<circle class="vx s${it.slot}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4"/><circle class="hit" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="11" data-s="${it.slot}" data-i="${i}"/>`; }).join("")).join("");
+  const desc = items.map(it => `${it.row.name}:` + axes.map(([a], i) => `${a} ${it.vals[i] == null ? "無資料" : Math.round(it.vals[i])}`).join("、")).join(";");
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="綜合比較雷達圖。${esc(desc)}">${rings}${spokes}${ticks}${polys}${dots}${labels}</svg>`;
+}
+
+function renderCompare(got) {
+  const seen = new Set(), items = got.filter(g => !seen.has(g.row.symbol) && seen.add(g.row.symbol));
+  if (items.length < 2) return;
+  const ranked = [...items].sort((a, b) => (b.row.score ?? -1) - (a.row.score ?? -1)).map(g => g.row.symbol);
+  if (got !== CMP.got) CMP = {got, items, on: [], user: false, slot: {}};
+  CMP.items = items;
+  if (!CMP.user) CMP.on = ranked.slice(0, 3);                       // 使用者自己選過就不再自動換
+  assignSlots();
+  drawCompare();
+}
+
+function drawCompare() {
+  const box = document.getElementById("dcmp"); if (!box) return;
+  const {items, on} = CMP;
+  const vals = g => AXES.map(([, f]) => f(g.row));
+  const sel = items.filter(g => on.includes(g.row.symbol)).map(g => ({row: g.row, slot: CMP.slot[g.row.symbol], all: vals(g)}));
+  const keepAx = AXES.map((_, i) => sel.every(it => it.all[i] != null));
+  const axes = AXES.filter((_, i) => keepAx[i]), dropped = AXES.filter((_, i) => !keepAx[i]).map(a => a[0]);
+  sel.forEach(it => it.vals = it.all.filter((_, i) => keepAx[i]));
+  const slotOf = sym => (sel.find(it => it.row.symbol === sym) || {}).slot;
+  const px = v => v == null ? "—" : Number(v).toLocaleString("en-US", {maximumFractionDigits: 2});
+  const table = [
+    ["綜合分數", r => r.score, v => num(v), true],
+    ["判定", r => r.diagnosis?.level, v => esc(v || "—")],
+    ...AXES.map(([a, f]) => [a, f, v => v == null ? "—" : num(v, 0), true]),
+    ["點位狀態", r => r.levels?.status, v => v ? esc(ST[v] || v) : "—"],
+    ["股價", r => r.technical?.metrics?.price, px],
+    ["6 個月", r => r.technical?.metrics?.ret_6m, v => `<span class="${cls(v)}">${pct(v)}</span>`, true],
+    ["ROE", r => r.fundamental?.metrics?.roe, v => pct(v, 1, false), true],
+    ["營收年增", r => r.fundamental?.metrics?.revenue_growth, v => `<span class="${cls(v)}">${pct(v)}</span>`, true],
+    ["本益比", r => r.fundamental?.metrics?.pe, v => num(v), "low"],
+    ["殖利率", r => r.fundamental?.metrics?.dividend_yield, v => pct(v, 2, false), true],
+  ];
+  const best = (f, mode) => { const xs = items.map(g => f(g.row)).filter(v => typeof v === "number"); if (xs.length < 2) return null;
+    return mode === "low" ? Math.min(...xs.filter(v => v > 0)) : Math.max(...xs); };
+  const verdict = items.map(g => {
+    const v = vals(g).map((x, i) => [AXES[i][0], x]).filter(([, x]) => x != null).sort((a, b) => b[1] - a[1]);
+    const hi = v.filter(([, x]) => x >= 60).slice(0, 2).map(a => a[0]), lo = v.filter(([, x]) => x < 40).slice(-2).reverse().map(a => a[0]);
+    return `<li><b>${esc(g.row.name)}</b>(綜合 <span class="m">${num(g.row.score)}</span>,${esc(g.row.diagnosis?.level || "—")}):強項${hi.length ? hi.join("、") : "不明顯"};弱項${lo.length ? lo.join("、") : "不明顯"}。</li>`;
+  }).join("");
+  const top = [...items].sort((a, b) => (b.row.score ?? -1) - (a.row.score ?? -1))[0];
+  box.innerHTML = `
+    <div class="sechd"><h2>綜合比較</h2><span class="k">各面向 0 到 100 分,越外圈越好</span></div>
+    <div class="picker" role="group" aria-label="選擇雷達圖要比較的股票(最多 3 檔)">${items.map(g => { const sl = slotOf(g.row.symbol);
+      return `<button type="button" data-s="${esc(g.row.symbol)}" aria-pressed="${!!sl}" ${!sl && on.length >= 3 ? "disabled" : ""}><i class="${sl ? "s" + sl : ""}"></i>${esc(g.row.name)}</button>`; }).join("")}</div>
+    ${items.length > 3 ? '<p class="hint">雷達圖一次最多疊 3 檔,點名稱切換;下方比較表列出全部。</p>' : ""}
+    <div class="cmp-grid">
+      <div class="radar">${axes.length >= 3 ? radarSvg(sel, axes) : '<p class="empty">共同有資料的面向不到 3 個,無法畫雷達圖,請看右側比較表。</p>'}<div class="tip" hidden></div></div>
+      <div><ul class="verdict">${verdict}</ul>
+        <p class="foot-note">綜合分數最高:<b>${esc(top.row.name)}</b>。${dropped.length ? `雷達圖略過${dropped.join("、")}(${dropped.includes("籌碼") || dropped.includes("消息面") ? "美股沒有籌碼與消息面資料,或" : ""}有股票缺資料)。` : ""}
+        各面向由評分細項平均而來:趨勢 = 均線、相對強弱、52 週高;動能 = 漲幅、RSI、MACD、KD、量能;估值的分數越高代表越便宜。僅供比較參考,不構成投資建議。</p></div>
+    </div>
+    <div class="tbl"><table><thead><tr><th class="l pin">項目</th>${items.map(g => `<th>${esc(g.row.name)}<span class="sym">${esc(g.row.symbol)}</span></th>`).join("")}</tr></thead><tbody>
+      ${table.map(([k, f, fmt, mode]) => { const b = mode ? best(f, mode) : null;
+        return `<tr><td class="l pin">${k}</td>${items.map(g => { const v = f(g.row); return `<td class="num${b != null && v === b ? " best" : ""}">${fmt(v, g.row)}</td>`; }).join("")}</tr>`; }).join("")}
+    </tbody></table></div>
+    <p class="foot-note">底色標示該列最好的數值(本益比取最低的正值)。</p>`;
+  box.querySelectorAll(".picker button").forEach(b => b.onclick = () => {
+    const s = b.dataset.s; CMP.on = CMP.on.includes(s) ? (CMP.on.length > 2 ? CMP.on.filter(x => x !== s) : CMP.on) : [...CMP.on, s].slice(0, 3);
+    CMP.user = true; assignSlots(); drawCompare();
+  });
+  const tip = box.querySelector(".radar .tip"), radar = box.querySelector(".radar");
+  box.querySelectorAll(".radar .hit").forEach(c => {
+    c.addEventListener("pointerenter", () => {
+      const it = sel.find(x => x.slot === +c.dataset.s), i = +c.dataset.i, v = it.vals[i];
+      tip.innerHTML = `<span class="k">${esc(axes[i][0])}</span><div><span>${esc(it.row.name)}</span><b class="m">${v == null ? "—" : num(v, 0)}</b></div>`;
+      tip.hidden = false;
+      const rb = radar.getBoundingClientRect(), cb = c.getBoundingClientRect();
+      tip.style.left = Math.min(rb.width - tip.offsetWidth - 8, Math.max(8, cb.left - rb.left + 16)) + "px";
+      tip.style.top = Math.max(8, cb.top - rb.top - 8) + "px";
+    });
+    c.addEventListener("pointerleave", () => { tip.hidden = true; });
+  });
 }
 
 function renderDiag(q = "") {
@@ -759,6 +911,7 @@ function renderDiag(q = "") {
       <p class="hint">台股、美股都可以,可一次輸入多檔(以空白或逗號分隔)。按「診斷」會即時抓取最新股價、財報${CFG.markets?.tw ? "與台股籌碼" : ""}資料,用與每日選股相同的規則評分,每檔約 2–5 秒,不需要登入。
         試試看:${examples.map(e => `<a href="#diag=${encodeURIComponent(e)}">${esc(e)}</a>`).join("、")}</p>
       ${recent.length ? `<div class="recent"><span>最近診斷</span>${recent.map(([s, e]) => `<button type="button" data-s="${esc(s)}">${esc(e.row.name)}</button>`).join("")}</div>` : ""}
+      <div class="cmp" id="dcmp"></div>
       <div class="dcards" id="dres"></div>
     </section>`;
   const input = document.getElementById("dq");
