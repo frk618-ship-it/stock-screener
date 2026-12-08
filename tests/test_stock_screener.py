@@ -598,3 +598,11 @@ def test_track_performance(tmp_path):
     html = write_site(None, tmp_path / "site", tmp_path).read_text(encoding="utf-8")
     assert '"key":"tw"' in html and "function renderTrack" in html
     assert "const TRACK = null" in render_page(None)
+
+
+def test_diagnosis_compare_radar_on_page():
+    from stock_screener.page import render_page
+
+    html = render_page(None)
+    for needle in ('id="dcmp"', "function renderCompare", "function radarSvg", '"獲利能力"', '"估值"', "assignSlots"):
+        assert needle in html
