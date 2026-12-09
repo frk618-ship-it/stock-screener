@@ -154,7 +154,7 @@ h2 { font-size: var(--text-xl); }
 .pk { display: grid; grid-template-columns: minmax(0, 13rem) minmax(0, 1fr) minmax(0, 1.3fr); gap: var(--space-lg) var(--space-xl); padding: var(--space-lg); background: var(--color-paper-2); }
 .who { display: grid; align-content: start; gap: var(--space-2xs); }
 .who .rk { font-size: var(--text-sm); color: var(--color-muted); }
-.who .nm { font-size: var(--text-lg); font-weight: 500; line-height: 1.25; text-decoration: none; }
+.who .nm { overflow: hidden; font-size: var(--text-lg); font-weight: 500; line-height: 1.25; white-space: nowrap; text-overflow: ellipsis; text-decoration: none; }
 .who .nm:hover { text-decoration: underline; }
 .sym { font-family: var(--font-outlier); font-size: var(--text-sm); color: var(--color-muted); }
 .who .ind { font-size: var(--text-sm); color: var(--color-muted); }
@@ -218,13 +218,13 @@ td .sym { margin-left: var(--space-2xs); }
 .seg button:hover { border-color: var(--color-muted); }
 .seg button:active { transform: translateY(1px); }
 .seg button[aria-pressed="true"] { border-color: var(--color-cool); color: var(--color-cool); box-shadow: inset 0 0 0 1px var(--color-cool); }
-.inds { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); gap: var(--rule-hair); margin: 0 0 var(--space-xl); border: var(--rule-hair) solid var(--color-rule); border-radius: var(--radius-card); background: var(--color-rule); overflow: hidden; }
-.inds button { display: grid; grid-template-columns: minmax(0, 1fr) 2.5em 4.5em 2.5em; align-items: baseline; gap: var(--space-xs); min-height: 44px; padding: var(--space-xs) var(--space-md); border: 0; background: var(--color-paper-2); color: var(--color-ink); text-align: left; cursor: pointer; transition: background-color var(--dur-micro) var(--ease-out); }
-.inds::after { content: ""; grid-column: auto / -1; background: var(--color-paper-2); }
+.inds { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); gap: var(--rule-hair); margin: 0 0 var(--space-xl); border: var(--rule-hair) solid var(--color-rule); border-radius: var(--radius-card); background: var(--color-paper-2); overflow: hidden; }
+.inds button > span:first-child { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.inds button { display: grid; grid-template-columns: minmax(0, 1fr) 1.6em 4em 1.6em; align-items: baseline; gap: var(--space-2xs); min-height: 44px; padding: var(--space-xs) var(--space-sm) var(--space-xs) var(--space-md); border: 0; background: var(--color-paper-2); box-shadow: 0 0 0 var(--rule-hair) var(--color-rule); color: var(--color-ink); text-align: left; cursor: pointer; transition: background-color var(--dur-micro) var(--ease-out); }
 .inds button:hover { background: var(--color-paper-3); }
 .inds button:active { background: var(--color-paper-3); }
 .inds button:focus-visible { outline-offset: -2px; }
-.inds button[aria-pressed="true"] { background: var(--color-paper-3); box-shadow: inset 2px 0 0 var(--color-accent); font-weight: 500; }
+.inds button[aria-pressed="true"] { background: var(--color-paper-3); box-shadow: inset 2px 0 0 var(--color-accent), 0 0 0 var(--rule-hair) var(--color-rule); font-weight: 500; }
 .inds .g, .inds .n, .inds .a { font-family: var(--font-outlier); font-size: var(--text-sm); text-align: right; color: var(--color-muted); }
 .inds .g.has { color: var(--color-ok); font-weight: 500; }
 
@@ -370,7 +370,17 @@ const LEVEL = {"績優股": "ok", "觀察": "warn", "不符合": "bad", "資料�
 const signals = r => [...(r.technical?.signals || []), ...(r.chip?.signals || [])];
 let TABS = [];
 
+const curly = s => typeof s === "string" ? s.replace(/'/g, "’") : s;   // 公司名稱的直撇號改成排版用的 ’
+function tidyNames() {
+  for (const m of DATA?.markets || []) for (const r of m.rows) r.name = curly(r.name);
+  for (const m of SECTORS?.markets || []) for (const g of m.industries) for (const r of g.top) r.name = curly(r.name);
+  for (const u of USLIST) u[1] = curly(u[1]);
+  for (const e of Object.values(DIAG)) if (e.row) e.row.name = curly(e.row.name);
+  for (const m of TRACK?.markets || []) for (const p of m.picks) p.name = curly(p.name);
+}
+
 function init() {
+  tidyNames();
   if (!DATA) {
     app.innerHTML = '<div class="empty">尚無選股結果。執行 <code>python -m stock_screener run</code> 後重新產生網頁。</div>';
     return;
@@ -451,7 +461,7 @@ function card(r, i) {
   const fact = (k, v, kl = "") => `<div><dt>${k}</dt><dd class="${kl}">${v}</dd></div>`;
   return `<article class="pk">
     <div class="who"><span class="rk m">${String(i + 1).padStart(2, "0")}</span>
-      <a class="nm" href="#diag=${encodeURIComponent(r.symbol)}" title="看完整診斷">${esc(r.name)}</a>
+      <a class="nm" href="#diag=${encodeURIComponent(r.symbol)}" title="${esc(r.name)}:看完整診斷">${esc(r.name)}</a>
       <span class="sym">${esc(r.symbol)}</span><span class="ind">${esc(r.industry || r.sector || "")}</span>
       <span class="reading" title="綜合分數">${num(r.score)}</span><span class="k">綜合分數</span></div>
     <div>${meters(r)}
@@ -514,7 +524,7 @@ function render(m) {
     ${notes ? `<p class="note">${notes}</p>` : '<p class="note"></p>'}
     <section><div class="sechd"><h2>精選 ${m.picks.length} 檔</h2></div>
       ${m.picks.length ? `<div class="ledger">${m.picks.map((s, i) => card(rows[s], i)).join("")}</div>
-        <p class="foot-note">點位依月線與 ATR 計算,當作風險參考:收盤跌破停損價就出場。回測顯示「等拉回才買」與「跌破季線、達目標就賣」都會讓報酬變差,所以不必等拉回;但離進場區間越遠,追價風險越高,建議分批。僅供參考。</p>` : '<p class="empty">本次沒有股票同時通過必要條件與分數門檻,完整排名在下方。</p>'}
+        <p class="foot-note">點位依月線與 ATR 計算,當作風險參考:收盤跌破停損價就出場。回測顯示「等拉回才買」與「跌破季線、達目標就賣」都會讓報酬變差,所以不必等拉回;但離進場區間越遠,追價風險越高,建議分批。</p>` : '<p class="empty">本次沒有股票同時通過必要條件與分數門檻,完整排名在下方。</p>'}
     </section>
     <section><div class="sechd"><h2>完整排名</h2><span class="k"><span class="m">${m.rows.length}</span> 檔,點欄位標題排序</span></div>
       <div class="tools"><input class="field" type="search" id="q" placeholder="搜尋代號或名稱" aria-label="搜尋代號或名稱">
@@ -628,7 +638,7 @@ function renderTrack(q = "") {
         `<td class="num">${px(p.entry)}</td><td class="num">${px(p.last)}</td><td class="num">${p.days}</td><td class="num ${cls(p.ret)}">${pct(p.ret, 2)}</td>
         <td class="num ${cls(p.bench)}">${pct(p.bench, 2)}</td><td class="num ${cls(p.excess)}">${pct(p.excess, 2)}</td>`}</tr>`).join("")}
       </tbody></table></div>
-      <p class="foot-note">過去績效不代表未來表現。本頁依固定規則自動計算,僅供研究參考,不構成任何投資建議。</p>
+      <p class="foot-note">過去績效不代表未來表現。</p>
     </section>`;
   document.querySelectorAll(".seg button").forEach(b => b.onclick = () => { location.hash = `track=${b.dataset.m}`; });
   const box = document.getElementById("curve");
@@ -670,7 +680,7 @@ function renderSectors(q = "") {
 
 /*__LIVE__*/
 
-const norm = s => s.replace(/[\s\-_*()()]/g, "").replace(/臺/g, "台").toUpperCase();
+const norm = s => s.replace(/’/g, "'").replace(/[\s\-_*()()]/g, "").replace(/臺/g, "台").toUpperCase();
 const tsuffix = t => t === "twse" ? ".TW" : ".TWO";
 const tokens = text => [...new Set(text.split(/[,\s,、;;/|]+/).map(t => t.trim().replace(/^[(()\[「]+|[)()\]」]+$/g, "")).filter(Boolean))];
 const marketOf = sym => /\.TWO?$/.test(sym) ? "tw" : "us";
@@ -738,8 +748,8 @@ function dcard(res, tok, state = {}) {
       ${chip(esc(d.level), LEVEL[d.level] || "na")}
       <span class="reading" title="綜合分數">${num(r.score)}</span></div>
     ${res.note ? `<p class="dmeta">${esc(res.note)}</p>` : ""}
-    ${state.error ? `<p class="dwarn">即時資料暫時無法取得(${esc(state.error)}),以下是 ${esc(state.date)} 的結果。</p>` : ""}
-    <p class="sum">${esc(d.summary)}${r.pick && !r.live && state.date === DATA.date ? " 名列今日精選。" : ""}</p>
+    ${state.error ? `<p class="dwarn">即時資料暫時無法取得,以下是 ${esc(state.date)} 的結果。原因:${esc(state.error)}</p>` : ""}
+    <p class="sum">${esc(d.summary)}${r.pick && !r.live && state.date === DATA.date ? "名列今日精選。" : ""}</p>
     ${noFund ? `<p class="dwarn">這檔美股不在財務資料範圍內(市值約 50 億美元以上的公司),只能評估技術面,因此無法判定。</p>` : ""}
     ${meters(r)}
     <div class="sw"><div><h3>優勢</h3><ul>${li(d.strengths)}</ul></div><div><h3>弱點</h3><ul>${li(d.weaknesses)}</ul></div></div>
@@ -918,7 +928,7 @@ function drawCompare() {
       <div class="radar">${axes.length >= 3 && sel.length ? radarSvg(sel, axes, base) : '<p class="empty">共同有資料的面向不到 3 個,無法畫雷達圖,請看右側比較表。</p>'}${legend}<div class="tip" hidden></div></div>
       <div><ul class="verdict">${verdict}</ul>
         <p class="foot-note">${note}
-        各面向由評分細項平均而來:趨勢 = 均線、相對強弱、52 週高;動能 = 漲幅、RSI、MACD、KD、量能;估值的分數越高代表越便宜。僅供比較參考,不構成投資建議。</p></div>
+        各面向由評分細項平均而來:趨勢 = 均線、相對強弱、52 週高;動能 = 漲幅、RSI、MACD、KD、量能;估值的分數越高代表越便宜。</p></div>
     </div>
     <div class="tbl"><table><thead><tr><th class="l pin">項目</th>${items.map(g => `<th>${esc(g.row.name)}<span class="sym">${esc(g.row.symbol)}</span></th>`).join("")}</tr></thead><tbody>
       ${table.map(([k, f, fmt, mode]) => { const b = mode && items.length > 1 ? best(f, mode) : null;
@@ -955,7 +965,7 @@ function renderDiag(q = "") {
     <section>
       <form class="diag-form" id="df"><input class="field" id="dq" type="search" value="${esc(q)}" placeholder="輸入股票代號或公司名稱,例如:2330 聯發科 AAPL 輝達" aria-label="股票代號或公司名稱">
         <button class="btn btn--primary" type="submit">診斷</button></form>
-      <p class="hint">台股、美股都可以,可一次輸入多檔(以空白或逗號分隔)。按「診斷」會即時抓取最新股價、財報${CFG.markets?.tw ? "與台股籌碼" : ""}資料,用與每日選股相同的規則評分,每檔約 2–5 秒,不需要登入。
+      <p class="hint">台股、美股都可以,可一次輸入多檔(以空白或逗號分隔)。按「診斷」會即時抓取最新股價、財報${CFG.markets?.tw ? "與台股籌碼" : ""}資料,用與每日選股相同的規則評分,每檔約 2 到 5 秒,不需要登入。
         試試看:${examples.map(e => `<a href="#diag=${encodeURIComponent(e)}">${esc(e)}</a>`).join("、")}</p>
       ${recent.length ? `<div class="recent"><span>最近診斷</span>${recent.map(([s, e]) => `<button type="button" data-s="${esc(s)}">${esc(e.row.name)}</button>`).join("")}</div>` : ""}
       <div class="cmp" id="dcmp"></div>
