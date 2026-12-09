@@ -1,22 +1,22 @@
 {
- "generated_at": "2026-12-08T11:38+00:00",
+ "generated_at": "2026-12-09T07:10+00:00",
  "first": "2026-12-04",
- "last": "2026-12-08",
- "reports": 5,
+ "last": "2026-12-09",
+ "reports": 6,
  "markets": [
   {
    "key": "tw",
    "name": "台股",
    "benchmark": "^TWII",
    "summary": {
-    "picks": 30,
-    "tracked": 20,
-    "unique": 12,
-    "avg_ret": 0.00233,
-    "avg_bench": -0.02309,
-    "avg_excess": 0.02541,
-    "win_rate": 0.45,
-    "beat_rate": 0.75,
+    "picks": 40,
+    "tracked": 30,
+    "unique": 13,
+    "avg_ret": -0.00774,
+    "avg_bench": -0.02407,
+    "avg_excess": 0.01633,
+    "win_rate": 0.4333,
+    "beat_rate": 0.6667,
     "n_5": 0,
     "avg_5": null,
     "win_5": null,
@@ -42,23 +42,38 @@
      "date": "2026-12-08",
      "port": -0.01097,
      "bench": -0.0485
+    },
+    {
+     "date": "2026-12-09",
+     "port": -0.01924,
+     "bench": -0.05688
     }
    ],
    "cohorts": [
     {
-     "date": "2026-12-08",
+     "date": "2026-12-09",
      "n": 10,
      "tracked": 0,
-     "entry_date": "2026-12-08"
+     "entry_date": "2026-12-09"
+    },
+    {
+     "date": "2026-12-08",
+     "n": 10,
+     "tracked": 10,
+     "entry_date": "2026-12-08",
+     "ret": -0.00836,
+     "bench": -0.00881,
+     "excess": 0.00045,
+     "best": "3045.TW"
     },
     {
      "date": "2026-12-07",
      "n": 10,
      "tracked": 10,
      "entry_date": "2026-12-07",
-     "ret": 0.01608,
-     "bench": 0.00233,
-     "excess": 0.01375,
+     "ret": 0.00597,
+     "bench": -0.00651,
+     "excess": 0.01248,
      "best": "2395.TW"
     },
     {
@@ -66,102 +81,252 @@
      "n": 10,
      "tracked": 10,
      "entry_date": "2026-12-04",
-     "ret": -0.01143,
-     "bench": -0.0485,
-     "excess": 0.03707,
+     "ret": -0.02083,
+     "bench": -0.05688,
+     "excess": 0.03605,
      "best": "2395.TW"
     }
    ],
    "picks": [
     {
+     "date": "2026-12-09",
+     "symbol": "3653.TW",
+     "name": "健策",
+     "score": 63.4,
+     "status": "今日進場",
+     "entry_date": "2026-12-09",
+     "entry": 4640.0
+    },
+    {
+     "date": "2026-12-09",
+     "symbol": "4904.TW",
+     "name": "遠傳",
+     "score": 63.7,
+     "status": "今日進場",
+     "entry_date": "2026-12-09",
+     "entry": 105.5
+    },
+    {
+     "date": "2026-12-09",
+     "symbol": "2615.TW",
+     "name": "萬海",
+     "score": 65.7,
+     "status": "今日進場",
+     "entry_date": "2026-12-09",
+     "entry": 103.0
+    },
+    {
+     "date": "2026-12-09",
+     "symbol": "6505.TW",
+     "name": "台塑化",
+     "score": 67.8,
+     "status": "今日進場",
+     "entry_date": "2026-12-09",
+     "entry": 81.4
+    },
+    {
+     "date": "2026-12-09",
+     "symbol": "2379.TW",
+     "name": "瑞昱",
+     "score": 68.2,
+     "status": "今日進場",
+     "entry_date": "2026-12-09",
+     "entry": 711.0
+    },
+    {
+     "date": "2026-12-09",
+     "symbol": "2609.TW",
+     "name": "陽明",
+     "score": 70.6,
+     "status": "今日進場",
+     "entry_date": "2026-12-09",
+     "entry": 58.0
+    },
+    {
+     "date": "2026-12-09",
+     "symbol": "2412.TW",
+     "name": "中華電",
+     "score": 71.4,
+     "status": "今日進場",
+     "entry_date": "2026-12-09",
+     "entry": 167.0
+    },
+    {
+     "date": "2026-12-09",
+     "symbol": "3045.TW",
+     "name": "台灣大",
+     "score": 73.1,
+     "status": "今日進場",
+     "entry_date": "2026-12-09",
+     "entry": 127.5
+    },
+    {
+     "date": "2026-12-09",
+     "symbol": "2395.TW",
+     "name": "研華",
+     "score": 76.6,
+     "status": "今日進場",
+     "entry_date": "2026-12-09",
+     "entry": 673.0
+    },
+    {
+     "date": "2026-12-09",
+     "symbol": "2603.TW",
+     "name": "長榮",
+     "score": 80.0,
+     "status": "今日進場",
+     "entry_date": "2026-12-09",
+     "entry": 263.0
+    },
+    {
      "date": "2026-12-08",
      "symbol": "3661.TW",
      "name": "世芯-KY",
      "score": 63.8,
-     "status": "今日進場",
+     "status": "持有中",
      "entry_date": "2026-12-08",
-     "entry": 4150.0
+     "entry": 4150.0,
+     "last_date": "2026-12-09",
+     "last": 4050.0,
+     "days": 1,
+     "ret": -0.0241,
+     "bench": -0.00881,
+     "excess": -0.01529
     },
     {
      "date": "2026-12-08",
      "symbol": "3653.TW",
      "name": "健策",
      "score": 64.5,
-     "status": "今日進場",
+     "status": "持有中",
      "entry_date": "2026-12-08",
-     "entry": 4880.0
+     "entry": 4880.0,
+     "last_date": "2026-12-09",
+     "last": 4640.0,
+     "days": 1,
+     "ret": -0.04918,
+     "bench": -0.00881,
+     "excess": -0.04037
     },
     {
      "date": "2026-12-08",
      "symbol": "2890.TW",
      "name": "永豐金",
      "score": 66.6,
-     "status": "今日進場",
+     "status": "持有中",
      "entry_date": "2026-12-08",
-     "entry": 37.35
+     "entry": 37.35,
+     "last_date": "2026-12-09",
+     "last": 36.0,
+     "days": 1,
+     "ret": -0.03614,
+     "bench": -0.00881,
+     "excess": -0.02733
     },
     {
      "date": "2026-12-08",
      "symbol": "3045.TW",
      "name": "台灣大",
      "score": 66.7,
-     "status": "今日進場",
+     "status": "持有中",
      "entry_date": "2026-12-08",
-     "entry": 123.5
+     "entry": 123.5,
+     "last_date": "2026-12-09",
+     "last": 127.5,
+     "days": 1,
+     "ret": 0.03239,
+     "bench": -0.00881,
+     "excess": 0.0412
     },
     {
      "date": "2026-12-08",
      "symbol": "6505.TW",
      "name": "台塑化",
      "score": 68.8,
-     "status": "今日進場",
+     "status": "持有中",
      "entry_date": "2026-12-08",
-     "entry": 85.2
+     "entry": 85.2,
+     "last_date": "2026-12-09",
+     "last": 81.4,
+     "days": 1,
+     "ret": -0.0446,
+     "bench": -0.00881,
+     "excess": -0.03579
     },
     {
      "date": "2026-12-08",
      "symbol": "2379.TW",
      "name": "瑞昱",
      "score": 68.8,
-     "status": "今日進場",
+     "status": "持有中",
      "entry_date": "2026-12-08",
-     "entry": 724.0
+     "entry": 724.0,
+     "last_date": "2026-12-09",
+     "last": 711.0,
+     "days": 1,
+     "ret": -0.01796,
+     "bench": -0.00881,
+     "excess": -0.00915
     },
     {
      "date": "2026-12-08",
      "symbol": "2609.TW",
      "name": "陽明",
      "score": 69.7,
-     "status": "今日進場",
+     "status": "持有中",
      "entry_date": "2026-12-08",
-     "entry": 58.1
+     "entry": 58.1,
+     "last_date": "2026-12-09",
+     "last": 58.0,
+     "days": 1,
+     "ret": -0.00172,
+     "bench": -0.00881,
+     "excess": 0.00709
     },
     {
      "date": "2026-12-08",
      "symbol": "2412.TW",
      "name": "中華電",
      "score": 70.5,
-     "status": "今日進場",
+     "status": "持有中",
      "entry_date": "2026-12-08",
-     "entry": 164.5
+     "entry": 164.5,
+     "last_date": "2026-12-09",
+     "last": 167.0,
+     "days": 1,
+     "ret": 0.0152,
+     "bench": -0.00881,
+     "excess": 0.02401
     },
     {
      "date": "2026-12-08",
      "symbol": "2395.TW",
      "name": "研華",
      "score": 72.7,
-     "status": "今日進場",
+     "status": "持有中",
      "entry_date": "2026-12-08",
-     "entry": 654.0
+     "entry": 654.0,
+     "last_date": "2026-12-09",
+     "last": 673.0,
+     "days": 1,
+     "ret": 0.02905,
+     "bench": -0.00881,
+     "excess": 0.03786
     },
     {
      "date": "2026-12-08",
      "symbol": "2603.TW",
      "name": "長榮",
      "score": 81.2,
-     "status": "今日進場",
+     "status": "持有中",
      "entry_date": "2026-12-08",
-     "entry": 259.5
+     "entry": 259.5,
+     "last_date": "2026-12-09",
+     "last": 263.0,
+     "days": 1,
+     "ret": 0.01349,
+     "bench": -0.00881,
+     "excess": 0.0223
     },
     {
      "date": "2026-12-07",
@@ -171,12 +336,12 @@
      "status": "持有中",
      "entry_date": "2026-12-07",
      "entry": 166.0,
-     "last_date": "2026-12-08",
-     "last": 164.5,
-     "days": 1,
-     "ret": -0.00904,
-     "bench": 0.00233,
-     "excess": -0.01137
+     "last_date": "2026-12-09",
+     "last": 167.0,
+     "days": 2,
+     "ret": 0.00602,
+     "bench": -0.00651,
+     "excess": 0.01253
     },
     {
      "date": "2026-12-07",
@@ -186,12 +351,12 @@
      "status": "持有中",
      "entry_date": "2026-12-07",
      "entry": 4590.0,
-     "last_date": "2026-12-08",
-     "last": 4880.0,
-     "days": 1,
-     "ret": 0.06318,
-     "bench": 0.00233,
-     "excess": 0.06085
+     "last_date": "2026-12-09",
+     "last": 4640.0,
+     "days": 2,
+     "ret": 0.01089,
+     "bench": -0.00651,
+     "excess": 0.0174
     },
     {
      "date": "2026-12-07",
@@ -201,12 +366,12 @@
      "status": "持有中",
      "entry_date": "2026-12-07",
      "entry": 61.3,
-     "last_date": "2026-12-08",
-     "last": 61.8,
-     "days": 1,
-     "ret": 0.00816,
-     "bench": 0.00233,
-     "excess": 0.00583
+     "last_date": "2026-12-09",
+     "last": 61.3,
+     "days": 2,
+     "ret": 0.0,
+     "bench": -0.00651,
+     "excess": 0.00651
     },
     {
      "date": "2026-12-07",
@@ -216,12 +381,12 @@
      "status": "持有中",
      "entry_date": "2026-12-07",
      "entry": 4085.0,
-     "last_date": "2026-12-08",
-     "last": 4150.0,
-     "days": 1,
-     "ret": 0.01591,
-     "bench": 0.00233,
-     "excess": 0.01358
+     "last_date": "2026-12-09",
+     "last": 4050.0,
+     "days": 2,
+     "ret": -0.00857,
+     "bench": -0.00651,
+     "excess": -0.00206
     },
     {
      "date": "2026-12-07",
@@ -231,12 +396,12 @@
      "status": "持有中",
      "entry_date": "2026-12-07",
      "entry": 56.7,
-     "last_date": "2026-12-08",
-     "last": 58.1,
-     "days": 1,
-     "ret": 0.02469,
-     "bench": 0.00233,
-     "excess": 0.02236
+     "last_date": "2026-12-09",
+     "last": 58.0,
+     "days": 2,
+     "ret": 0.02293,
+     "bench": -0.00651,
+     "excess": 0.02944
     },
     {
      "date": "2026-12-07",
@@ -246,12 +411,12 @@
      "status": "持有中",
      "entry_date": "2026-12-07",
      "entry": 100.5,
-     "last_date": "2026-12-08",
-     "last": 102.5,
-     "days": 1,
-     "ret": 0.0199,
-     "bench": 0.00233,
-     "excess": 0.01757
+     "last_date": "2026-12-09",
+     "last": 103.0,
+     "days": 2,
+     "ret": 0.02488,
+     "bench": -0.00651,
+     "excess": 0.03139
     },
     {
      "date": "2026-12-07",
@@ -261,12 +426,12 @@
      "status": "持有中",
      "entry_date": "2026-12-07",
      "entry": 85.2,
-     "last_date": "2026-12-08",
-     "last": 85.2,
-     "days": 1,
-     "ret": 0.0,
-     "bench": 0.00233,
-     "excess": -0.00233
+     "last_date": "2026-12-09",
+     "last": 81.4,
+     "days": 2,
+     "ret": -0.0446,
+     "bench": -0.00651,
+     "excess": -0.03809
     },
     {
      "date": "2026-12-07",
@@ -276,12 +441,12 @@
      "status": "持有中",
      "entry_date": "2026-12-07",
      "entry": 605.0,
-     "last_date": "2026-12-08",
-     "last": 654.0,
-     "days": 1,
-     "ret": 0.08099,
-     "bench": 0.00233,
-     "excess": 0.07866
+     "last_date": "2026-12-09",
+     "last": 673.0,
+     "days": 2,
+     "ret": 0.1124,
+     "bench": -0.00651,
+     "excess": 0.11891
     },
     {
      "date": "2026-12-07",
@@ -291,12 +456,12 @@
      "status": "持有中",
      "entry_date": "2026-12-07",
      "entry": 38.95,
-     "last_date": "2026-12-08",
-     "last": 37.35,
-     "days": 1,
-     "ret": -0.04108,
-     "bench": 0.00233,
-     "excess": -0.04341
+     "last_date": "2026-12-09",
+     "last": 36.0,
+     "days": 2,
+     "ret": -0.07574,
+     "bench": -0.00651,
+     "excess": -0.06923
     },
     {
      "date": "2026-12-07",
@@ -306,12 +471,12 @@
      "status": "持有中",
      "entry_date": "2026-12-07",
      "entry": 260.0,
-     "last_date": "2026-12-08",
-     "last": 259.5,
-     "days": 1,
-     "ret": -0.00192,
-     "bench": 0.00233,
-     "excess": -0.00425
+     "last_date": "2026-12-09",
+     "last": 263.0,
+     "days": 2,
+     "ret": 0.01154,
+     "bench": -0.00651,
+     "excess": 0.01805
     },
     {
      "date": "2026-12-04",
@@ -321,12 +486,12 @@
      "status": "持有中",
      "entry_date": "2026-12-04",
      "entry": 161.0,
-     "last_date": "2026-12-08",
-     "last": 164.5,
-     "days": 2,
-     "ret": 0.02174,
-     "bench": -0.0485,
-     "excess": 0.07024
+     "last_date": "2026-12-09",
+     "last": 167.0,
+     "days": 3,
+     "ret": 0.03727,
+     "bench": -0.05688,
+     "excess": 0.09415
     },
     {
      "date": "2026-12-04",
@@ -336,12 +501,12 @@
      "status": "持有中",
      "entry_date": "2026-12-04",
      "entry": 5100.0,
-     "last_date": "2026-12-08",
-     "last": 4880.0,
-     "days": 2,
-     "ret": -0.04314,
-     "bench": -0.0485,
-     "excess": 0.00536
+     "last_date": "2026-12-09",
+     "last": 4640.0,
+     "days": 3,
+     "ret": -0.0902,
+     "bench": -0.05688,
+     "excess": -0.03332
     },
     {
      "date": "2026-12-04",
@@ -351,12 +516,12 @@
      "status": "持有中",
      "entry_date": "2026-12-04",
      "entry": 63.7,
-     "last_date": "2026-12-08",
-     "last": 61.8,
-     "days": 2,
-     "ret": -0.02983,
-     "bench": -0.0485,
-     "excess": 0.01867
+     "last_date": "2026-12-09",
+     "last": 61.3,
+     "days": 3,
+     "ret": -0.03768,
+     "bench": -0.05688,
+     "excess": 0.0192
     },
     {
      "date": "2026-12-04",
@@ -366,12 +531,12 @@
      "status": "持有中",
      "entry_date": "2026-12-04",
      "entry": 4220.0,
-     "last_date": "2026-12-08",
-     "last": 4150.0,
-     "days": 2,
-     "ret": -0.01659,
-     "bench": -0.0485,
-     "excess": 0.03191
+     "last_date": "2026-12-09",
+     "last": 4050.0,
+     "days": 3,
+     "ret": -0.04028,
+     "bench": -0.05688,
+     "excess": 0.0166
     },
     {
      "date": "2026-12-04",
@@ -381,12 +546,12 @@
      "status": "持有中",
      "entry_date": "2026-12-04",
      "entry": 57.7,
-     "last_date": "2026-12-08",
-     "last": 58.1,
-     "days": 2,
-     "ret": 0.00693,
-     "bench": -0.0485,
-     "excess": 0.05543
+     "last_date": "2026-12-09",
+     "last": 58.0,
+     "days": 3,
+     "ret": 0.0052,
+     "bench": -0.05688,
+     "excess": 0.06208
     },
     {
      "date": "2026-12-04",
@@ -396,12 +561,12 @@
      "status": "持有中",
      "entry_date": "2026-12-04",
      "entry": 104.0,
-     "last_date": "2026-12-08",
-     "last": 102.5,
-     "days": 2,
-     "ret": -0.01442,
-     "bench": -0.0485,
-     "excess": 0.03408
+     "last_date": "2026-12-09",
+     "last": 103.0,
+     "days": 3,
+     "ret": -0.00962,
+     "bench": -0.05688,
+     "excess": 0.04726
     },
     {
      "date": "2026-12-04",
@@ -411,12 +576,12 @@
      "status": "持有中",
      "entry_date": "2026-12-04",
      "entry": 85.9,
-     "last_date": "2026-12-08",
-     "last": 85.2,
-     "days": 2,
-     "ret": -0.00815,
-     "bench": -0.0485,
-     "excess": 0.04035
+     "last_date": "2026-12-09",
+     "last": 81.4,
+     "days": 3,
+     "ret": -0.05239,
+     "bench": -0.05688,
+     "excess": 0.00449
     },
     {
      "date": "2026-12-04",
@@ -426,12 +591,12 @@
      "status": "持有中",
      "entry_date": "2026-12-04",
      "entry": 616.0,
-     "last_date": "2026-12-08",
-     "last": 654.0,
-     "days": 2,
-     "ret": 0.06169,
-     "bench": -0.0485,
-     "excess": 0.11019
+     "last_date": "2026-12-09",
+     "last": 673.0,
+     "days": 3,
+     "ret": 0.09253,
+     "bench": -0.05688,
+     "excess": 0.14941
     },
     {
      "date": "2026-12-04",
@@ -441,12 +606,12 @@
      "status": "持有中",
      "entry_date": "2026-12-04",
      "entry": 40.0,
-     "last_date": "2026-12-08",
-     "last": 37.35,
-     "days": 2,
-     "ret": -0.06625,
-     "bench": -0.0485,
-     "excess": -0.01775
+     "last_date": "2026-12-09",
+     "last": 36.0,
+     "days": 3,
+     "ret": -0.1,
+     "bench": -0.05688,
+     "excess": -0.04312
     },
     {
      "date": "2026-12-04",
@@ -456,12 +621,12 @@
      "status": "持有中",
      "entry_date": "2026-12-04",
      "entry": 266.5,
-     "last_date": "2026-12-08",
-     "last": 259.5,
-     "days": 2,
-     "ret": -0.02627,
-     "bench": -0.0485,
-     "excess": 0.02223
+     "last_date": "2026-12-09",
+     "last": 263.0,
+     "days": 3,
+     "ret": -0.01313,
+     "bench": -0.05688,
+     "excess": 0.04375
     }
    ]
   },
@@ -470,14 +635,14 @@
    "name": "美股",
    "benchmark": "^GSPC",
    "summary": {
-    "picks": 30,
-    "tracked": 10,
-    "unique": 12,
-    "avg_ret": -0.00154,
-    "avg_bench": -0.01021,
-    "avg_excess": 0.00867,
-    "win_rate": 0.6,
-    "beat_rate": 0.8,
+    "picks": 40,
+    "tracked": 20,
+    "unique": 13,
+    "avg_ret": 0.01299,
+    "avg_bench": -0.00035,
+    "avg_excess": 0.01334,
+    "win_rate": 0.85,
+    "beat_rate": 0.65,
     "n_5": 0,
     "avg_5": null,
     "win_5": null,
@@ -498,191 +663,356 @@
      "date": "2026-12-07",
      "port": -0.00154,
      "bench": -0.01021
+    },
+    {
+     "date": "2026-12-08",
+     "port": 0.00972,
+     "bench": -0.00548
     }
    ],
    "cohorts": [
     {
-     "date": "2026-12-08",
+     "date": "2026-12-09",
      "n": 10,
      "tracked": 0
     },
     {
-     "date": "2026-12-07",
+     "date": "2026-12-08",
      "n": 10,
      "tracked": 0,
-     "entry_date": "2026-12-07"
+     "entry_date": "2026-12-08"
+    },
+    {
+     "date": "2026-12-07",
+     "n": 10,
+     "tracked": 10,
+     "entry_date": "2026-12-07",
+     "ret": 0.01128,
+     "bench": 0.00478,
+     "excess": 0.0065,
+     "best": "IBM"
     },
     {
      "date": "2026-12-04",
      "n": 10,
      "tracked": 10,
      "entry_date": "2026-12-04",
-     "ret": -0.00154,
-     "bench": -0.01021,
-     "excess": 0.00867,
-     "best": "DIS"
+     "ret": 0.0147,
+     "bench": -0.00548,
+     "excess": 0.02018,
+     "best": "CSCO"
     }
    ],
    "picks": [
     {
-     "date": "2026-12-08",
+     "date": "2026-12-09",
+     "symbol": "ABBV",
+     "name": "AbbVie",
+     "score": 70.5,
+     "status": "待進場"
+    },
+    {
+     "date": "2026-12-09",
      "symbol": "IBM",
      "name": "IBM",
-     "score": 70.2,
+     "score": 71.3,
      "status": "待進場"
     },
     {
-     "date": "2026-12-08",
-     "symbol": "KO",
-     "name": "Coca-Cola",
-     "score": 70.3,
-     "status": "待進場"
-    },
-    {
-     "date": "2026-12-08",
-     "symbol": "PG",
-     "name": "Procter & Gamble",
-     "score": 70.8,
-     "status": "待進場"
-    },
-    {
-     "date": "2026-12-08",
+     "date": "2026-12-09",
      "symbol": "DIS",
      "name": "Disney",
-     "score": 72.4,
+     "score": 72.0,
      "status": "待進場"
     },
     {
-     "date": "2026-12-08",
-     "symbol": "CVX",
-     "name": "Chevron",
-     "score": 72.7,
+     "date": "2026-12-09",
+     "symbol": "KO",
+     "name": "Coca-Cola",
+     "score": 72.5,
      "status": "待進場"
     },
     {
-     "date": "2026-12-08",
+     "date": "2026-12-09",
+     "symbol": "PG",
+     "name": "Procter & Gamble",
+     "score": 72.6,
+     "status": "待進場"
+    },
+    {
+     "date": "2026-12-09",
      "symbol": "LLY",
      "name": "Eli Lilly",
-     "score": 73.9,
+     "score": 73.3,
      "status": "待進場"
     },
     {
-     "date": "2026-12-08",
+     "date": "2026-12-09",
      "symbol": "META",
      "name": "Meta Platforms",
-     "score": 77.8,
+     "score": 78.1,
      "status": "待進場"
     },
     {
-     "date": "2026-12-08",
+     "date": "2026-12-09",
      "symbol": "V",
      "name": "Visa",
+     "score": 79.1,
+     "status": "待進場"
+    },
+    {
+     "date": "2026-12-09",
+     "symbol": "MA",
+     "name": "Mastercard",
      "score": 80.8,
      "status": "待進場"
     },
     {
-     "date": "2026-12-08",
-     "symbol": "MA",
-     "name": "Mastercard",
-     "score": 81.0,
-     "status": "待進場"
-    },
-    {
-     "date": "2026-12-08",
+     "date": "2026-12-09",
      "symbol": "ACN",
      "name": "Accenture",
      "score": 82.8,
      "status": "待進場"
     },
     {
+     "date": "2026-12-08",
+     "symbol": "IBM",
+     "name": "IBM",
+     "score": 70.2,
+     "status": "今日進場",
+     "entry_date": "2026-12-08",
+     "entry": 286.19
+    },
+    {
+     "date": "2026-12-08",
+     "symbol": "KO",
+     "name": "Coca-Cola",
+     "score": 70.3,
+     "status": "今日進場",
+     "entry_date": "2026-12-08",
+     "entry": 97.05
+    },
+    {
+     "date": "2026-12-08",
+     "symbol": "PG",
+     "name": "Procter & Gamble",
+     "score": 70.8,
+     "status": "今日進場",
+     "entry_date": "2026-12-08",
+     "entry": 177.08
+    },
+    {
+     "date": "2026-12-08",
+     "symbol": "DIS",
+     "name": "Disney",
+     "score": 72.4,
+     "status": "今日進場",
+     "entry_date": "2026-12-08",
+     "entry": 133.07
+    },
+    {
+     "date": "2026-12-08",
+     "symbol": "CVX",
+     "name": "Chevron",
+     "score": 72.7,
+     "status": "今日進場",
+     "entry_date": "2026-12-08",
+     "entry": 212.45
+    },
+    {
+     "date": "2026-12-08",
+     "symbol": "LLY",
+     "name": "Eli Lilly",
+     "score": 73.9,
+     "status": "今日進場",
+     "entry_date": "2026-12-08",
+     "entry": 1424.1
+    },
+    {
+     "date": "2026-12-08",
+     "symbol": "META",
+     "name": "Meta Platforms",
+     "score": 77.8,
+     "status": "今日進場",
+     "entry_date": "2026-12-08",
+     "entry": 660.62
+    },
+    {
+     "date": "2026-12-08",
+     "symbol": "V",
+     "name": "Visa",
+     "score": 80.8,
+     "status": "今日進場",
+     "entry_date": "2026-12-08",
+     "entry": 437.47
+    },
+    {
+     "date": "2026-12-08",
+     "symbol": "MA",
+     "name": "Mastercard",
+     "score": 81.0,
+     "status": "今日進場",
+     "entry_date": "2026-12-08",
+     "entry": 677.43
+    },
+    {
+     "date": "2026-12-08",
+     "symbol": "ACN",
+     "name": "Accenture",
+     "score": 82.8,
+     "status": "今日進場",
+     "entry_date": "2026-12-08",
+     "entry": 251.95
+    },
+    {
      "date": "2026-12-07",
      "symbol": "IBM",
      "name": "IBM",
      "score": 69.4,
-     "status": "今日進場",
+     "status": "持有中",
      "entry_date": "2026-12-07",
-     "entry": 268.08
+     "entry": 268.08,
+     "last_date": "2026-12-08",
+     "last": 286.19,
+     "days": 1,
+     "ret": 0.06755,
+     "bench": 0.00478,
+     "excess": 0.06277
     },
     {
      "date": "2026-12-07",
      "symbol": "KO",
      "name": "Coca-Cola",
      "score": 70.2,
-     "status": "今日進場",
+     "status": "持有中",
      "entry_date": "2026-12-07",
-     "entry": 96.34
+     "entry": 96.34,
+     "last_date": "2026-12-08",
+     "last": 97.05,
+     "days": 1,
+     "ret": 0.00737,
+     "bench": 0.00478,
+     "excess": 0.00259
     },
     {
      "date": "2026-12-07",
      "symbol": "PG",
      "name": "Procter & Gamble",
      "score": 71.0,
-     "status": "今日進場",
+     "status": "持有中",
      "entry_date": "2026-12-07",
-     "entry": 176.77
+     "entry": 176.77,
+     "last_date": "2026-12-08",
+     "last": 177.08,
+     "days": 1,
+     "ret": 0.00175,
+     "bench": 0.00478,
+     "excess": -0.00303
     },
     {
      "date": "2026-12-07",
      "symbol": "TXN",
      "name": "Texas Instruments",
      "score": 74.0,
-     "status": "今日進場",
+     "status": "持有中",
      "entry_date": "2026-12-07",
-     "entry": 274.31
+     "entry": 274.31,
+     "last_date": "2026-12-08",
+     "last": 276.17,
+     "days": 1,
+     "ret": 0.00678,
+     "bench": 0.00478,
+     "excess": 0.002
     },
     {
      "date": "2026-12-07",
      "symbol": "DIS",
      "name": "Disney",
      "score": 74.3,
-     "status": "今日進場",
+     "status": "持有中",
      "entry_date": "2026-12-07",
-     "entry": 132.94
+     "entry": 132.94,
+     "last_date": "2026-12-08",
+     "last": 133.07,
+     "days": 1,
+     "ret": 0.00098,
+     "bench": 0.00478,
+     "excess": -0.0038
     },
     {
      "date": "2026-12-07",
      "symbol": "LLY",
      "name": "Eli Lilly",
      "score": 74.9,
-     "status": "今日進場",
+     "status": "持有中",
      "entry_date": "2026-12-07",
-     "entry": 1428.54
+     "entry": 1428.54,
+     "last_date": "2026-12-08",
+     "last": 1424.1,
+     "days": 1,
+     "ret": -0.00311,
+     "bench": 0.00478,
+     "excess": -0.00789
     },
     {
      "date": "2026-12-07",
      "symbol": "CVX",
      "name": "Chevron",
      "score": 75.5,
-     "status": "今日進場",
+     "status": "持有中",
      "entry_date": "2026-12-07",
-     "entry": 212.02
+     "entry": 212.02,
+     "last_date": "2026-12-08",
+     "last": 212.45,
+     "days": 1,
+     "ret": 0.00203,
+     "bench": 0.00478,
+     "excess": -0.00275
     },
     {
      "date": "2026-12-07",
      "symbol": "MA",
      "name": "Mastercard",
      "score": 81.8,
-     "status": "今日進場",
+     "status": "持有中",
      "entry_date": "2026-12-07",
-     "entry": 674.55
+     "entry": 674.55,
+     "last_date": "2026-12-08",
+     "last": 677.43,
+     "days": 1,
+     "ret": 0.00427,
+     "bench": 0.00478,
+     "excess": -0.00051
     },
     {
      "date": "2026-12-07",
      "symbol": "V",
      "name": "Visa",
      "score": 82.2,
-     "status": "今日進場",
+     "status": "持有中",
      "entry_date": "2026-12-07",
-     "entry": 433.56
+     "entry": 433.56,
+     "last_date": "2026-12-08",
+     "last": 437.47,
+     "days": 1,
+     "ret": 0.00902,
+     "bench": 0.00478,
+     "excess": 0.00424
     },
     {
      "date": "2026-12-07",
      "symbol": "ACN",
      "name": "Accenture",
      "score": 83.8,
-     "status": "今日進場",
+     "status": "持有中",
      "entry_date": "2026-12-07",
-     "entry": 247.95
+     "entry": 247.95,
+     "last_date": "2026-12-08",
+     "last": 251.95,
+     "days": 1,
+     "ret": 0.01613,
+     "bench": 0.00478,
+     "excess": 0.01135
     },
     {
      "date": "2026-12-04",
@@ -692,12 +1022,12 @@
      "status": "持有中",
      "entry_date": "2026-12-04",
      "entry": 109.46,
-     "last_date": "2026-12-07",
-     "last": 110.64,
-     "days": 1,
-     "ret": 0.01078,
-     "bench": -0.01021,
-     "excess": 0.02099
+     "last_date": "2026-12-08",
+     "last": 117.01,
+     "days": 2,
+     "ret": 0.06897,
+     "bench": -0.00548,
+     "excess": 0.07445
     },
     {
      "date": "2026-12-04",
@@ -707,12 +1037,12 @@
      "status": "持有中",
      "entry_date": "2026-12-04",
      "entry": 270.61,
-     "last_date": "2026-12-07",
-     "last": 268.08,
-     "days": 1,
-     "ret": -0.00935,
-     "bench": -0.01021,
-     "excess": 0.00086
+     "last_date": "2026-12-08",
+     "last": 286.19,
+     "days": 2,
+     "ret": 0.05757,
+     "bench": -0.00548,
+     "excess": 0.06305
     },
     {
      "date": "2026-12-04",
@@ -722,12 +1052,12 @@
      "status": "持有中",
      "entry_date": "2026-12-04",
      "entry": 175.88,
-     "last_date": "2026-12-07",
-     "last": 176.77,
-     "days": 1,
-     "ret": 0.00506,
-     "bench": -0.01021,
-     "excess": 0.01527
+     "last_date": "2026-12-08",
+     "last": 177.08,
+     "days": 2,
+     "ret": 0.00682,
+     "bench": -0.00548,
+     "excess": 0.0123
     },
     {
      "date": "2026-12-04",
@@ -737,12 +1067,12 @@
      "status": "持有中",
      "entry_date": "2026-12-04",
      "entry": 1424.0699,
-     "last_date": "2026-12-07",
-     "last": 1428.54,
-     "days": 1,
-     "ret": 0.00314,
-     "bench": -0.01021,
-     "excess": 0.01335
+     "last_date": "2026-12-08",
+     "last": 1424.1,
+     "days": 2,
+     "ret": 2e-05,
+     "bench": -0.00548,
+     "excess": 0.0055
     },
     {
      "date": "2026-12-04",
@@ -752,12 +1082,12 @@
      "status": "持有中",
      "entry_date": "2026-12-04",
      "entry": 212.31,
-     "last_date": "2026-12-07",
-     "last": 212.02,
-     "days": 1,
-     "ret": -0.00137,
-     "bench": -0.01021,
-     "excess": 0.00884
+     "last_date": "2026-12-08",
+     "last": 212.45,
+     "days": 2,
+     "ret": 0.00066,
+     "bench": -0.00548,
+     "excess": 0.00614
     },
     {
      "date": "2026-12-04",
@@ -767,12 +1097,12 @@
      "status": "持有中",
      "entry_date": "2026-12-04",
      "entry": 130.03,
-     "last_date": "2026-12-07",
-     "last": 132.94,
-     "days": 1,
-     "ret": 0.02238,
-     "bench": -0.01021,
-     "excess": 0.03259
+     "last_date": "2026-12-08",
+     "last": 133.07,
+     "days": 2,
+     "ret": 0.02338,
+     "bench": -0.00548,
+     "excess": 0.02886
     },
     {
      "date": "2026-12-04",
@@ -782,12 +1112,12 @@
      "status": "持有中",
      "entry_date": "2026-12-04",
      "entry": 282.19,
-     "last_date": "2026-12-07",
-     "last": 274.31,
-     "days": 1,
-     "ret": -0.02792,
-     "bench": -0.01021,
-     "excess": -0.01771
+     "last_date": "2026-12-08",
+     "last": 276.17,
+     "days": 2,
+     "ret": -0.02133,
+     "bench": -0.00548,
+     "excess": -0.01585
     },
     {
      "date": "2026-12-04",
@@ -797,12 +1127,12 @@
      "status": "持有中",
      "entry_date": "2026-12-04",
      "entry": 256.63,
-     "last_date": "2026-12-07",
-     "last": 247.95,
-     "days": 1,
-     "ret": -0.03382,
-     "bench": -0.01021,
-     "excess": -0.02361
+     "last_date": "2026-12-08",
+     "last": 251.95,
+     "days": 2,
+     "ret": -0.01824,
+     "bench": -0.00548,
+     "excess": -0.01276
     },
     {
      "date": "2026-12-04",
@@ -812,12 +1142,12 @@
      "status": "持有中",
      "entry_date": "2026-12-04",
      "entry": 668.06,
-     "last_date": "2026-12-07",
-     "last": 674.55,
-     "days": 1,
-     "ret": 0.00971,
-     "bench": -0.01021,
-     "excess": 0.01992
+     "last_date": "2026-12-08",
+     "last": 677.43,
+     "days": 2,
+     "ret": 0.01403,
+     "bench": -0.00548,
+     "excess": 0.01951
     },
     {
      "date": "2026-12-04",
@@ -827,12 +1157,12 @@
      "status": "持有中",
      "entry_date": "2026-12-04",
      "entry": 430.97,
-     "last_date": "2026-12-07",
-     "last": 433.56,
-     "days": 1,
-     "ret": 0.00601,
-     "bench": -0.01021,
-     "excess": 0.01622
+     "last_date": "2026-12-08",
+     "last": 437.47,
+     "days": 2,
+     "ret": 0.01508,
+     "bench": -0.00548,
+     "excess": 0.02056
     }
    ]
   }
