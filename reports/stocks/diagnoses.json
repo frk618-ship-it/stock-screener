@@ -1,6 +1,6 @@
 {
  "2312.TW": {
-  "date": "2026-12-11",
+  "date": "2026-12-12",
   "market": "tw",
   "requested": "2026-12-04T23:00:17+08:00",
   "row": {
@@ -30,7 +30,7 @@
      "high_52w": 43.6571,
      "atr": 1.756,
      "vol_ratio": 1.1375,
-     "avg_turnover": 330531828.8642
+     "avg_turnover": 330537436.7642
     },
     "parts": {
      "trend": 0.0,
@@ -95,23 +95,23 @@
      "foreign_streak": 2,
      "trust_streak": 2,
      "days": 20,
-     "foreign_holding": -0.82,
-     "foreign_holding_pct": 6.79,
-     "margin_balance_lots": 40951,
-     "margin_change": -0.1466
+     "foreign_holding": -0.63,
+     "foreign_holding_pct": 6.93,
+     "margin_balance_lots": 40535,
+     "margin_change": -0.1573
     },
     "parts": {
      "foreign_net": 0.391,
      "trust_net": 0.14,
      "inst_buy_days": 0.6,
-     "foreign_holding": 0.09,
+     "foreign_holding": 0.185,
      "margin_change": 1.0
     },
     "signals": [],
-    "score": 41.6,
+    "score": 42.6,
     "coverage": 1.0
    },
-   "score": 28.2,
+   "score": 28.4,
    "excluded": [
     "股價在 MA240 之下"
    ],
@@ -128,7 +128,7 @@
    },
    "diagnosis": {
     "level": "不符合",
-    "summary": "綜合 28.2 分(門檻 60);技術 18、財務 30、籌碼 42。勝過台股選股範圍內 2% 的股票。未通過:股價在 MA240 之下。",
+    "summary": "綜合 28.4 分(門檻 60);技術 18、財務 30、籌碼 43。勝過台股選股範圍內 2% 的股票。未通過:股價在 MA240 之下。",
     "percentile": 2,
     "strengths": [
      {
@@ -143,7 +143,7 @@
       "key": "margin_change",
       "section": "籌碼",
       "label": "融資餘額 20 日變化",
-      "value": "-14.7%",
+      "value": "-15.7%",
       "score": 100,
       "weight": 1.0
      }
@@ -195,10 +195,10 @@
     ]
    },
    "news": {
-    "score": 50.0,
+    "score": 57.1,
     "label": "中性",
-    "count": 17,
-    "pos": 2,
+    "count": 13,
+    "pos": 3,
     "neg": 2,
     "days": 3,
     "items": [
@@ -207,6 +207,13 @@
       "source": "富聯網",
       "link": "https://news.google.com/rss/articles/CBMiiAFBVV95cUxQQlAwOE1SZ2tXN3FDMFNUQ3daeldNUEdORFdMVkJWQmxFdzBJenNpTDl4X2JoZ0h3N0FpWm9sYk9NQ213VUkzZU5fNTdFZE14ejV0MUREU1YwWUtHMkxGYkxNN0Nfek52VjJRbTdwTXg0MkNEQ3d4d2dLbXJxVlV2MGJwd0x2SDQx?oc=5",
       "time": "2026-12-10T23:35+00:00",
+      "s": 1
+     },
+     {
+      "title": "9105泰金寶｜價漲量增的良性止跌反彈",
+      "source": "CMoney",
+      "link": "https://news.google.com/rss/articles/CBMiWEFVX3lxTFBVZWFxUlNrN0NjTTVEM2pRb1VSZmZOTjQ1cS1NX1doOVZDeFJwLXZ0UjU5NV83OXV1RHphSVFvellxc0NLNXVMQlp0bzhxSGotOHBxckxBVkg?oc=5",
+      "time": "2026-12-10T05:40+00:00",
       "s": 1
      },
      {
@@ -229,20 +236,13 @@
       "link": "https://news.google.com/rss/articles/CBMikAFBVV95cUxQblVpU25uSEZmN1VPemtsYXRFVG5lZXhUQTdKLTBVMTg0aWJub3hNNVNGNzF4OUJ0X0ZTQWdUWnVQLXlXeXhmeHhCM1N6dWxOZ3c0SFdzdjJSNjRxcFBNRC1EUnE4Y1htYjNuV0dKbWtxSUV4QVkxYzJRWVJOVDRKcmxwY1BZNEw0QVV4aThxMHI?oc=5",
       "time": "2026-12-09T13:24+00:00",
       "s": -1
-     },
-     {
-      "title": "金寶(2312)首季營運看佳的主因是什麼？",
-      "source": "CMoney",
-      "link": "https://news.google.com/rss/articles/CBMie0FVX3lxTE9OVWd0WU13TzRQRk9NeUx5Zm92Y3pSVkJad2ZUTC1FN1E1cmRsOVE3TW1aZEE2UHN6bmVvbmZ6TnBTLXg1T0phMGMyVFdsckNySy1HZ1B6cGpxbTc1M0UwVzRzNG42M0JFelQ0bHQxMDBCS01LZ3RUNG1Ocw?oc=5",
-      "time": "2026-12-10T19:45+00:00",
-      "s": 0
      }
     ]
    }
   }
  },
  "3663.TWO": {
-  "date": "2026-12-11",
+  "date": "2026-12-12",
   "market": "tw",
   "requested": "2026-12-04T23:13:10+08:00",
   "row": {
@@ -271,8 +271,8 @@
      "off_52w_high": 0.5608,
      "high_52w": 93.8,
      "atr": 2.9893,
-     "vol_ratio": 0.3114,
-     "avg_turnover": 12183402.0492
+     "vol_ratio": 0.3105,
+     "avg_turnover": 12177238.5291
     },
     "parts": {
      "trend": 0.0,
@@ -337,23 +337,23 @@
      "foreign_streak": 0,
      "trust_streak": 0,
      "days": 20,
-     "foreign_holding": 0.64,
-     "foreign_holding_pct": 6.37,
-     "margin_balance_lots": 1751,
-     "margin_change": -0.2081
+     "foreign_holding": 0.51,
+     "foreign_holding_pct": 6.33,
+     "margin_balance_lots": 1740,
+     "margin_change": -0.2062
     },
     "parts": {
      "foreign_net": 1.0,
      "trust_net": 0.25,
      "inst_buy_days": 1.0,
-     "foreign_holding": 0.82,
+     "foreign_holding": 0.755,
      "margin_change": 1.0
     },
     "signals": [],
-    "score": 81.3,
+    "score": 80.6,
     "coverage": 1.0
    },
-   "score": 31.3,
+   "score": 31.2,
    "excluded": [
     "成交金額不足",
     "ROE < 5%",
@@ -372,7 +372,7 @@
    },
    "diagnosis": {
     "level": "不符合",
-    "summary": "綜合 31.3 分(門檻 60);技術 10、財務 26、籌碼 81。勝過台股選股範圍內 2% 的股票。未通過:成交金額不足、ROE < 5%、股價在 MA240 之下。",
+    "summary": "綜合 31.2 分(門檻 60);技術 10、財務 26、籌碼 81。勝過台股選股範圍內 2% 的股票。未通過:成交金額不足、ROE < 5%、股價在 MA240 之下。",
     "percentile": 2,
     "strengths": [
      {
@@ -465,13 +465,27 @@
     ]
    },
    "news": {
-    "score": 80.0,
+    "score": 83.3,
     "label": "偏多",
-    "count": 7,
-    "pos": 3,
+    "count": 12,
+    "pos": 4,
     "neg": 0,
     "days": 3,
     "items": [
+     {
+      "title": "中鋼4金雞轉型爆發！中碳獲利大增40％、鑫科訂單旺到2028年 先進封裝、AI新商機全開",
+      "source": "FTNN 新聞網",
+      "link": "https://news.google.com/rss/articles/CBMiS0FVX3lxTE9OZ3ZDcEdzbHR4SGFGYUtEVWRRTHlvS1BweFdHNnp2MXdraDhxdWQ3bm9sZk8xdGh0X0o2Y0wxSGtUcXJfQWFrZXNINA?oc=5",
+      "time": "2026-12-12T02:15+00:00",
+      "s": 1
+     },
+     {
+      "title": "【鑫科FY2026 Q3 法說會】前三季營收56.93億元、稅前淨利5,800萬元，中鋼精材Q3獲利年增349%，BNCT訂單能見度直達2028年",
+      "source": "BigGo 財經",
+      "link": "https://news.google.com/rss/articles/CBMiZkFVX3lxTE1IYTJGcFh1a3Bucjl2RWRpT1N3dTFEVEkzV2hscm5sU2tPYmFmWGwzOHlQR2IzV3Etb2NXMDZwNUhueUdrZXBxdnlxak9VV0RVSGc4RGJVQjhybDdiWVU2Unc3R09kZw?oc=5",
+      "time": "2026-12-11T10:14+00:00",
+      "s": 1
+     },
      {
       "title": "《其他電》鑫科FOPLP明年H2放量 同步啟動擴產拚量能",
       "source": "富聯網",
@@ -487,24 +501,10 @@
       "s": 1
      },
      {
-      "title": "營收：鑫科(3663)11月營收4億8835萬元，月增率-13.63%，年增率-5.61%",
-      "source": "富聯網",
-      "link": "https://news.google.com/rss/articles/CBMiiAFBVV95cUxOaElnMWtVWEs0QzRGODVvbDZzYmpFUDEwdWpxTFNQRHJOWEFBT2FHcVI0NVJhc3d3Qk8xZjBLYi1MT2J6ODVLZW5vWWU3Q1ZjWmhWemo2SWJIZFlxMWdISmVxTVlsZXQzaW9zYjRzVklaWTM4R1JtSVAtTnB4aDl4cEE5RXFJdFFo?oc=5",
-      "time": "2026-12-09T06:32+00:00",
-      "s": 1
-     },
-     {
-      "title": "鑫科法說會／FOPLP 載板明年下半年放量 新一代改質鋼板月底送樣",
-      "source": "經濟日報",
-      "link": "https://news.google.com/rss/articles/CBMiWkFVX3lxTFBnbUpoY0ZSUEFlQmxZZmowT04wVDBGNGNRUXFQT3ZHUnVQNzFBR25UQW5zTW5vQ0ZsUE03SEdydUZzNlp2bnc2NERHZG5HdTlCNEJXbGg4TFg3d9IBX0FVX3lxTE5GeXV6YzI4SEg3bnVOUk15cWlMMU8wOWlFS0NCSXBUU2lCejl0YlBBdFZIdjlIMGVsN01RbElGMFVPaXNaMHIzNDM1S2l3OFZ3Yzg2c1V0dWNkTEsweHJJ?oc=5",
-      "time": "2026-12-10T08:00+00:00",
-      "s": 0
-     },
-     {
-      "title": "CELSYS, Inc.的每股營運資本 – TSE:3663",
-      "source": "TradingView",
-      "link": "https://news.google.com/rss/articles/CBMipgFBVV95cUxOd1pVaVo1NGtDczJfSGhTMzJtaEZIcjZxcXdqVDhvVFZMRnp3Vm5MckRVWmdqS1UzQktfci1IVmJlRFZLczdzV0gxUExOYWdqaS1xMnpSZ05wenZyclNfbEdKcXp0bDJNZF9LUHVfakFqNklqSnN4YnljZ0tzZldiRXJ4MndmRHJlclplSWNEQUpSUm5TdEtQUWxCbVAxVWxHVDRYMFRR?oc=5",
-      "time": "2026-12-09T12:04+00:00",
+      "title": "鑫科 2026-12-11 法說會",
+      "source": "BigGo 財經",
+      "link": "https://news.google.com/rss/articles/CBMihAFBVV95cUxPeW9MS09JS0gtU1JZT2VzdzMxREs0YTZpX1dLMkR3aTZqLXlqMXV5alFQOVZHWTZkdkkzaHVLd3NsWlprNjN2VllTeV90U2gxOEpBN0ZlZmNlN2tsVkhhQUJnOVA3WGkzbmd6NFNnUUFyVHN3d0Nkc0VMdC1TMXp0clZEbDY?oc=5",
+      "time": "2026-12-12T01:04+00:00",
       "s": 0
      }
     ]
