@@ -39,11 +39,20 @@ jobs:
           sudo apt-get update -q
           sudo apt-get install -y -q --no-install-recommends ffmpeg fonts-noto-cjk fonts-jetbrains-mono
       - run: pip install -r requirements-dev.txt
+      - name: Install the narration voice (Piper, offline TTS)
+        run: pip install "piper-tts[zh]>=1.9"
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/stock-screener/voices
+            ~/.cache/huggingface
+          key: tts-voices-chaowen-ryan-v1
       - name: Test
         run: python -m pytest -q
       - name: Build
         run: |
-          python -m stock_screener site -o public --video          # 含精選股影片(public/video/)
+          python -m stock_screener site -o public --video          # 含精選股影片與旁白(public/video/)
+          mkdir -p public/stocks && cp -r public/video public/stocks/   # 影片內容相同,直接沿用
           python -m stock_screener site -o public/stocks --video   # 舊網址 /stocks/ 也能開
           printf 'User-agent: *\nDisallow: /\n' > public/robots.txt
           touch public/.nojekyll

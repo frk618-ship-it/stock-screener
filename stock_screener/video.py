@@ -1,17 +1,21 @@
-"""精選股影片:把每日前 10 名績優股做成一支短片(每個市場一支,MP4,無旁白)。
+"""精選股影片:把每日前 10 名績優股做成一支短片(每個市場一支,MP4,附中文旁白)。
 
 一頁一檔:名次、名稱、綜合分數、技術 / 財務 / 籌碼分數、關鍵指標、建議進出場點位、消息面與訊號;
 開頭是日期與評分方式,結尾是 10 檔總表與免責聲明。畫面用 Pillow 繪製,ffmpeg 合成(每頁淡入淡出)。
 
 需要:ffmpeg(含 libx264)與中文字型(Noto Sans CJK 或文泉驛;GitHub Actions 由 workflow 安裝)。
+旁白見 narration.py(Piper 離線語音);語音套件不在時,影片改為無聲。
 """
 
 from __future__ import annotations
 
+import hashlib
+import json
 import logging
 import shutil
 import subprocess
 import tempfile
+import wave
 from pathlib import Path
 
 log = logging.getLogger(__name__)
@@ -20,6 +24,7 @@ W, H = 1280, 720
 FPS = 30
 SECONDS = {"title": 4.0, "pick": 5.0, "outro": 6.0}
 FADE = 0.4
+LEAD, TAIL = 0.5, 0.7   # 每頁旁白前後留白(秒)
 
 # Console 主題的石墨色(與網頁深色模式一致);台股慣例:漲紅、跌綠
 C = {
@@ -284,7 +289,7 @@ def outro_slide(f: Fonts, m: dict, rows: dict, date: str, url: str) -> Slide:
 
 # ------------------------------------------------------------------ assembly
 
-def _encode(frames: list[tuple[Path, float]], out: Path) -> None:
+def _encode(frames: list[tuple[Path, float]], out: Path, audio: Path | None = None) -> None:
     """Each still becomes a clip with a fade in / out; the clips are joined into one H.264 MP4."""
     tmp = out.parent / (out.stem + "_parts")
     tmp.mkdir(exist_ok=True)
@@ -298,39 +303,112 @@ def _encode(frames: list[tuple[Path, float]], out: Path) -> None:
         clips.append(clip)
     lst = tmp / "list.txt"
     lst.write_text("".join(f"file '{c.name}'\n" for c in clips), encoding="utf-8")
-    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", str(lst),
-                    "-c", "copy", "-movflags", "+faststart", str(out)], check=True)
+    cmd = ["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", str(lst)]
+    if audio:
+        cmd += ["-i", str(audio), "-map", "0:v", "-map", "1:a", "-c:a", "aac", "-b:a", "64k", "-shortest"]
+    subprocess.run([*cmd, "-c:v", "copy", "-movflags", "+faststart", str(out)], check=True)
     shutil.rmtree(tmp, ignore_errors=True)
 
 
-def make_market_video(snapshot: dict, m: dict, out_dir: Path, url: str = "", fonts: Fonts | None = None) -> dict | None:
+def _vtt_time(t: float) -> str:
+    return f"{int(t // 3600):02d}:{int(t % 3600 // 60):02d}:{t % 60:06.3f}"
+
+
+def _voice_track(narrator, scripts: list[str], base: list[float], path: Path) -> tuple[list[float], str]:
+    """Speaks each slide's script sentence by sentence. Stretches slides to fit the speech, writes one WAV
+    track and returns (slide lengths, WebVTT captions timed per sentence)."""
+    import re
+
+    import numpy as np
+
+    from .narration import RATE
+
+    secs, track, cues, t0 = [], [], [], 0.0
+    gap = np.zeros(int(0.15 * RATE), np.float32)
+    for text, sec in zip(scripts, base):
+        parts, at = [], LEAD
+        for sent in (x.strip() for x in re.split(r"(?<=。)", text)):
+            if not sent:
+                continue
+            a = narrator.say(sent)
+            cues.append((t0 + at, t0 + at + len(a) / RATE, sent))
+            parts += [a, gap]
+            at += (len(a) + len(gap)) / RATE
+        speech = np.concatenate(parts) if parts else np.zeros(0, np.float32)
+        sec = round(max(sec, LEAD + len(speech) / RATE + TAIL) * FPS) / FPS
+        clip = np.zeros(int(round(sec * RATE)), np.float32)
+        a = int(LEAD * RATE)
+        clip[a:a + len(speech)] = speech[:len(clip) - a]
+        secs.append(sec)
+        track.append(clip)
+        t0 += sec
+    pcm = (np.clip(np.concatenate(track), -1, 1) * 32767).astype("<i2")
+    with wave.open(str(path), "wb") as w:
+        w.setnchannels(1)
+        w.setsampwidth(2)
+        w.setframerate(RATE)
+        w.writeframes(pcm.tobytes())
+    vtt = "WEBVTT\n\n" + "".join(f"{_vtt_time(a)} --> {_vtt_time(b)}\n{t}\n\n" for a, b, t in cues)
+    return secs, vtt
+
+
+def make_market_video(snapshot: dict, m: dict, out_dir: Path, url: str = "", fonts: Fonts | None = None,
+                      narrator=None) -> dict | None:
     """Writes ``<key>.mp4`` and ``<key>.jpg`` (poster). Returns the page entry, or None without picks."""
     if not m.get("picks"):
         return None
+    from . import narration as nar
+
     fonts = fonts or Fonts()
     rows = {r["symbol"]: r for r in m["rows"]}
     date = snapshot.get("date", "")
+    # 同一份內容已經做過(例如 /stocks/ 第二次建置)就直接沿用
+    meta = out_dir / f"{m['key']}.json"
+    sig = hashlib.sha256(json.dumps([date, url, narrator is not None, m["picks"], [rows[s] for s in m["picks"]]],
+                                    sort_keys=True, default=str).encode()).hexdigest()[:16]
+    if meta.exists():
+        try:
+            old = json.loads(meta.read_text(encoding="utf-8"))
+            if old.pop("sig", None) == sig and (out_dir / f"{m['key']}.mp4").exists():
+                log.info("影片沿用:%s", out_dir / f"{m['key']}.mp4")
+                return old
+        except ValueError:
+            pass
     with tempfile.TemporaryDirectory() as td:
         td = Path(td)
-        slides = [(title_slide(fonts, m, date, snapshot.get("settings") or {}), SECONDS["title"])]
-        slides += [(pick_slide(fonts, m, rows[s], i, date), SECONDS["pick"]) for i, s in enumerate(m["picks"])]
-        slides.append((outro_slide(fonts, m, rows, date, url), SECONDS["outro"]))
+        slides = [(title_slide(fonts, m, date, snapshot.get("settings") or {}), SECONDS["title"],
+                   nar.title_script(m, date))]
+        slides += [(pick_slide(fonts, m, rows[s], i, date), SECONDS["pick"], nar.pick_script(m, rows[s], i, ST))
+                   for i, s in enumerate(m["picks"])]
+        slides.append((outro_slide(fonts, m, rows, date, url), SECONDS["outro"], nar.outro_script(m)))
+        secs = [sec for _, sec, _ in slides]
+        audio, vtt = None, None
+        if narrator is not None:
+            audio = td / "voice.wav"
+            secs, vtt = _voice_track(narrator, [t for _, _, t in slides], secs, audio)
         frames = []
-        for k, (sl, sec) in enumerate(slides):
+        for k, ((sl, _, _), sec) in enumerate(zip(slides, secs)):
             p = td / f"s{k:02d}.png"
             sl.save(p)
             frames.append((p, sec))
         out_dir.mkdir(parents=True, exist_ok=True)
         video = out_dir / f"{m['key']}.mp4"
-        _encode(frames, video)
+        _encode(frames, video, audio)
         slides[0][0].img.save(out_dir / f"{m['key']}.jpg", quality=85)
-    secs = sum(sec for _, sec in slides)
-    log.info("影片:%s(%d 頁,%.0f 秒,%.1f MB)", video, len(slides), secs, video.stat().st_size / 1e6)
-    return {"src": f"video/{m['key']}.mp4", "poster": f"video/{m['key']}.jpg", "seconds": round(secs), "date": date,
-            "picks": len(m["picks"])}
+        (out_dir / f"{m['key']}.txt").write_text("\n\n".join(t for _, _, t in slides) + "\n", encoding="utf-8")
+        if vtt:
+            (out_dir / f"{m['key']}.vtt").write_text(vtt, encoding="utf-8")
+    total = sum(secs)
+    log.info("影片:%s(%d 頁,%.0f 秒,%s,%.1f MB)", video, len(slides), total, "有旁白" if audio else "無聲",
+             video.stat().st_size / 1e6)
+    entry = {"src": f"video/{m['key']}.mp4", "poster": f"video/{m['key']}.jpg", "script": f"video/{m['key']}.txt",
+            "captions": f"video/{m['key']}.vtt" if vtt else None, "seconds": round(total), "date": date,
+            "picks": len(m["picks"]), "voice": audio is not None}
+    meta.write_text(json.dumps({**entry, "sig": sig}, ensure_ascii=False), encoding="utf-8")
+    return entry
 
 
-def make_videos(snapshot: dict | None, site_dir: Path, url: str = "") -> dict[str, dict]:
+def make_videos(snapshot: dict | None, site_dir: Path, url: str = "", voice: bool = True) -> dict[str, dict]:
     """One video per market into ``site_dir/video``. Returns {market key: page entry}; empty when unavailable."""
     if not snapshot:
         return {}
@@ -339,10 +417,21 @@ def make_videos(snapshot: dict | None, site_dir: Path, url: str = "") -> dict[st
         log.warning("略過精選股影片:%s", why)
         return {}
     fonts = Fonts()
+    narrator = None
+    if voice:
+        from . import narration
+
+        why = narration.available()
+        try:
+            narrator = None if why else narration.Narrator()
+        except Exception as exc:  # 模型下載或載入失敗:改做無聲影片
+            why = str(exc)
+        if why:
+            log.warning("精選股影片不加旁白:%s", why)
     out = {}
     for m in snapshot.get("markets", []):
         try:
-            e = make_market_video(snapshot, m, site_dir / "video", url, fonts)
+            e = make_market_video(snapshot, m, site_dir / "video", url, fonts, narrator)
         except (subprocess.CalledProcessError, OSError) as exc:
             log.warning("%s 影片產生失敗:%s", m.get("name"), exc)
             continue

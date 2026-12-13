@@ -155,12 +155,13 @@ reports/stocks/YYYY-MM-DD.md / .json、GitHub Pages
 
 ## 精選股影片
 
-每天發布網頁時,會把台股、美股的精選名單各做成一支無聲短片(1280×720 MP4),放在精選清單上方,可直接播放或下載。
-每一檔一頁,顯示綜合分數、技術 / 財務 / 籌碼分數、關鍵指標與建議點位;開頭是選股公式與大盤表現,結尾是名單總覽。
+每天發布網頁時,會把台股、美股的精選名單各做成一支附中文旁白與字幕的短片(1280×720 MP4,約 3 分鐘),放在精選清單上方,可直接播放、下載,或看旁白文字稿。
+每一檔一頁,畫面顯示綜合分數、技術 / 財務 / 籌碼分數、關鍵指標與建議點位;旁白唸出名次、名稱、產業、綜合分數、建議與進場區間、停損和消息面。開頭是選股公式與大盤表現,結尾是名單總覽。
 
-- 本機產生:`python -m stock_screener site -o public --video`(需要 ffmpeg、Pillow 與中文字型,例如 `fonts-noto-cjk`)
-- 缺少 ffmpeg 或字型時會略過影片,網頁照常產生。
-- 影片不放進 App 的離線快取,播放時才下載(每支約 0.5 MB)。
+- 旁白用 [Piper](https://github.com/OHF-Voice/piper1-gpl) 離線語音合成,不需要 API 金鑰:中文男聲 zh_CN-chaowen,英文公司名稱用音色相近的 en_US-ryan;讀音依台灣用法。語音模型第一次使用時從 Hugging Face 下載(約 300 MB),之後由快取重複使用。
+- 本機產生:`pip install "piper-tts[zh]"`,再執行 `python -m stock_screener site -o public --video`(需要 ffmpeg 與中文字型,例如 `fonts-noto-cjk`)
+- 沒有語音套件時影片改為無聲;缺少 ffmpeg 或字型時略過影片,網頁照常產生。內容沒變時直接沿用已做好的影片。
+- 影片不放進 App 的離線快取,播放時才下載(每支約 3 MB)。
 
 ## 安裝成 App(手機 / 電腦)
 
