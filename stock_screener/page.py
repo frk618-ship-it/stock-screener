@@ -33,21 +33,22 @@ def page_config(cfg) -> dict:
 def render_page(snapshot: dict | None, past: list[dict] | None = None, diagnoses: dict | None = None,
                 tw_list: list | None = None, aliases: dict | None = None, repo: str = "",
                 us_list: list | None = None, config: dict | None = None, sectors: dict | None = None,
-                track: dict | None = None) -> str:
+                track: dict | None = None, videos: dict | None = None) -> str:
     html = TEMPLATE.read_text(encoding="utf-8")
     for key, val in (("/*__DATA__*/null", snapshot), ("/*__HISTORY__*/[]", past or []),
                      ("/*__DIAG__*/{}", diagnoses or {}), ("/*__TWLIST__*/[]", tw_list or []),
                      ("/*__ALIASES__*/{}", aliases or {}), ('/*__REPO__*/""', repo or ""),
                      ("/*__USLIST__*/[]", us_list or []), ("/*__CONFIG__*/{}", config or {}),
                      ("/*__SECTORS__*/null", sectors if sectors and sectors.get("markets") else None),
-                     ("/*__TRACK__*/null", track if track and track.get("markets") else None)):
+                     ("/*__TRACK__*/null", track if track and track.get("markets") else None),
+                     ("/*__VIDEOS__*/{}", videos or {})):
         html = html.replace(key, _js(val), 1)
     return html.replace("/*__LIVE__*/", LIVE_JS.read_text(encoding="utf-8").replace("</", "<\\/"), 1)
 
 
 def write_site(snapshot: dict | None, out_dir: Path, reports_dir: Path | None = None, diagnoses: dict | None = None,
                tw_list: list | None = None, repo: str = "", aliases: dict | None = None,
-               us_store: dict | None = None, cfg=None) -> Path:
+               us_store: dict | None = None, cfg=None, video: bool = False) -> Path:
     """``tw_list``, ``us_store`` and ``aliases`` let the page turn names into codes for the 個股診斷 tab."""
     from .usfund import page_list
 
@@ -66,8 +67,14 @@ def write_site(snapshot: dict | None, out_dir: Path, reports_dir: Path | None = 
     if sectors:                                      # 個股的產業名稱 → 產業排名的名稱(找同業平均用)
         sectors = {**sectors, "alias": {**TW_MERGE, **US_SECTORS}}
     track = load_track(reports_dir / FILE) if reports_dir else None
+    videos = {}
+    if video:                                        # 精選股影片(需要 ffmpeg 與中文字型;沒有時略過)
+        from .video import make_videos
+
+        owner, _, name = (repo or "").partition("/")
+        videos = make_videos(snapshot, out_dir, f"{owner}.github.io/{name}" if owner and name else "")
     page.write_text(render_page(snapshot, past, diagnoses, tw, aliases, repo, page_list(us_store), page_config(cfg),
-                                sectors, track), encoding="utf-8")
+                                sectors, track, videos), encoding="utf-8")
     (out_dir / "us_fundamentals.json").write_text(_js(us_store.get("stocks", {})), encoding="utf-8")
     for f in STATIC.iterdir():
         (out_dir / f.name).write_bytes(f.read_bytes())

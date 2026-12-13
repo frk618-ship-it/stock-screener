@@ -288,6 +288,14 @@ td .sym { margin-left: var(--space-2xs); }
 .sk i { display: block; height: 12px; border-radius: 2px; background: var(--color-paper-3); }
 .sk i:nth-child(1) { width: 60%; } .sk i:nth-child(2) { width: 85%; } .sk i:nth-child(3) { width: 40%; }
 
+/* pick video */
+.vid { display: grid; grid-template-columns: minmax(0, 36rem) minmax(0, 1fr); gap: var(--space-lg); align-items: start; margin: 0 0 var(--space-2xl); }
+.vid video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border: var(--rule-hair) solid var(--color-rule); border-radius: var(--radius-card); background: var(--color-paper-3); }
+.vid video:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+.vid .about { display: grid; gap: var(--space-xs); font-size: var(--text-sm); color: var(--color-ink-2); }
+.vid h2 { font-size: var(--text-lg); }
+@media (max-width: 60rem) { .vid { grid-template-columns: minmax(0, 1fr); } }
+
 /* performance tracking */
 .chart { position: relative; margin: 0 0 var(--space-xs); padding: var(--space-md) var(--space-md) var(--space-xs); border: var(--rule-hair) solid var(--color-rule); border-radius: var(--radius-card); background: var(--color-paper-2); color: var(--color-ink); }
 .chart svg { display: block; width: 100%; height: auto; overflow: visible; touch-action: pan-y; }
@@ -357,6 +365,7 @@ const REPO = /*__REPO__*/"";
 const USLIST = /*__USLIST__*/[];     // [[代號, 名稱]]:有財務資料的美股
 const CFG = /*__CONFIG__*/{};        // 評分設定(與每日選股相同)
 const SECTORS = /*__SECTORS__*/null;  // 產業排名(sectors.json)
+const VIDEOS = /*__VIDEOS__*/{};      // 精選股影片 {市場: {src, poster, seconds, date, picks}}
 const TRACK = /*__TRACK__*/null;      // 歷史精選績效追蹤(track.json)
 const app = document.getElementById("app");
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -548,6 +557,13 @@ function render(m, pref = "") {
       <div><span class="k">精選股的點位狀態</span><div class="row">${tally(m.picks.map(s => rows[s]))}</div></div>
     </div>
     ${notes ? `<p class="note">${notes}</p>` : '<p class="note"></p>'}
+    ${VIDEOS[m.key] ? (v => `<section class="vid" aria-label="精選股影片">
+      <video controls preload="none" playsinline poster="${esc(v.poster)}" src="${esc(v.src)}" aria-describedby="vidAbout"></video>
+      <div class="about" id="vidAbout"><h2>影片摘要</h2>
+        <p>${esc(m.name)}精選前 <span class="m">${v.picks}</span> 名,一頁一檔:綜合分數、技術 / 財務${m.rows.some(r => r.chip) ? " / 籌碼" : ""}分數、關鍵指標與建議點位。
+          長度約 <span class="m">${v.seconds}</span> 秒,無聲,資料日期 <span class="m">${esc(v.date)}</span>,每天選股後自動更新。影片內容與下方精選清單相同。</p>
+        <p><a href="${esc(v.src)}" download="${esc(m.key)}-picks-${esc(v.date)}.mp4">下載影片(MP4)</a></p></div>
+    </section>`)(VIDEOS[m.key]) : ""}
     <section><div class="sechd"><h2>${cur ? `${esc(cur.label)}:前 ${cur.rows.length} 名` : `精選 ${m.picks.length} 檔`}</h2></div>
       ${prefs ? `<div class="seg pref" role="group" aria-label="偏好分類"><button type="button" data-p="" aria-pressed="${!cur}">綜合精選</button>${prefs.map(p => `<button type="button" data-p="${p.key}" aria-pressed="${cur === p}">${esc(p.label)}</button>`).join("")}</div>` : ""}
       ${cur ? prefHtml(m, cur) : m.picks.length ? `<div class="ledger">${m.picks.map((s, i) => card(rows[s], i)).join("")}</div>

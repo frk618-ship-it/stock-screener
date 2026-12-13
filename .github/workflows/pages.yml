@@ -34,13 +34,17 @@ jobs:
         with:
           python-version: "3.12"
           cache: pip
+      - name: Install ffmpeg and fonts for the pick videos
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q --no-install-recommends ffmpeg fonts-noto-cjk fonts-jetbrains-mono
       - run: pip install -r requirements-dev.txt
       - name: Test
         run: python -m pytest -q
       - name: Build
         run: |
-          python -m stock_screener site -o public
-          python -m stock_screener site -o public/stocks   # 舊網址 /stocks/ 也能開
+          python -m stock_screener site -o public --video          # 含精選股影片(public/video/)
+          python -m stock_screener site -o public/stocks --video   # 舊網址 /stocks/ 也能開
           printf 'User-agent: *\nDisallow: /\n' > public/robots.txt
           touch public/.nojekyll
       - uses: actions/configure-pages@v5

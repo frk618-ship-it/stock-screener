@@ -630,3 +630,23 @@ def test_diagnosis_compare_radar_on_page():
     html = render_page(None)
     for needle in ('id="dcmp"', "function renderCompare", "function radarSvg", '"獲利能力"', '"估值"', "assignSlots"):
         assert needle in html
+
+
+def test_pick_video(tmp_path):
+    from stock_screener.page import render_page
+    from stock_screener.video import available, make_videos
+
+    assert "const VIDEOS = {}" in render_page(None) and "影片摘要" in render_page(None)
+    snap_path = ROOT / "reports/stocks/latest.json"
+    if available() or not snap_path.exists():
+        pytest.skip(f"no video tools: {available()}")
+    snap = json.loads(snap_path.read_text(encoding="utf-8"))
+    snap["markets"] = snap["markets"][:1]
+    m = snap["markets"][0]
+    m["picks"] = m["picks"][:2]
+    got = make_videos(snap, tmp_path, "example.github.io/x")
+    e = got[m["key"]]
+    assert e["src"] == f"video/{m['key']}.mp4" and e["picks"] == 2 and e["seconds"] == 4 + 5 * 2 + 6
+    mp4 = tmp_path / e["src"]
+    assert mp4.stat().st_size > 10_000 and mp4.read_bytes()[4:8] == b"ftyp" and (tmp_path / e["poster"]).exists()
+    assert make_videos(None, tmp_path) == {}

@@ -153,6 +153,15 @@ reports/stocks/YYYY-MM-DD.md / .json、GitHub Pages
 - 每天選股(`run`)時自動更新 `reports/stocks/track.json`;也可手動執行 `python -m stock_screener track`。
 - 紀錄短時漲跌主要是運氣,至少累積數個月、跨過不同盤勢後才有參考價值。過去績效不代表未來表現。
 
+## 精選股影片
+
+每天發布網頁時,會把台股、美股的精選名單各做成一支無聲短片(1280×720 MP4),放在精選清單上方,可直接播放或下載。
+每一檔一頁,顯示綜合分數、技術 / 財務 / 籌碼分數、關鍵指標與建議點位;開頭是選股公式與大盤表現,結尾是名單總覽。
+
+- 本機產生:`python -m stock_screener site -o public --video`(需要 ffmpeg、Pillow 與中文字型,例如 `fonts-noto-cjk`)
+- 缺少 ffmpeg 或字型時會略過影片,網頁照常產生。
+- 影片不放進 App 的離線快取,播放時才下載(每支約 0.5 MB)。
+
 ## 安裝成 App(手機 / 電腦)
 
 網站是 PWA(漸進式網頁應用程式),不用上架 App Store,直接從網站安裝:

@@ -162,6 +162,7 @@ def main(argv: list[str] | None = None) -> int:
     s.add_argument("--data-dir", default="data/stock_screener")
     s.add_argument("--repo", default=os.environ.get("GITHUB_REPOSITORY", ""),
                    help="GitHub repo(owner/name)")
+    s.add_argument("--video", action="store_true", help="同時產生精選股影片(需要 ffmpeg 與中文字型)")
 
     u = sub.add_parser("us-fundamentals", help="更新網頁即時診斷用的美股財務資料(Yahoo,每次更新最舊的一批)")
     u.add_argument("--data-dir", default="data/stock_screener")
@@ -218,7 +219,7 @@ def main(argv: list[str] | None = None) -> int:
         tw_list = load_tw_list(Path(args.data_dir) / "tw_stocks.json", None)
         cfg = load_config(args.config)
         page = write_site(snap, Path(args.out), Path(args.input), store, tw_list, args.repo, cfg.us_aliases,
-                          us_store=_us_store(Path(args.data_dir)), cfg=cfg)
+                          us_store=_us_store(Path(args.data_dir)), cfg=cfg, video=args.video)
         print(f"網頁:{page}" + ("" if snap else "(尚無選股結果,輸出佔位頁)"))
         return 0
     if args.command == "us-fundamentals":
