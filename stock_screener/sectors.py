@@ -17,6 +17,7 @@ from pathlib import Path
 import pandas as pd
 
 from .config import Config
+from .levels import levels
 from .scoring import (FINANCIAL_SECTORS, NOT_FOR_FINANCIALS, _ret, check_filters, composite, ramp, technical,
                       weighted)
 
@@ -46,6 +47,53 @@ ASPECTS = {
     "財務體質": ("fundamental", ("debt_to_equity", "current_ratio", "fcf_yield")),
     "估值": ("fundamental", ("pe", "peg", "pb", "dividend_yield")),
 }
+
+
+# 偏好分類(網頁精選股上方的「偏好」):全市場績優股依類別各列前 PREF_TOP 名
+PREF_TOP = 10
+HIGH_VOLUME_RANK = 100                               # 高成交量 = 近 20 日平均成交金額全市場前 100 名
+HIGH_PRICE = {"tw": 500, "us": 300}                  # 高價位:台股 ≥ 500 元、美股 ≥ 300 美元
+HIGH_YIELD = 0.04                                    # 高殖利率:≥ 4%
+TW_ELECTRONICS = {"半導體業", "電子零組件業", "電腦及週邊設備業", "光電業", "通信網路業", "電子通路業",
+                  "資訊服務業", "其他電子業", "數位雲端"}
+TW_FINANCE = {"金融保險"}
+TW_TRADITIONAL = {"水泥工業", "食品工業", "塑膠工業", "紡織纖維", "電機機械", "電器電纜", "化學工業", "玻璃陶瓷",
+                  "造紙工業", "鋼鐵工業", "橡膠工業", "汽車工業", "建材營造", "航運業", "觀光事業", "貿易百貨",
+                  "油電燃氣業", "居家生活", "運動休閒", "綠能環保", "農業科技業"}
+US_ELECTRONICS = {"科技"}
+US_FINANCE = {"金融"}
+US_TRADITIONAL = {"工業", "原物料", "能源", "必需消費", "非必需消費", "公用事業", "不動產"}
+PREFS = [("volume", "高成交量"), ("tech", "電子科技"), ("trad", "傳產"), ("fin", "金融"),
+         ("high", "高價位"), ("yield", "高殖利率")]
+
+
+def _pref_test(key: str, market: str, hot: set[str]):
+    elec = TW_ELECTRONICS if market == "tw" else US_ELECTRONICS
+    fin = TW_FINANCE if market == "tw" else US_FINANCE
+    return {
+        "volume": lambda r: r["symbol"] in hot,
+        "tech": lambda r: r["industry"] in elec,
+        "trad": lambda r: r["industry"] in (TW_TRADITIONAL if market == "tw" else US_TRADITIONAL),
+        "fin": lambda r: r["industry"] in fin,
+        "high": lambda r: (r["price"] or 0) >= HIGH_PRICE[market],
+        "yield": lambda r: (r["dividend_yield"] or 0) >= HIGH_YIELD,
+    }[key]
+
+
+def preferences(rows: list[dict], market: str) -> list[dict]:
+    """每個偏好類別的績優股前 PREF_TOP 名(依綜合分數);績優股不足時只列有的。"""
+    by_turnover = sorted((r for r in rows if r.get("turnover")), key=lambda r: r["turnover"], reverse=True)
+    hot = {r["symbol"] for r in by_turnover[:HIGH_VOLUME_RANK]}
+    good = sorted((r for r in rows if r["level"] == "績優股"), key=lambda r: r["score"], reverse=True)
+    keep = ("symbol", "name", "industry", "sub", "score", "technical", "fundamental", "price", "ret_6m", "roe", "pe",
+            "dividend_yield", "revenue_growth", "turnover", "status", "pick")
+    out = []
+    for key, label in PREFS:
+        test = _pref_test(key, market, hot)
+        got = [r for r in good if test(r)]
+        out.append({"key": key, "label": label, "good": len(got),
+                    "rows": [{k: r.get(k) for k in keep} for r in got[:PREF_TOP]]})
+    return out
 
 
 def aspects(tech: dict, fund: dict) -> dict[str, float | None]:
@@ -140,7 +188,9 @@ def rank_market(cfg: Config, key: str, members: dict[str, tuple[str, str]], stor
             "price": tm.get("price"), "ret_6m": tm.get("ret_6m"), "roe": fm.get("roe"), "pe": fm.get("pe"),
             "dividend_yield": fm.get("dividend_yield"), "revenue_growth": fm.get("revenue_growth"),
             "market_cap": fm.get("market_cap"), "_asp": aspects(tech, fund),
+            "turnover": tm.get("avg_turnover"), "industry": ind, "status": (levels(tm, key) or {}).get("status"),
         })
+    prefs = preferences([r for rows in groups.values() for r in rows], key)
     industries = []
     for ind, rows in groups.items():
         scored = [r for r in rows if r["score"] is not None]
@@ -155,7 +205,8 @@ def rank_market(cfg: Config, key: str, members: dict[str, tuple[str, str]], stor
             xs = [r["_asp"][a] for r in rows if r["_asp"][a] is not None]
             asp[a] = round(sum(xs) / len(xs), 1) if len(xs) >= MIN_GROUP else None
         for r in rows:
-            r.pop("_asp")
+            for k in ("_asp", "turnover", "industry", "status"):
+                r.pop(k)
         industries.append({
             "name": ind, "count": len(rows), "scored": len(scored), "good": len(good),
             "avg": round(sum(r["score"] for r in scored) / len(scored), 1),
@@ -164,7 +215,7 @@ def rank_market(cfg: Config, key: str, members: dict[str, tuple[str, str]], stor
     industries.sort(key=lambda g: (g["good"], g["avg"]), reverse=True)
     return {"key": key, "name": mk.name, "weights": weights,
             "benchmark_ret_3m": _ret(bench, 63) if bench is not None else None,
-            "stocks": sum(g["count"] for g in industries), "industries": industries}
+            "stocks": sum(g["count"] for g in industries), "industries": industries, "prefs": prefs}
 
 
 def save(path: Path, data: dict) -> None:

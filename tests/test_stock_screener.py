@@ -433,7 +433,27 @@ def test_sector_ranking(tmp_path):
     assert load(tmp_path / "sectors.json")["markets"][0]["industries"][0]["good"] == 2
     page = write_site(None, tmp_path / "site", tmp_path).read_text(encoding="utf-8")
     assert '"industries":[{"name":"半導體業"' in page and "renderSectors" in page
-    assert '"alias":{' in page and "function peerOf" in page
+    assert '"alias":{' in page and "function peerOf" in page and "function prefHtml" in page
+    prefs = {p["key"]: p for p in res["prefs"]}
+    assert list(prefs) == ["volume", "tech", "trad", "fin", "high", "yield"]
+    assert [r["symbol"] for r in prefs["tech"]["rows"]] == [r["symbol"] for r in top if r["level"] == "績優股"]
+    assert [r["symbol"] for r in prefs["trad"]["rows"]] == ["1101.TW"] and prefs["fin"]["good"] == 0   # 水泥業不足 3 檔不列產業,仍算進偏好
+    assert all({"status", "turnover", "industry"} <= set(r) for r in prefs["tech"]["rows"])
+    assert all("turnover" not in r for r in top)
+
+
+def test_preferences_categories():
+    from stock_screener.sectors import preferences
+
+    def row(sym, ind, price=100, dy=0.01, t=1e8, score=70, level="績優股"):
+        return {"symbol": sym, "name": sym, "industry": ind, "price": price, "dividend_yield": dy, "turnover": t,
+                "score": score, "level": level}
+
+    rows = [row("A", "半導體業", score=80, t=5e9), row("B", "鋼鐵工業", price=600, dy=0.05), row("C", "金融保險", dy=0.06),
+            row("D", "生技醫療業"), row("E", "航運業", level="觀察", t=9e9)]
+    p = {x["key"]: [r["symbol"] for r in x["rows"]] for x in preferences(rows, "tw")}
+    assert p["tech"] == ["A"] and p["trad"] == ["B"] and p["fin"] == ["C"] and p["high"] == ["B"]
+    assert p["yield"] == ["B", "C"] and p["volume"] == ["A", "B", "C", "D"]          # 觀察股不列入
 
 
 def test_levels_rules_and_ticks():
