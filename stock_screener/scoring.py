@@ -294,8 +294,15 @@ def screen_market(market: Market, prices: dict[str, pd.DataFrame], infos: dict[s
     bench_close = bench["Close"] if bench is not None and not bench.empty else None
     use_chip = market.weights.get("chip", 0) > 0 and bool(market.chip)
     chip_note = ""
+    chip_rows: dict[str, dict] = {}
+    if use_chip:
+        for s in market.stocks:
+            df = prices.get(s)
+            vol = df["Volume"] if df is not None and not df.empty else None
+            chip_rows[s] = chip_score((chips or {}).get(s), vol, market.chip)
     if use_chip and market.stocks:
-        have = sum(1 for s in market.stocks if (chips or {}).get(s))
+        # count stocks with a usable chip score, not just a FinMind answer (it can be empty)
+        have = sum(1 for c in chip_rows.values() if c["score"] is not None)
         if have < min_chip_coverage * len(market.stocks):
             chip_note = f"籌碼資料只取得 {have} / {len(market.stocks)} 檔,本次綜合分數不計籌碼面"
             use_chip = False
@@ -317,8 +324,7 @@ def screen_market(market: Market, prices: dict[str, pd.DataFrame], infos: dict[s
             "fundamental": fund,
         }
         if use_chip:
-            vol = df["Volume"] if df is not None and not df.empty else None
-            ch = chip_score((chips or {}).get(symbol), vol, market.chip)
+            ch = chip_rows[symbol]
             scores["chip"] = ch["score"]
             row["chip"] = ch
         row["score"] = composite(scores, market.weights)

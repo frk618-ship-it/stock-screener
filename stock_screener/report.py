@@ -128,10 +128,35 @@ def render_markdown(snap: dict) -> str:
     return "\n".join(lines)
 
 
+def _picks_of(snap: dict) -> dict[str, list[dict]]:
+    out = {}
+    for m in snap.get("markets", []):
+        rows = {r["symbol"]: r for r in m.get("rows", [])}
+        out[m["key"]] = [{"symbol": s, "name": rows.get(s, {}).get("name", s), "score": rows.get(s, {}).get("score")}
+                         for s in m.get("picks", [])]
+    return out
+
+
+def _first_published(snap: dict, path: Path) -> dict:
+    """The picks of the first run that wrote this date's report. A same-day rerun keeps them, so
+    performance tracking (track.py) follows what was published first, not the latest rerun."""
+    first = {"generated_at": snap.get("generated_at"), "picks": _picks_of(snap)}
+    if not path.exists():
+        return first
+    try:
+        old = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return first
+    prev = old.get("first_published") or {"generated_at": old.get("generated_at"), "picks": _picks_of(old)}
+    # markets the first run did not cover (e.g. it ran with --market tw) come from this run
+    return {"generated_at": prev.get("generated_at"), "picks": {**first["picks"], **(prev.get("picks") or {})}}
+
+
 def write_reports(snap: dict, out_dir: Path) -> tuple[Path, Path]:
     out_dir.mkdir(parents=True, exist_ok=True)
     js = out_dir / f"{snap['date']}.json"
     md = out_dir / f"{snap['date']}.md"
+    snap = {**snap, "first_published": _first_published(snap, js)}
     text = json.dumps(snap, ensure_ascii=False, indent=1)
     js.write_text(text, encoding="utf-8")
     (out_dir / "latest.json").write_text(text, encoding="utf-8")

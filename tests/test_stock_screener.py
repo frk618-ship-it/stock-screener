@@ -596,21 +596,21 @@ def test_track_performance(tmp_path):
     reports = load_reports(tmp_path)
     assert [r["date"] for r in reports] == ["2026-12-02", "2026-12-05", "2026-12-06", "2026-12-09"]
     m = build(reports, prices)["markets"][0]
-    # 12-05 (Sat) and 12-06 (Sun) both enter on Monday 12-07: only the later one counts
-    assert [c["date"] for c in m["cohorts"]] == ["2026-12-09", "2026-12-06", "2026-12-02"]
+    # 12-05 (Sat) and 12-06 (Sun) both enter on Monday 12-07: only the first one counts
+    assert [c["date"] for c in m["cohorts"]] == ["2026-12-09", "2026-12-05", "2026-12-02"]
     a = next(p for p in m["picks"] if p["date"] == "2026-12-02" and p["symbol"] == "A")
     assert a["entry_date"] == "2026-12-02" and a["entry"] == 10 and a["ret"] == pytest.approx(0.3, abs=1e-4)
     assert a["bench"] == pytest.approx(0.03) and a["excess"] == pytest.approx(0.27) and a["days"] == 4
     assert next(p for p in m["picks"] if p["date"] == "2026-12-09")["status"] == "待進場"
-    late = next(p for p in m["picks"] if p["date"] == "2026-12-06")
-    assert late["entry_date"] == "2026-12-07" and late["ret"] == pytest.approx(13 / 12 - 1, abs=1e-4)
+    late = next(p for p in m["picks"] if p["date"] == "2026-12-05")
+    assert late["symbol"] == "C" and late["entry_date"] == "2026-12-07" and late["ret"] == pytest.approx(0.2, abs=1e-4)
     s_ = m["summary"]
     assert s_["picks"] == 4 and s_["tracked"] == 3 and s_["win_rate"] == pytest.approx(2 / 3, abs=1e-3)
-    assert s_["avg_ret"] == pytest.approx((0.3 - 0.1 + 1 / 12) / 3, abs=1e-4)
-    # curve: hold A+B from 12-03, then A (entered 12-07) from 12-08
+    assert s_["avg_ret"] == pytest.approx((0.3 - 0.1 + 0.2) / 3, abs=1e-4)
+    # curve: hold A+B from 12-03, then C (entered 12-07) from 12-08
     assert [p["date"] for p in m["curve"]][:2] == ["2026-12-02", "2026-12-03"]
     assert m["curve"][1]["port"] == pytest.approx(0.05) and m["curve"][-1]["bench"] == pytest.approx(0.03)
-    assert m["curve"][-1]["port"] == pytest.approx(1.05 * (1 + (1 / 11 - 0.1) / 2) * (13 / 12) - 1, abs=1e-4)
+    assert m["curve"][-1]["port"] == pytest.approx(1.05 * (1 + (1 / 11 - 0.1) / 2) * (6 / 5) - 1, abs=1e-4)
 
     class Src:
         def history(self, symbols, period):
@@ -630,3 +630,74 @@ def test_diagnosis_compare_radar_on_page():
     html = render_page(None)
     for needle in ('id="dcmp"', "function renderCompare", "function radarSvg", '"獲利能力"', '"估值"', "assignSlots"):
         assert needle in html
+
+
+# ---------------------------------------------------------------- review fixes (EGM 2026-12)
+
+def test_market_weight_overrides_merge_per_facet():
+    base = {"weights": {"technical": 0.45, "fundamental": 0.55},
+            "markets": {"tw": {"stocks": {}}, "us": {"stocks": {}}}}
+    cfg = parse_config({**base, "market_overrides": {"tw": {"weights": {"chip": 0.25}}}})
+    # a partial override keeps the facets it leaves out (it used to replace the whole set)
+    assert cfg.markets["tw"].weights == {"technical": 0.45, "fundamental": 0.55, "chip": 0.25}
+    assert cfg.markets["us"].weights == {"technical": 0.45, "fundamental": 0.55}
+    full = parse_config({**base, "market_overrides": {"tw": {"weights": {"technical": 0.35, "fundamental": 0.45, "chip": 0.2}}}})
+    assert full.markets["tw"].weights == {"technical": 0.35, "fundamental": 0.45, "chip": 0.2}
+    with pytest.raises(ValueError, match="technical"):
+        parse_config({**base, "market_overrides": {"tw": {"weights": {"technical": 0}}}})
+    assert load_config(ROOT / "config" / "stock_screener.yaml").markets["tw"].weights == \
+        {"technical": 0.35, "fundamental": 0.45, "chip": 0.2}
+
+
+def test_chip_coverage_counts_usable_chip_scores_not_empty_answers():
+    cfg = load_config(ROOT / "config" / "stock_screener.yaml")
+    tw = cfg.markets["tw"]
+    tw.stocks = {"A.TW": "甲", "B.TW": "乙"}
+    prices = {"A.TW": bars(UPTREND), "B.TW": bars(UPTREND), "^TWII": bars(FLAT)}
+    infos = {"A.TW": GOOD_INFO, "B.TW": GOOD_INFO}
+    good = {"inst": inst_rows(DAYS, 80_000, 30_000), "margin": [], "holding": []}
+    empty = {"inst": [], "margin": [], "holding": []}            # FinMind answered, but with no rows
+    res = screen_market(tw, prices, infos, cfg, {"A.TW": good, "B.TW": empty})
+    assert "籌碼資料只取得 1 / 2 檔" in res["chip_note"] and not any("chip" in r for r in res["rows"])
+
+
+def test_same_day_rerun_keeps_first_published_picks_for_tracking(tmp_path):
+    import copy
+
+    from stock_screener.cli import Sources, run_screen
+    from stock_screener.report import build_snapshot, write_reports
+    from stock_screener.track import load_reports
+
+    cfg = fake_config()
+    [m], _ = run_screen(cfg, Sources(FakeSource()), ["x"], None, date(2026, 12, 8))
+    assert m["picks"] == ["GOOD"]
+    first = {**build_snapshot([m], cfg, "2026-12-08"), "generated_at": "2026-12-07T22:45:00+00:00"}
+    write_reports(first, tmp_path)
+    rerun_m = copy.deepcopy(m)
+    rerun_m["picks"] = []                                             # a manual rerun picks something else
+    other = {**copy.deepcopy(m), "key": "z", "name": "其他"}           # and covers a market the first run did not
+    js, _ = write_reports({**build_snapshot([rerun_m, other], cfg, "2026-12-08"),
+                           "generated_at": "2026-12-08T06:00:00+00:00"}, tmp_path)
+    saved = json.loads(js.read_text(encoding="utf-8"))
+    assert saved["markets"][0]["picks"] == []                         # the page shows the latest run
+    assert saved["first_published"]["generated_at"] == "2026-12-07T22:45:00+00:00"
+    [rep] = load_reports(tmp_path)
+    assert [p["symbol"] for p in rep["markets"]["x"]["picks"]] == ["GOOD"]   # tracking keeps the first picks
+    assert [p["symbol"] for p in rep["markets"]["z"]["picks"]] == ["GOOD"]
+
+
+def test_run_fails_when_a_requested_market_has_no_scores(tmp_path, monkeypatch):
+    import yaml
+
+    from stock_screener import cli
+
+    raw = yaml.safe_load((ROOT / "config" / "stock_screener.yaml").read_text(encoding="utf-8"))
+    raw["markets"] = {"x": {"name": "測試", "benchmark": "^BENCH", "currency": "USD", "stocks": {"GOOD": "好公司"}},
+                      "y": {"name": "斷線", "benchmark": "^NONE", "currency": "USD", "stocks": {"GONE": "下市"}}}
+    raw["filters"]["min_avg_turnover"] = {}
+    conf = tmp_path / "c.yaml"
+    conf.write_text(yaml.safe_dump(raw, allow_unicode=True), encoding="utf-8")
+    monkeypatch.setattr(cli, "make_sources", lambda *a, **k: cli.Sources(FakeSource()))
+    base = ["-c", str(conf), "run", "--no-llm", "--no-news", "--data-dir", str(tmp_path / "d")]
+    assert cli.main(base + ["-o", str(tmp_path / "r1"), "-m", "x"]) == 0
+    assert cli.main(base + ["-o", str(tmp_path / "r2")]) == 1          # y has no data at all

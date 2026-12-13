@@ -43,6 +43,16 @@ def _merge(base: dict, over: dict | None) -> dict:
     return out
 
 
+def _weights(market: str, base: dict[str, float], over: dict | None) -> dict[str, float]:
+    """Per-facet override of the base weights (a facet left out keeps its base weight;
+    set it to 0 to drop it). Technical and fundamental are required by ``composite``."""
+    w = {**base, **{k: float(v) for k, v in (over or {}).items()}}
+    missing = [k for k in ("technical", "fundamental") if w.get(k, 0) <= 0]
+    if missing:
+        raise ValueError(f"市場 {market} 的權重缺少 {', '.join(missing)}(綜合分數需要技術面與財務面)")
+    return w
+
+
 def parse_config(raw: dict) -> Config:
     filters = dict(raw.get("filters") or {})
     turnover = filters.pop("min_avg_turnover", 0) or 0
@@ -60,7 +70,7 @@ def parse_config(raw: dict) -> Config:
             technical=_merge(raw.get("technical") or {}, ov.get("technical")),
             fundamental=_merge(raw.get("fundamental") or {}, ov.get("fundamental")),
             min_avg_turnover=float(turnover.get(key, 0) if isinstance(turnover, dict) else turnover),
-            weights={k: float(v) for k, v in (ov.get("weights") or base_w).items()},
+            weights=_weights(key, base_w, ov.get("weights")),
             chip=_merge(raw.get("chip") or {}, ov.get("chip")),
         )
     return Config(

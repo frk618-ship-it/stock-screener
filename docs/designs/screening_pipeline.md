@@ -63,7 +63,7 @@ GitHub Actions「台股美股績優選股」（UTC 22:41 週一至週五 = 台�
   - 數值是 Yahoo 的 TTM 比率與「最近一季年增率」，不記錄這些數字屬於哪一季。
 - **籌碼資料**：FinMind 免費 API，每檔 3 次請求。
   - 收到 HTTP 402 或「upper limit」就停止後續請求。
-  - 失敗的股票不放進結果。
+  - 請求失敗的股票沒有籌碼資料，仍參與評分與排名（見 6.2、6.3）。
 - **大盤**：台股用 ^TWII，美股用 ^GSPC，用來算 3 個月相對強弱。
 
 ## 5. 評分
@@ -147,7 +147,7 @@ GitHub Actions「台股美股績優選股」（UTC 22:41 週一至週五 = 台�
 
 ### 6.3 籌碼涵蓋率保護
 
-台股選股範圍內有籌碼資料的股票少於 80% 時，該次**全部台股**都不計籌碼面，報告標示 `chip_note`。
+台股選股範圍內算得出籌碼分數的股票少於 80% 時（FinMind 有回應但沒有資料的不算），該次**全部台股**都不計籌碼面，報告標示 `chip_note`。
 達到 80% 時，沒有籌碼資料的少數股票仍照 6.2 的方式重新正規化。
 
 ### 6.4 排序與精選
@@ -159,7 +159,7 @@ GitHub Actions「台股美股績優選股」（UTC 22:41 週一至週五 = 台�
 ## 7. 輸出與績效追蹤
 
 - **報告**：`reports/stocks/YYYY-MM-DD.json`（完整快照，含設定的權重與門檻）與 `.md`（人看的摘要）。
-  同一天重跑會覆寫同一份報告。
+  同一天重跑會覆寫同一份報告，但 `first_published` 保留第一次發布的精選與時間。
 - **Claude 點評**（選用，需 `ANTHROPIC_API_KEY`）：
   - 用結構化輸出，產生每個市場的總結與每檔精選股的 1–2 句點評。
   - 系統提示要求只根據輸入的數據寫，不編造新聞或目標價。
@@ -168,7 +168,7 @@ GitHub Actions「台股美股績優選股」（UTC 22:41 週一至週五 = 台�
   - 每份報告的精選股都追蹤：進場價 = 報告日當天或之後第一個交易日的收盤價。
   - 報酬算到最新收盤價，另記持有 5 / 20 / 60 個交易日的報酬。
   - 和大盤比較超額報酬。
-  - 同一個進場日有多份報告時，只算最後一份。
+  - 追蹤第一次發布的精選（`first_published`）；同一個進場日有多份報告時，只算第一份。
   - 價格抓不到時保留上一次的 `track.json`。
 - **網頁**：由 `pages.yml` 建置，有精選股卡片、完整排名（含淘汰原因）、近期入選紀錄。
 
@@ -178,7 +178,7 @@ GitHub Actions「台股美股績優選股」（UTC 22:41 週一至週五 = 台�
   - 台股看到的是前一個台股交易日的收盤。
   - 週六早上那次對應週五的美股收盤。
 - 可手動執行，能指定市場或不呼叫 Claude。逾時 30 分鐘。
-- 用 `concurrency: stock-screener` 避免重疊執行。commit 時最多重試 4 次 `pull --rebase`。
+- 用 `concurrency: stock-screener` 避免重疊執行。commit 時最多重試 4 次 `pull --rebase`；都失敗時步驟失敗，不發布。
 - 台灣或美國假日照常執行，日 K 停在前一個交易日，報告日期仍是執行當天。
 
 ## 9. 已知限制與風險
@@ -205,13 +205,13 @@ GitHub Actions「台股美股績優選股」（UTC 22:41 週一至週五 = 台�
 本節是現況程式碼的對照表（路徑相對於 repo 根目錄）。
 
 1. `config/stock_screener.yaml` → `stock_screener/config.py` `parse_config()`：
-   - `market_overrides` 以 `_merge` 逐指標覆寫。
+   - `market_overrides` 的 `technical`／`fundamental`／`chip` 以 `_merge` 逐指標合併；`weights` 由 `_weights()` 逐面向覆寫，技術面與財務面權重必須大於 0，否則載入設定時報錯。
    - `filters.min_avg_turnover` 拆到各市場的 `Market.min_avg_turnover`。
 2. `stock_screener/cli.py` `_run()`：
    - `make_sources()` 建立 Yahoo、FinMind 來源與台股清單。
    - `run_screen()` → `_fetch()` 抓日 K、財務、籌碼與產業別，再對每個市場呼叫 `screen_market()`。
    - 接著依序：`attach_news()` → `write_commentary()`（選用）→ `build_snapshot()` / `write_reports()` → `_track()` → 更新診斷紀錄。
-   - 結束碼：任一市場有任何綜合分數就回傳 0，否則回傳 1。
+   - 結束碼：每個要求的市場都至少有一檔算出綜合分數才回傳 0；任一市場完全沒有分數就回傳 1，workflow 不 commit、不發布。
 3. `stock_screener/data.py`：`YahooSource.history()` / `info()`、`load_fundamentals()`（快取與不完整判斷 `is_complete()`）。
 4. `stock_screener/chips.py`：
    - `FinMindSource.dataset()` 處理限流與重試，`load_chips()` 每次用 3 個執行緒。
@@ -238,6 +238,10 @@ GitHub Actions「台股美股績優選股」（UTC 22:41 週一至週五 = 台�
 | 籌碼涵蓋率不足時全市場不計籌碼 | `test_chip_dropped_for_whole_market_when_coverage_is_low` |
 | Claude 點評結構化輸出 | `test_commentary_uses_structured_output` |
 | 績效追蹤 | `test_track_performance` |
+| 權重逐面向覆寫、缺技術或財務權重時報錯 | `test_market_weight_overrides_merge_per_facet` |
+| 籌碼門檻只計算得出籌碼分數的股票 | `test_chip_coverage_counts_usable_chip_scores_not_empty_answers` |
+| 同一天重跑時追蹤第一次發布的精選 | `test_same_day_rerun_keeps_first_published_picks_for_tracking` |
+| 任一市場沒有分數時結束碼為 1 | `test_run_fails_when_a_requested_market_has_no_scores` |
 | 網頁即時診斷與 Python 評分一致 | `tests/test_live_js.py::test_js_matches_python` |
 
 執行：`pip install -r requirements-dev.txt && python -m pytest -q`。

@@ -293,7 +293,11 @@ def _run(p, args) -> int:
                    us_store=_us_store(data_dir), cfg=cfg)
     _summary(snap)
     print(f"\n報告:{md}\n資料:{js}")
-    return 0 if any(any(r["score"] is not None for r in m["rows"]) for m in snap["markets"]) else 1
+    empty = [m["name"] for m in snap["markets"] if not any(r["score"] is not None for r in m["rows"])]
+    if empty:
+        log.error("這些市場沒有任何股票算出綜合分數(資料來源可能失敗):%s", "、".join(empty))
+        return 1
+    return 0
 
 
 def _track(reports_dir: Path, source=None) -> dict | None:
