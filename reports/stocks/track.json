@@ -1,15 +1,15 @@
 {
- "generated_at": "2026-12-12T12:00+00:00",
+ "generated_at": "2026-12-13T12:07+00:00",
  "first": "2026-12-04",
- "last": "2026-12-12",
- "reports": 9,
+ "last": "2026-12-13",
+ "reports": 10,
  "markets": [
   {
    "key": "tw",
    "name": "台股",
    "benchmark": "^TWII",
    "summary": {
-    "picks": 68,
+    "picks": 77,
     "tracked": 50,
     "unique": 14,
     "avg_ret": -0.03694,
@@ -61,6 +61,11 @@
    ],
    "cohorts": [
     {
+     "date": "2026-12-13",
+     "n": 9,
+     "tracked": 0
+    },
+    {
      "date": "2026-12-12",
      "n": 9,
      "tracked": 0
@@ -102,7 +107,7 @@
      "best": "3045.TW"
     },
     {
-     "date": "2026-12-07",
+     "date": "2026-12-05",
      "n": 10,
      "tracked": 10,
      "entry_date": "2026-12-07",
@@ -123,6 +128,69 @@
     }
    ],
    "picks": [
+    {
+     "date": "2026-12-13",
+     "symbol": "6505.TW",
+     "name": "台塑化",
+     "score": 60.8,
+     "status": "待進場"
+    },
+    {
+     "date": "2026-12-13",
+     "symbol": "2615.TW",
+     "name": "萬海",
+     "score": 61.4,
+     "status": "待進場"
+    },
+    {
+     "date": "2026-12-13",
+     "symbol": "2609.TW",
+     "name": "陽明",
+     "score": 62.2,
+     "status": "待進場"
+    },
+    {
+     "date": "2026-12-13",
+     "symbol": "2207.TW",
+     "name": "和泰車",
+     "score": 65.7,
+     "status": "待進場"
+    },
+    {
+     "date": "2026-12-13",
+     "symbol": "3653.TW",
+     "name": "健策",
+     "score": 68.3,
+     "status": "待進場"
+    },
+    {
+     "date": "2026-12-13",
+     "symbol": "2395.TW",
+     "name": "研華",
+     "score": 71.0,
+     "status": "待進場"
+    },
+    {
+     "date": "2026-12-13",
+     "symbol": "2412.TW",
+     "name": "中華電",
+     "score": 71.2,
+     "status": "待進場"
+    },
+    {
+     "date": "2026-12-13",
+     "symbol": "3045.TW",
+     "name": "台灣大",
+     "score": 71.7,
+     "status": "待進場"
+    },
+    {
+     "date": "2026-12-13",
+     "symbol": "2603.TW",
+     "name": "長榮",
+     "score": 74.8,
+     "status": "待進場"
+    },
     {
      "date": "2026-12-12",
      "symbol": "6505.TW",
@@ -718,7 +786,7 @@
      "excess": 0.02465
     },
     {
-     "date": "2026-12-07",
+     "date": "2026-12-05",
      "symbol": "2412.TW",
      "name": "中華電",
      "score": 65.3,
@@ -733,7 +801,7 @@
      "excess": 0.06834
     },
     {
-     "date": "2026-12-07",
+     "date": "2026-12-05",
      "symbol": "3653.TW",
      "name": "健策",
      "score": 67.3,
@@ -748,7 +816,7 @@
      "excess": 0.0816
     },
     {
-     "date": "2026-12-07",
+     "date": "2026-12-05",
      "symbol": "2885.TW",
      "name": "元大金",
      "score": 68.4,
@@ -763,7 +831,7 @@
      "excess": 0.02228
     },
     {
-     "date": "2026-12-07",
+     "date": "2026-12-05",
      "symbol": "3661.TW",
      "name": "世芯-KY",
      "score": 68.7,
@@ -778,7 +846,7 @@
      "excess": -0.02506
     },
     {
-     "date": "2026-12-07",
+     "date": "2026-12-05",
      "symbol": "2609.TW",
      "name": "陽明",
      "score": 68.8,
@@ -793,7 +861,7 @@
      "excess": 0.02682
     },
     {
-     "date": "2026-12-07",
+     "date": "2026-12-05",
      "symbol": "2615.TW",
      "name": "萬海",
      "score": 70.6,
@@ -808,10 +876,10 @@
      "excess": 0.03537
     },
     {
-     "date": "2026-12-07",
+     "date": "2026-12-05",
      "symbol": "6505.TW",
      "name": "台塑化",
-     "score": 70.6,
+     "score": 70.8,
      "status": "持有中",
      "entry_date": "2026-12-07",
      "entry": 85.2,
@@ -823,7 +891,7 @@
      "excess": -0.0371
     },
     {
-     "date": "2026-12-07",
+     "date": "2026-12-05",
      "symbol": "2395.TW",
      "name": "研華",
      "score": 72.1,
@@ -838,7 +906,7 @@
      "excess": 0.12601
     },
     {
-     "date": "2026-12-07",
+     "date": "2026-12-05",
      "symbol": "2890.TW",
      "name": "永豐金",
      "score": 72.7,
@@ -853,7 +921,7 @@
      "excess": -0.01861
     },
     {
-     "date": "2026-12-07",
+     "date": "2026-12-05",
      "symbol": "2603.TW",
      "name": "長榮",
      "score": 87.0,
@@ -1034,7 +1102,7 @@
    "name": "美股",
    "benchmark": "^GSPC",
    "summary": {
-    "picks": 70,
+    "picks": 80,
     "tracked": 50,
     "unique": 13,
     "avg_ret": -0.01222,
@@ -1086,6 +1154,11 @@
    ],
    "cohorts": [
     {
+     "date": "2026-12-13",
+     "n": 10,
+     "tracked": 0
+    },
+    {
      "date": "2026-12-12",
      "n": 10,
      "tracked": 0
@@ -1127,7 +1200,7 @@
      "best": "META"
     },
     {
-     "date": "2026-12-07",
+     "date": "2026-12-05",
      "n": 10,
      "tracked": 10,
      "entry_date": "2026-12-07",
@@ -1148,6 +1221,76 @@
     }
    ],
    "picks": [
+    {
+     "date": "2026-12-13",
+     "symbol": "LLY",
+     "name": "Eli Lilly",
+     "score": 64.0,
+     "status": "待進場"
+    },
+    {
+     "date": "2026-12-13",
+     "symbol": "PG",
+     "name": "Procter & Gamble",
+     "score": 64.7,
+     "status": "待進場"
+    },
+    {
+     "date": "2026-12-13",
+     "symbol": "CSCO",
+     "name": "Cisco",
+     "score": 69.5,
+     "status": "待進場"
+    },
+    {
+     "date": "2026-12-13",
+     "symbol": "IBM",
+     "name": "IBM",
+     "score": 70.0,
+     "status": "待進場"
+    },
+    {
+     "date": "2026-12-13",
+     "symbol": "DIS",
+     "name": "Disney",
+     "score": 70.8,
+     "status": "待進場"
+    },
+    {
+     "date": "2026-12-13",
+     "symbol": "V",
+     "name": "Visa",
+     "score": 73.6,
+     "status": "待進場"
+    },
+    {
+     "date": "2026-12-13",
+     "symbol": "ABBV",
+     "name": "AbbVie",
+     "score": 73.7,
+     "status": "待進場"
+    },
+    {
+     "date": "2026-12-13",
+     "symbol": "MA",
+     "name": "Mastercard",
+     "score": 73.7,
+     "status": "待進場"
+    },
+    {
+     "date": "2026-12-13",
+     "symbol": "ACN",
+     "name": "Accenture",
+     "score": 74.2,
+     "status": "待進場"
+    },
+    {
+     "date": "2026-12-13",
+     "symbol": "META",
+     "name": "Meta Platforms",
+     "score": 81.3,
+     "status": "待進場"
+    },
     {
      "date": "2026-12-12",
      "symbol": "LLY",
@@ -1759,10 +1902,10 @@
      "excess": -0.02537
     },
     {
-     "date": "2026-12-07",
+     "date": "2026-12-05",
      "symbol": "IBM",
      "name": "IBM",
-     "score": 69.4,
+     "score": 69.6,
      "status": "持有中",
      "entry_date": "2026-12-07",
      "entry": 268.08,
@@ -1774,7 +1917,7 @@
      "excess": 0.04858
     },
     {
-     "date": "2026-12-07",
+     "date": "2026-12-05",
      "symbol": "KO",
      "name": "Coca-Cola",
      "score": 70.2,
@@ -1789,10 +1932,10 @@
      "excess": -0.00077
     },
     {
-     "date": "2026-12-07",
+     "date": "2026-12-05",
      "symbol": "PG",
      "name": "Procter & Gamble",
-     "score": 71.0,
+     "score": 71.1,
      "status": "持有中",
      "entry_date": "2026-12-07",
      "entry": 176.77,
@@ -1804,10 +1947,10 @@
      "excess": 0.00066
     },
     {
-     "date": "2026-12-07",
+     "date": "2026-12-05",
      "symbol": "TXN",
      "name": "Texas Instruments",
-     "score": 74.0,
+     "score": 73.9,
      "status": "持有中",
      "entry_date": "2026-12-07",
      "entry": 274.31,
@@ -1819,7 +1962,7 @@
      "excess": 0.02726
     },
     {
-     "date": "2026-12-07",
+     "date": "2026-12-05",
      "symbol": "DIS",
      "name": "Disney",
      "score": 74.3,
@@ -1834,10 +1977,10 @@
      "excess": 0.01232
     },
     {
-     "date": "2026-12-07",
+     "date": "2026-12-05",
      "symbol": "LLY",
      "name": "Eli Lilly",
-     "score": 74.9,
+     "score": 75.0,
      "status": "持有中",
      "entry_date": "2026-12-07",
      "entry": 1428.54,
@@ -1849,7 +1992,7 @@
      "excess": -0.01593
     },
     {
-     "date": "2026-12-07",
+     "date": "2026-12-05",
      "symbol": "CVX",
      "name": "Chevron",
      "score": 75.5,
@@ -1864,7 +2007,7 @@
      "excess": -0.04226
     },
     {
-     "date": "2026-12-07",
+     "date": "2026-12-05",
      "symbol": "MA",
      "name": "Mastercard",
      "score": 81.8,
@@ -1879,7 +2022,7 @@
      "excess": 0.00205
     },
     {
-     "date": "2026-12-07",
+     "date": "2026-12-05",
      "symbol": "V",
      "name": "Visa",
      "score": 82.2,
@@ -1894,10 +2037,10 @@
      "excess": 0.01206
     },
     {
-     "date": "2026-12-07",
+     "date": "2026-12-05",
      "symbol": "ACN",
      "name": "Accenture",
-     "score": 83.8,
+     "score": 84.1,
      "status": "持有中",
      "entry_date": "2026-12-07",
      "entry": 247.95,
