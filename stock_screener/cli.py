@@ -34,14 +34,15 @@ def _industries(tw_list: list[list[str]], symbols) -> dict[str, str]:
     return {sym: by_id[sym.split(".")[0]] for sym in symbols if sym.split(".")[0] in by_id}
 
 
-def _fetch(cfg: Config, src: Sources, by_market: dict[str, list[str]], cache_path: Path | None, today):
+def _fetch(cfg: Config, src: Sources, by_market: dict[str, list[str]], cache_path: Path | None, today,
+           fetched: dict[str, str] | None = None):
     """Prices (with benchmarks), fundamentals, 台股籌碼 and industry names for these symbols."""
     from .chips import load_chips
 
     symbols = list(dict.fromkeys(s for syms in by_market.values() for s in syms))
     bench = [cfg.markets[k].benchmark for k in by_market if cfg.markets[k].benchmark]
     prices = src.yahoo.history(list(dict.fromkeys(symbols + bench)), cfg.history)
-    infos = load_fundamentals(symbols, src.yahoo, cache_path, cfg.fundamentals_max_age_days, today)
+    infos = load_fundamentals(symbols, src.yahoo, cache_path, cfg.fundamentals_max_age_days, today, fetched=fetched)
     tw = [s for k, syms in by_market.items() if cfg.markets[k].weights.get("chip", 0) > 0 for s in syms]
     chips = load_chips(list(dict.fromkeys(tw)), src.finmind, today) if src.finmind and tw else {}
     return prices, infos, chips, _industries(src.tw_list, symbols)
@@ -63,17 +64,32 @@ def _score_extra(cfg: Config, key: str, stocks: dict[str, str], data, reference:
     return rows
 
 
+def _fundamentals_age(status: dict, stocks, fetched: dict[str, str], today, max_age_days: int) -> None:
+    """Oldest fundamentals fetch date of the market, and how many stocks kept data older than the
+    cache age (the refresh failed and the last complete answer was reused)."""
+    from .report import data_status_text
+
+    dates = [fetched[s] for s in stocks if s in fetched]
+    status["fund_oldest"] = min(dates) if dates else None
+    if today is not None:
+        cutoff = (today - timedelta(days=max_age_days)).isoformat()
+        status["fund_kept"] = sum(1 for d in dates if d < cutoff)
+    status["text"] = data_status_text(status)
+
+
 def run_screen(cfg: Config, src: Sources, market_keys: list[str], cache_path: Path | None, today=None,
                extra: dict[str, dict[str, str]] | None = None) -> tuple[list[dict], dict[str, list[dict]]]:
     """Screen ``market_keys``. ``extra``: market -> {symbol: name} scored with the same rules but
     outside the ranking (stored diagnoses). Returns (screened markets, extra rows per market)."""
     extra = extra or {}
     by_market = {k: [*cfg.markets[k].stocks, *extra.get(k, {})] for k in market_keys}
-    data = _fetch(cfg, src, by_market, cache_path, today)
+    fetched: dict[str, str] = {}
+    data = _fetch(cfg, src, by_market, cache_path, today, fetched)
     results, extra_rows = [], {}
     for k in market_keys:
         m = cfg.markets[k]
         res = screen_market(m, data[0], data[1], cfg, data[2], data[3])
+        _fundamentals_age(res["data_status"], m.stocks, fetched, today, cfg.fundamentals_max_age_days)
         for r in res["rows"]:
             r["diagnosis"] = diagnose_row(r, res, cfg, specs_of(m))
         results.append(res)
@@ -523,6 +539,8 @@ def _summary(snap: dict) -> None:
     for m in snap["markets"]:
         rows = {r["symbol"]: r for r in m["rows"]}
         print(f"\n== {m['name']} 精選 {len(m['picks'])} 檔(共評分 {len(m['rows'])} 檔)")
+        if (m.get("data_status") or {}).get("text"):
+            print(m["data_status"]["text"])
         for i, sym in enumerate(m["picks"], 1):
             r = rows[sym]
             chip = (r.get("chip") or {}).get("score")

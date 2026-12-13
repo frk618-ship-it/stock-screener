@@ -701,3 +701,36 @@ def test_run_fails_when_a_requested_market_has_no_scores(tmp_path, monkeypatch):
     base = ["-c", str(conf), "run", "--no-llm", "--no-news", "--data-dir", str(tmp_path / "d")]
     assert cli.main(base + ["-o", str(tmp_path / "r1"), "-m", "x"]) == 0
     assert cli.main(base + ["-o", str(tmp_path / "r2")]) == 1          # y has no data at all
+
+
+def test_data_status_reports_coverage_and_stale_fundamentals(tmp_path):
+    from stock_screener.cli import Sources, run_screen
+    from stock_screener.report import build_snapshot, render_markdown
+
+    cfg, fake = fake_config(), FakeSource()
+    cache = tmp_path / "fundamentals.json"
+    [m], _ = run_screen(cfg, Sources(fake), ["x"], cache, date(2026, 12, 4))
+    st = m["data_status"]
+    assert (st["stocks"], st["prices"], st["chips"]) == (4, 3, None)     # GONE has no prices; market x has no chips
+    assert st["fund_oldest"] == "2026-12-04" and st["fund_kept"] == 0
+    assert st["text"].startswith("資料狀態:價格 3/4、財務 ") and "籌碼" not in st["text"]
+
+    class Outage(FakeSource):                                           # Yahoo stops answering fundamentals
+        def info(self, symbol):
+            return {}
+
+    [m2], _ = run_screen(cfg, Sources(Outage()), ["x"], cache, date(2026, 12, 10))
+    st2 = m2["data_status"]
+    assert st2["fund_oldest"] == "2026-12-04" and st2["fund_kept"] == 3   # GOOD, BAD, THIN reuse the 12-04 data
+    assert "最舊 2026-12-04,3 檔沿用舊資料" in st2["text"]
+    assert st2["text"] in render_markdown(build_snapshot([m2], cfg, "2026-12-10"))
+
+
+def test_tw_data_status_counts_usable_chips():
+    cfg = load_config(ROOT / "config" / "stock_screener.yaml")
+    tw = cfg.markets["tw"]
+    tw.stocks = {"A.TW": "甲", "B.TW": "乙"}
+    prices = {"A.TW": bars(UPTREND), "B.TW": bars(UPTREND), "^TWII": bars(FLAT)}
+    good = {"inst": inst_rows(DAYS, 80_000, 30_000), "margin": [], "holding": []}
+    res = screen_market(tw, prices, {"A.TW": GOOD_INFO, "B.TW": GOOD_INFO}, cfg, {"A.TW": good})
+    assert res["data_status"]["chips"] == 1 and res["data_status"]["prices"] == 2

@@ -331,6 +331,14 @@ def screen_market(market: Market, prices: dict[str, pd.DataFrame], infos: dict[s
         row["excluded"] = check_filters(tech, fund, market, cfg.filters)
         row["levels"] = levels(tech.get("metrics") or {}, market.key)
         rows.append(row)
+    n = len(market.stocks)
+    status = {
+        "stocks": n,
+        "prices": sum(1 for s in market.stocks if prices.get(s) is not None and not prices[s].empty),
+        "fundamentals": sum(1 for r in rows if r["fundamental"].get("score") is not None
+                            and r["fundamental"].get("coverage", 0) >= 0.5),
+        "chips": sum(1 for c in chip_rows.values() if c["score"] is not None) if chip_rows else None,
+    }
     rows.sort(key=lambda r: (r["score"] is not None, r["score"] or 0), reverse=True)
     picks = [r["symbol"] for r in rows
              if not r["excluded"] and r["score"] is not None and r["score"] >= cfg.min_score][: cfg.top_n]
@@ -345,6 +353,7 @@ def screen_market(market: Market, prices: dict[str, pd.DataFrame], infos: dict[s
         "benchmark_ret_3m": _ret(bench_close, 63) if bench_close is not None else None,
         "weights": market.weights,
         "chip_note": chip_note,
+        "data_status": status,
         "picks": picks,
         "rows": rows,
     }

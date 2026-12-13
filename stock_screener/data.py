@@ -92,7 +92,10 @@ class YahooSource:
 
 
 def load_fundamentals(symbols: list[str], source: Source, cache_path: Path | None,
-                      max_age_days: int, today: date | None = None, workers: int = 4) -> dict[str, dict]:
+                      max_age_days: int, today: date | None = None, workers: int = 4,
+                      fetched: dict[str, str] | None = None) -> dict[str, dict]:
+    """Fundamentals per symbol. ``fetched`` (optional) is filled with each returned symbol's
+    fetch date, so the report can show how old the data is."""
     today = today or date.today()
     cache: dict[str, dict] = {}
     if cache_path and cache_path.exists():
@@ -119,4 +122,6 @@ def load_fundamentals(symbols: list[str], source: Source, cache_path: Path | Non
     if cache_path:
         cache_path.parent.mkdir(parents=True, exist_ok=True)
         cache_path.write_text(json.dumps(dict(sorted(cache.items())), ensure_ascii=False, indent=1), encoding="utf-8")
+    if fetched is not None:
+        fetched.update({s: cache[s]["fetched"] for s in symbols if s in cache})
     return {s: cache[s]["info"] for s in symbols if s in cache}

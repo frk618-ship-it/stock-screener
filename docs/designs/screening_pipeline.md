@@ -50,7 +50,7 @@
 
 ```text
 GitHub Actions「台股美股績優選股」（UTC 22:41 週一至週五 = 台北週二至週六 06:41）
-  ├─ python -m stock_screener -v run
+  ├─ run 工作（contents: write）：python -m stock_screener -v run
   │    ├─ 讀 reports/stocks/diagnoses.json：已診斷過的個股也一起抓資料、評分（不列入排名）
   │    ├─ Yahoo Finance：100 檔＋已診斷個股＋兩個大盤指數（^TWII、^GSPC），各 2 年還原日 K
   │    ├─ Yahoo Finance：財務資料（Ticker.info），快取 3 天（data/stock_screener/fundamentals.json）
@@ -61,7 +61,7 @@ GitHub Actions「台股美股績優選股」（UTC 22:41 週一至週五 = 台�
   │    ├─ 寫 reports/stocks/YYYY-MM-DD.json、.md 與 latest.json
   │    ├─ 更新 reports/stocks/track.json（第 7 節）
   │    └─ 更新 diagnoses.json 裡已診斷個股的結果
-  └─ commit reports/stocks 與 data/stock_screener → 呼叫 pages.yml：先跑測試，再重建 GitHub Pages
+  └─ run 工作 commit reports/stocks 與 data/stock_screener → publish 工作（pages: write）呼叫 pages.yml：先跑測試，再重建 GitHub Pages
 ```
 
 ## 4. 資料來源與快取
@@ -215,6 +215,7 @@ GitHub Actions「台股美股績優選股」（UTC 22:41 週一至週五 = 台�
 
 - `reports/stocks/YYYY-MM-DD.json`：完整快照，含權重與門檻設定。另外同時寫一份 `latest.json`，供網頁、`explain`、`diagnose` 讀取。
 - `.md`：供閱讀的摘要。
+- 每個市場的「資料狀態」（`data_status`）：取得價格的股數、財務資料可用的股數（有分數且涵蓋率 ≥ 50%）、最舊的財務資料日期、沿用超過快取天數的舊資料檔數，台股另有算得出籌碼分數的股數。報告、網頁與執行摘要都會顯示。
 - 同一天重跑會覆寫報告，但 `first_published` 欄位會保留第一次發布的時間與精選。
 
 ### Claude 點評（選用）
@@ -274,14 +275,14 @@ GitHub Actions「台股美股績優選股」（UTC 22:41 週一至週五 = 台�
 | 美股參數未經驗證 | 美股權重（0.45 / 0.55）、門檻與 `min_score` 都是預設值；美股沒有免費的歷史財報可以回測 | 接受，並在此標明 |
 | 權重回測的統計力 | 2023–2026 共 47 個月，只有台股；各權重組合的差距不顯著（\|t\| < 2）。重現指令：`python -m stock_screener backtest` | 接受：維持現行權重，不依回測大幅調整 |
 | 缺資料不淘汰 | 必要條件第 3–7 項缺值時放行；財務涵蓋率只要 ≥ 50%；新資料只要有一個核心欄位，就會整筆取代舊快取 | 接受：避免 Yahoo 偶發缺欄位時大型股被淘汰 |
-| 財務快取沒有年齡上限 | Yahoo 持續回傳不完整資料時，舊的完整資料會一直沿用，報告不顯示資料日期 | 待辦：在報告加「資料狀態」（取得價格股數、最舊財務資料日期、籌碼股數） |
-| 單一非官方資料來源 | 價格與財務都來自 yfinance；一批（40 檔）失敗會讓那些股票被淘汰，報告照樣發布 | 已緩解一部分：整個市場沒有分數時，執行失敗且不發布。待辦：同上「資料狀態」，用來分辨「盤勢差所以精選少」和「資料缺所以精選少」 |
+| 財務快取沒有年齡上限 | Yahoo 持續回傳不完整資料時，舊的完整資料會一直沿用 | 監控：報告與網頁的「資料狀態」顯示最舊的財務資料日期，以及幾檔沿用了超過快取天數的舊資料 |
+| 單一非官方資料來源 | 價格與財務都來自 yfinance；一批（40 檔）失敗會讓那些股票被淘汰，報告照樣發布 | 已緩解：整個市場沒有分數時，執行失敗且不發布；部分缺漏由「資料狀態」（價格 n/50、財務 n/50）顯示，用來分辨「盤勢差所以精選少」和「資料缺所以精選少」 |
 | 籌碼面可能整批停用 | FinMind 限流、算得出籌碼分數的股票不到 80% 時，全部台股改用技術 : 財務 ≈ 0.44 : 0.56，同一檔股票不同天的分數不能直接比較 | 已緩解：報告以 `chip_note` 標示；設定 `FINMIND_TOKEN` 可降低發生機率 |
 | 已診斷個股占用配額 | 每檔已診斷的台股每天多 3 次 FinMind 請求，`diagnoses.json` 沒有數量上限。排在選股範圍之後抓，所以主要影響的是診斷結果 | 監控：`chip_note` 出現的頻率；待辦：必要時限制每日更新的診斷數量 |
 | 精選門檻固定 | 門檻 60 分不隨盤勢調整；收盤價 < MA240 的條件，讓空頭時可能沒有精選股 | 接受：空頭時沒有精選股是刻意的行為 |
 | 績效追蹤 | 不計手續費與稅；只累積了 2026-12 以後的報告，樣本還不足以評估績效 | 接受：累積數個月、跨過不同盤勢後再判斷 |
 | 漏跑無提醒 | 排程延遲或漏跑時沒有通知 | 監控：網頁顯示的報告日期 |
-| 安全性：權限 | `pages: write`、`id-token: write` 設在整個 workflow，執行 `pip install` 與選股的 `run` 工作也有這兩個權限；相依套件沒有鎖定版本 | 待辦：把這兩個權限只給 `publish` 工作；鎖定版本可視需要再做 |
+| 安全性：權限 | 相依套件沒有鎖定版本，`pip install` 會裝到最新版 | 已緩解權限：workflow 預設只能讀；`run` 工作只有 `contents: write`；`pages: write`、`id-token: write` 只給 `publish`（`pages.yml` 內只給 `deploy`，`build` 只有讀取權限）。接受：鎖定版本可視需要再做 |
 | 安全性：金鑰 | `ANTHROPIC_API_KEY`、`FINMIND_TOKEN` 只在選股步驟以環境變數提供；repo 公開，不提交任何金鑰 | 已緩解 |
 | 安全性：AI 文字公開發布 | Claude 點評會發布到公開網頁 | 已緩解：輸入只有數值，不含新聞或外部文字，提示注入的風險低；點評失敗時不影響選股 |
 
@@ -313,6 +314,7 @@ GitHub Actions「台股美股績優選股」（UTC 22:41 週一至週五 = 台�
    - 讀 `reports/stocks/diagnoses.json`（`diagnose.load_store()`），把已診斷個股放進 `extra`。
    - `run_screen()` 呼叫 `_fetch()`，抓選股範圍與 `extra` 的日 K、財務、籌碼與產業別，再對每個市場呼叫 `screen_market()`。
      - 對每一列呼叫 `diagnose.diagnose_row()`。
+     - `_fundamentals_age()` 依 `load_fundamentals(fetched=…)` 回傳的抓取日期，補上資料狀態的最舊日期與沿用舊資料檔數。
      - 選股範圍以外的已診斷個股由 `_score_extra()` 評分，是否計籌碼跟著該市場的選股結果。
    - 接著依序執行：
      1. `attach_news()`（`news.fetch_news()`，選用）
@@ -339,12 +341,14 @@ GitHub Actions「台股美股績優選股」（UTC 22:41 週一至週五 = 台�
    - `screen_market()`：
      - 先算出每檔的籌碼分數，算得出分數的股票不足 80% 時，全市場不計籌碼；
      - 再評分、排序、挑選精選股；
-     - 對每一列呼叫 `stock_screener/levels.py` 的 `levels()` 計算進出場點位。
+     - 對每一列呼叫 `stock_screener/levels.py` 的 `levels()` 計算進出場點位；
+     - 算出資料狀態的價格、財務、籌碼股數（`data_status`）。
    - **改評分規則時**：`scoring.py`、`chips.py`、`levels.py` 的規則也要同步改到 `stock_screener/live.js`（網頁即時診斷）。`tests/test_live_js.py` 會比對兩邊的結果。
 6. **輸出**：
    - `stock_screener/report.py`：
      - `build_snapshot()` 組快照；
      - `render_markdown()` 產生 `.md`；
+     - `data_status_text()` 把資料狀態寫成一行文字；
      - `write_reports()` 寫入日期檔與 `latest.json`，並以 `_first_published()` 保留第一次發布的精選。
    - `stock_screener/commentary.py`：`write_commentary()` 以結構化輸出（`Commentary`、`MarketView`、`PickComment`）呼叫 Claude。模型依序取 `--model`、環境變數 `STOCK_SCREENER_MODEL`、程式內的預設值。
    - `stock_screener/track.py`：`update()` 依序呼叫 `load_reports()`、`build()`、`_curve()`，寫入 `track.json`。`cli._track()` 遇到任何錯誤時保留舊檔。
@@ -398,6 +402,8 @@ GitHub Actions「台股美股績優選股」（UTC 22:41 週一至週五 = 台�
 | 績效追蹤：起算價、報酬、超額報酬、同一進場日只算第一份、每日組合 | `test_track_performance` |
 | 同一天重跑時，追蹤第一次發布的精選 | `test_same_day_rerun_keeps_first_published_picks_for_tracking` |
 | 任一市場沒有分數時結束碼為 1 | `test_run_fails_when_a_requested_market_has_no_scores` |
+| 資料狀態：價格與財務股數、最舊財務日期、沿用舊資料檔數 | `test_data_status_reports_coverage_and_stale_fundamentals` |
+| 資料狀態：台股算得出籌碼分數的股數 | `test_tw_data_status_counts_usable_chips` |
 | 網頁即時診斷與 Python 評分在測試案例（3 組隨機種子）上結果相同 | `tests/test_live_js.py::test_js_matches_python` |
 
 **執行方式**

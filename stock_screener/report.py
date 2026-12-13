@@ -51,6 +51,26 @@ def _num(v, digits: int = 1) -> str:
     return "—" if v is None else f"{v:,.{digits}f}"
 
 
+def data_status_text(st: dict | None) -> str:
+    """One line on how much data this market's run had, e.g.
+    「資料狀態:價格 50/50、財務 49/50(最舊 2026-12-10,2 檔沿用舊資料)、籌碼 30/50」."""
+    if not st:
+        return ""
+    n = st.get("stocks", 0)
+    fund = f"財務 {st.get('fundamentals', 0)}/{n}"
+    extra = []
+    if st.get("fund_oldest"):
+        extra.append(f"最舊 {st['fund_oldest']}")
+    if st.get("fund_kept"):
+        extra.append(f"{st['fund_kept']} 檔沿用舊資料")
+    if extra:
+        fund += "(" + ",".join(extra) + ")"
+    parts = [f"價格 {st.get('prices', 0)}/{n}", fund]
+    if st.get("chips") is not None:
+        parts.append(f"籌碼 {st['chips']}/{n}")
+    return "資料狀態:" + "、".join(parts)
+
+
 def render_markdown(snap: dict) -> str:
     c = snap.get("commentary") or {}
     s = snap["settings"]
@@ -68,6 +88,9 @@ def render_markdown(snap: dict) -> str:
                   "綜合分數 = " + " + ".join(f"{SECTION[k]} × {v:g}" for k, v in w.items() if v > 0), ""]
         if m.get("benchmark_ret_3m") is not None:
             lines += [f"大盤({m['benchmark']})近 3 個月 {_pct(m['benchmark_ret_3m'])}", ""]
+        status = (m.get("data_status") or {}).get("text") or data_status_text(m.get("data_status"))
+        if status:
+            lines += [status, ""]
         if (c.get("markets") or {}).get(m["key"]):
             lines += [f"> {c['markets'][m['key']]}", ""]
         if not m["picks"]:
