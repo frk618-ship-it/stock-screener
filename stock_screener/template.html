@@ -389,7 +389,7 @@ function init() {
   document.getElementById("meta").innerHTML =
     `<span>資料日期 <b class="m">${esc(DATA.date)}</b></span><span>門檻 <b class="m">${s.min_score}</b> 分</span>` +
     (DATA.commentary ? `<span>AI 點評:${esc(DATA.commentary.model)}</span>` : "");
-  TABS = [...DATA.markets.map(m => ({key: m.key, label: `${esc(m.name)}<span class="m">${m.picks.length}</span>`, show: () => render(m)})),
+  TABS = [...DATA.markets.map(m => ({key: m.key, label: `${esc(m.name)}<span class="m">${m.picks.length}</span>`, show: q => render(m, q)})),
           ...(SECTORS ? [{key: "sector", label: "產業排名", show: () => renderSectors()}] : []),
           ...(TRACK ? [{key: "track", label: "績效追蹤", show: () => renderTrack()}] : []),
           {key: "diag", label: "個股診斷", show: () => renderDiag()}];
@@ -404,7 +404,7 @@ function show(i, q) {
   if (TABS[i].key === "diag") renderDiag(q);
   else if (TABS[i].key === "sector") renderSectors(q);
   else if (TABS[i].key === "track") renderTrack(q);
-  else TABS[i].show();
+  else TABS[i].show(q);
 }
 
 function route() {
@@ -412,7 +412,8 @@ function route() {
   if (h.startsWith("diag")) return show(TABS.length - 1, h.slice(5));
   if (h.startsWith("track")) { const i = TABS.findIndex(t => t.key === "track"); if (i >= 0) return show(i, h.slice(6)); }
   if (h.startsWith("sector")) { const i = TABS.findIndex(t => t.key === "sector"); if (i >= 0) return show(i, h.slice(7)); }
-  show(Math.max(0, TABS.findIndex(t => t.key === h)));
+  const [k, pref] = h.split("/");
+  show(Math.max(0, TABS.findIndex(t => t.key === k)), pref || "");
 }
 
 function meter(label, v) {
@@ -502,8 +503,33 @@ function tally(rows) {
   return got.length ? got.map(k => chip(ST[k], ST_CLS[k], `<span class="m">${n[k]}</span>`)).join("") : '<span class="k">無點位資料</span>';
 }
 
-function render(m) {
-  history.replaceState(null, "", "#" + m.key);
+/* 偏好分類:全市場績優股依類別各列前 10 名(產業排名資料,不含籌碼面) */
+function prefsOf(key) { return SECTORS?.markets.find(x => x.key === key)?.prefs || null; }
+const PREF_HINT = {volume: "近 20 日平均成交金額全市場前 100 名", tech: "半導體、電子零組件、電腦週邊、光電、通信網路等電子類股",
+  trad: "水泥、食品、塑膠、紡織、機電、化學、鋼鐵、汽車、營建、航運、觀光、百貨、油電等傳統產業", fin: "銀行、保險、證券", high: "", yield: "現金殖利率 4% 以上"};
+const PREF_HINT_US = {tech: "科技類股", trad: "工業、原物料、能源、消費、公用事業、不動產", fin: "銀行、保險、券商與交易所"};
+
+function prefHtml(m, p) {
+  const tw = m.key === "tw", px = v => v == null ? "—" : Number(v).toLocaleString("en-US", {maximumFractionDigits: 2});
+  const amt = v => v == null ? "—" : tw ? num(v / 1e8, 1) + " 億" : num(v / 1e6, 0) + "M";
+  const hint = (tw ? PREF_HINT : {...PREF_HINT, ...PREF_HINT_US})[p.key] || (p.key === "high" ? (tw ? "股價 500 元以上" : "股價 300 美元以上") : "");
+  if (!p.rows.length) return `<p class="empty">目前沒有符合「${esc(p.label)}」的績優股。</p>`;
+  return `<p class="hint">${esc(p.label)}:${esc(hint)}。從${esc(m.name)}全市場共 <span class="m">${p.good}</span> 檔符合的績優股中,依綜合分數列出前 <span class="m">${p.rows.length}</span> 名。
+      資料日期 <span class="m">${esc(SECTORS.date)}</span>,綜合分數不含籌碼面,與上方綜合精選略有不同。</p>
+    <div class="tbl"><table><thead><tr><th>#</th><th class="l pin">股票</th><th>綜合</th><th>技術</th><th>財務</th><th class="l">點位</th><th>股價</th><th>6 個月</th><th>ROE</th><th>本益比</th><th>殖利率</th><th>日均成交</th></tr></thead><tbody>
+    ${p.rows.map((r, i) => `<tr class="${r.pick ? "pick" : ""}"><td class="num">${i + 1}</td>
+      <td class="l pin"><a href="#diag=${encodeURIComponent(r.symbol.replace(/\.TWO?$/, ""))}" title="看完整診斷">${esc(r.name)}</a><span class="sym">${esc(r.symbol)}</span>${r.pick ? ' <span class="why">精選</span>' : ""}<span class="subname">${esc(r.sub || r.industry || "")}</span></td>
+      <td class="num">${num(r.score)}</td><td class="num">${num(r.technical, 0)}</td><td class="num">${num(r.fundamental, 0)}</td>
+      <td class="l">${r.status ? chip(esc(ST[r.status] || r.status), ST_CLS[r.status] || "na") : "—"}</td>
+      <td class="num">${px(r.price)}</td><td class="num ${cls(r.ret_6m)}">${pct(r.ret_6m)}</td><td class="num">${pct(r.roe, 1, false)}</td>
+      <td class="num">${num(r.pe)}</td><td class="num">${pct(r.dividend_yield, 2, false)}</td><td class="num">${amt(r.turnover)}</td></tr>`).join("")}
+    </tbody></table></div>
+    <p class="foot-note">點股票名稱可看完整的即時診斷與進出場點位。</p>`;
+}
+
+function render(m, pref = "") {
+  const prefs = prefsOf(m.key), cur = prefs?.find(p => p.key === pref) || null;
+  history.replaceState(null, "", "#" + m.key + (cur ? "/" + cur.key : ""));
   const hasChip = m.rows.some(r => r.chip);
   const hasNews = m.rows.some(r => r.news);
   const cols = COLS.filter(c => (c[5] !== "chip" || hasChip) && (c[5] !== "news" || hasNews));
@@ -522,8 +548,9 @@ function render(m) {
       <div><span class="k">精選股的點位狀態</span><div class="row">${tally(m.picks.map(s => rows[s]))}</div></div>
     </div>
     ${notes ? `<p class="note">${notes}</p>` : '<p class="note"></p>'}
-    <section><div class="sechd"><h2>精選 ${m.picks.length} 檔</h2></div>
-      ${m.picks.length ? `<div class="ledger">${m.picks.map((s, i) => card(rows[s], i)).join("")}</div>
+    <section><div class="sechd"><h2>${cur ? `${esc(cur.label)}:前 ${cur.rows.length} 名` : `精選 ${m.picks.length} 檔`}</h2></div>
+      ${prefs ? `<div class="seg pref" role="group" aria-label="偏好分類"><button type="button" data-p="" aria-pressed="${!cur}">綜合精選</button>${prefs.map(p => `<button type="button" data-p="${p.key}" aria-pressed="${cur === p}">${esc(p.label)}</button>`).join("")}</div>` : ""}
+      ${cur ? prefHtml(m, cur) : m.picks.length ? `<div class="ledger">${m.picks.map((s, i) => card(rows[s], i)).join("")}</div>
         <p class="foot-note">點位依月線與 ATR 計算,當作風險參考:收盤跌破停損價就出場。回測顯示「等拉回才買」與「跌破季線、達目標就賣」都會讓報酬變差,所以不必等拉回;但離進場區間越遠,追價風險越高,建議分批。</p>` : '<p class="empty">本次沒有股票同時通過必要條件與分數門檻,完整排名在下方。</p>'}
     </section>
     <section><div class="sechd"><h2>完整排名</h2><span class="k"><span class="m">${m.rows.length}</span> 檔,點欄位標題排序</span></div>
@@ -535,6 +562,7 @@ function render(m) {
     ${hist.length > 1 ? `<section><div class="sechd"><h2>近期入選紀錄</h2></div><div class="tbl"><table class="hist"><thead><tr><th>日期</th><th>精選股</th></tr></thead><tbody>
       ${hist.map(h => `<tr><td class="num">${esc(h.date)}</td><td>${h.picks[m.key].map(s => esc((rows[s]?.name || s))).join("、") || "—"}</td></tr>`).join("")}
       </tbody></table></div><p class="foot-note">連續入選次數:${m.picks.map(s => `${esc(rows[s].name)} ${streak(s)} 次`).join("、")}</p></section>` : ""}`;
+  document.querySelectorAll(".seg.pref button").forEach(b => b.onclick = () => { location.hash = m.key + (b.dataset.p ? "/" + b.dataset.p : ""); });
   let sortK = "rank", dir = 1;
   const tb = document.getElementById("tb"), q = document.getElementById("q"), only = document.getElementById("only");
   function fill() {
