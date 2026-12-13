@@ -183,7 +183,7 @@ python -m stock_screener us-fundamentals --max 50   # 更新網頁即時診斷�
 
 ## 每日自動執行(GitHub Actions)
 
-`.github/workflows/stock-screener.yml`:週一至週五台灣時間 06:41(美股收盤後)執行,commit 報告後重新發布網站。手動執行可指定市場或不呼叫 Claude。Claude 點評需要在 repo 的 Settings → Secrets and variables → Actions 設定 `ANTHROPIC_API_KEY`;模型可用 `STOCK_SCREENER_MODEL` 環境變數或 `--model` 指定。台股籌碼建議設定 `FINMIND_TOKEN`(見上方〈籌碼面〉)。
+`.github/workflows/stock-screener.yml`:台灣時間週二至週六 06:41(美股週一至週五收盤後)執行,commit 報告後重新發布網站。手動執行可指定市場或不呼叫 Claude。Claude 點評需要在 repo 的 Settings → Secrets and variables → Actions 設定 `ANTHROPIC_API_KEY`;模型可用 `STOCK_SCREENER_MODEL` 環境變數或 `--model` 指定。台股籌碼建議設定 `FINMIND_TOKEN`(見上方〈籌碼面〉)。
 
 `.github/workflows/diagnose.yml`:手動執行的「個股診斷」(見上方)。
 
