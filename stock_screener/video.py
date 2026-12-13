@@ -314,24 +314,21 @@ def _vtt_time(t: float) -> str:
     return f"{int(t // 3600):02d}:{int(t % 3600 // 60):02d}:{t % 60:06.3f}"
 
 
-def _voice_track(narrator, scripts: list[str], base: list[float], path: Path) -> tuple[list[float], str]:
-    """Speaks each slide's script sentence by sentence. Stretches slides to fit the speech, writes one WAV
-    track and returns (slide lengths, WebVTT captions timed per sentence)."""
-    import re
-
+def _voice_track(narrator, scripts: list[list[tuple[str, str]]], base: list[float], path: Path
+                 ) -> tuple[list[float], str]:
+    """Speaks each slide's dialogue line by line. Stretches slides to fit the speech, writes one WAV track and
+    returns (slide lengths, WebVTT captions with one cue per line, tagged with the speaker)."""
     import numpy as np
 
     from .narration import RATE
 
     secs, track, cues, t0 = [], [], [], 0.0
-    gap = np.zeros(int(0.15 * RATE), np.float32)
-    for text, sec in zip(scripts, base):
+    gap = np.zeros(int(0.3 * RATE), np.float32)     # 換人說話的停頓
+    for lines, sec in zip(scripts, base):
         parts, at = [], LEAD
-        for sent in (x.strip() for x in re.split(r"(?<=。)", text)):
-            if not sent:
-                continue
-            a = narrator.say(sent)
-            cues.append((t0 + at, t0 + at + len(a) / RATE, sent))
+        for who, text in lines:
+            a = narrator.say(text, who)
+            cues.append((t0 + at, t0 + at + len(a) / RATE, who, text))
             parts += [a, gap]
             at += (len(a) + len(gap)) / RATE
         speech = np.concatenate(parts) if parts else np.zeros(0, np.float32)
@@ -348,7 +345,7 @@ def _voice_track(narrator, scripts: list[str], base: list[float], path: Path) ->
         w.setsampwidth(2)
         w.setframerate(RATE)
         w.writeframes(pcm.tobytes())
-    vtt = "WEBVTT\n\n" + "".join(f"{_vtt_time(a)} --> {_vtt_time(b)}\n{t}\n\n" for a, b, t in cues)
+    vtt = "WEBVTT\n\n" + "".join(f"{_vtt_time(a)} --> {_vtt_time(b)}\n<v {who}>{who}:{t}\n\n" for a, b, who, t in cues)
     return secs, vtt
 
 
@@ -364,7 +361,10 @@ def make_market_video(snapshot: dict, m: dict, out_dir: Path, url: str = "", fon
     date = snapshot.get("date", "")
     # 同一份內容已經做過(例如 /stocks/ 第二次建置)就直接沿用
     meta = out_dir / f"{m['key']}.json"
-    sig = hashlib.sha256(json.dumps([date, url, narrator is not None, m["picks"], [rows[s] for s in m["picks"]]],
+    scripts = [nar.title_script(m, date), *(nar.pick_script(m, rows[s], i, ST) for i, s in enumerate(m["picks"])),
+               nar.outro_script(m)]
+    sig = hashlib.sha256(json.dumps([date, url, narrator is not None and nar.SPEAKERS, scripts, m["picks"],
+                                     [rows[s] for s in m["picks"]]],
                                     sort_keys=True, default=str).encode()).hexdigest()[:16]
     if meta.exists():
         try:
@@ -376,11 +376,10 @@ def make_market_video(snapshot: dict, m: dict, out_dir: Path, url: str = "", fon
             pass
     with tempfile.TemporaryDirectory() as td:
         td = Path(td)
-        slides = [(title_slide(fonts, m, date, snapshot.get("settings") or {}), SECONDS["title"],
-                   nar.title_script(m, date))]
-        slides += [(pick_slide(fonts, m, rows[s], i, date), SECONDS["pick"], nar.pick_script(m, rows[s], i, ST))
+        slides = [(title_slide(fonts, m, date, snapshot.get("settings") or {}), SECONDS["title"], scripts[0])]
+        slides += [(pick_slide(fonts, m, rows[s], i, date), SECONDS["pick"], scripts[i + 1])
                    for i, s in enumerate(m["picks"])]
-        slides.append((outro_slide(fonts, m, rows, date, url), SECONDS["outro"], nar.outro_script(m)))
+        slides.append((outro_slide(fonts, m, rows, date, url), SECONDS["outro"], scripts[-1]))
         secs = [sec for _, sec, _ in slides]
         audio, vtt = None, None
         if narrator is not None:
@@ -395,7 +394,8 @@ def make_market_video(snapshot: dict, m: dict, out_dir: Path, url: str = "", fon
         video = out_dir / f"{m['key']}.mp4"
         _encode(frames, video, audio)
         slides[0][0].img.save(out_dir / f"{m['key']}.jpg", quality=85)
-        (out_dir / f"{m['key']}.txt").write_text("\n\n".join(t for _, _, t in slides) + "\n", encoding="utf-8")
+        (out_dir / f"{m['key']}.txt").write_text("\n\n".join(nar.as_text(t) for _, _, t in slides) + "\n",
+                                                  encoding="utf-8")
         if vtt:
             (out_dir / f"{m['key']}.vtt").write_text(vtt, encoding="utf-8")
     total = sum(secs)

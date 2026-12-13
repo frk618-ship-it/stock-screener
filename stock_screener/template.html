@@ -561,7 +561,7 @@ function render(m, pref = "") {
       <video controls preload="none" playsinline poster="${esc(v.poster)}" src="${esc(v.src)}" aria-describedby="vidAbout">${v.captions ? `<track kind="captions" srclang="zh-Hant" label="中文字幕" default src="${esc(v.captions)}">` : ""}</video>
       <div class="about" id="vidAbout"><h2>影片摘要</h2>
         <p>${esc(m.name)}精選前 <span class="m">${v.picks}</span> 名,一頁一檔:綜合分數、技術 / 財務${m.rows.some(r => r.chip) ? " / 籌碼" : ""}分數、關鍵指標與建議點位。
-          長度約 <span class="m">${Math.round(v.seconds / 60) >= 1 ? Math.round(v.seconds / 60) + "</span> 分鐘" : v.seconds + "</span> 秒"},${v.voice ? "有中文旁白與字幕" : "無聲"},資料日期 <span class="m">${esc(v.date)}</span>,每天選股後自動更新。影片內容與下方精選清單相同。</p>
+          長度約 <span class="m">${Math.round(v.seconds / 60) >= 1 ? Math.round(v.seconds / 60) + "</span> 分鐘" : v.seconds + "</span> 秒"},${v.voice ? "小雅與阿哲一問一答的中文旁白,附字幕" : "無聲"},資料日期 <span class="m">${esc(v.date)}</span>,每天選股後自動更新。影片內容與下方精選清單相同。</p>
         <p><a href="${esc(v.src)}" download="${esc(m.key)}-picks-${esc(v.date)}.mp4">下載影片(MP4)</a>${v.script ? ` · <a href="${esc(v.script)}">旁白文字稿</a>` : ""}</p></div>
     </section>`)(VIDEOS[m.key]) : ""}
     <section><div class="sechd"><h2>${cur ? `${esc(cur.label)}:前 ${cur.rows.length} 名` : `精選 ${m.picks.length} 檔`}</h2></div>

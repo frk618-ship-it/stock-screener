@@ -46,7 +46,7 @@ jobs:
           path: |
             ~/.cache/stock-screener/voices
             ~/.cache/huggingface
-          key: tts-voices-chaowen-ryan-v1
+          key: tts-voices-v2-xiaoya-lessac-chaowen-ryan
       - name: Test
         run: python -m pytest -q
       - name: Build
