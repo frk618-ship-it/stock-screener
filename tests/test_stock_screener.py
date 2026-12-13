@@ -677,4 +677,7 @@ def test_narration_script():
     assert p[0] == (n.GUEST, "那第2名呢?") and p[1][1].startswith("是NVIDIA!綜合分數")
     assert all(who in n.SPEAKERS for who, _ in n.outro_script(tw))
     assert n.as_text(p[:1]) == "阿哲:那第2名呢?"
-    assert [m.group(0) for m in n.LATIN.finditer("第1名,Meta Platforms。分數")] == ["Meta Platforms"]
+    fake = n.Narrator.__new__(n.Narrator)
+    fake.en, fake.tokens = {"meta", "platform", "a"}, set("ʧAIɹəɜæksɛntbvi ˈˌ")
+    assert fake.english("是Meta Platform和AbbVie!") == "是meta platform和a b b v i e!"
+    assert fake.phones("æksˈɛntʃɚ") == "æ k s ˈ ɛ n ʧ ə ɹ" and fake.phones("tˈaɪm") == "t ˈ I"

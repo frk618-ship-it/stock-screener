@@ -4,7 +4,7 @@
 開頭是日期與評分方式,結尾是 10 檔總表與免責聲明。畫面用 Pillow 繪製,ffmpeg 合成(每頁淡入淡出)。
 
 需要:ffmpeg(含 libx264)與中文字型(Noto Sans CJK 或文泉驛;GitHub Actions 由 workflow 安裝)。
-旁白見 narration.py(Piper 離線語音);語音套件不在時,影片改為無聲。
+旁白見 narration.py(Kokoro 離線語音,兩人對話);語音套件不在時,影片改為無聲。
 """
 
 from __future__ import annotations
@@ -363,7 +363,7 @@ def make_market_video(snapshot: dict, m: dict, out_dir: Path, url: str = "", fon
     meta = out_dir / f"{m['key']}.json"
     scripts = [nar.title_script(m, date), *(nar.pick_script(m, rows[s], i, ST) for i, s in enumerate(m["picks"])),
                nar.outro_script(m)]
-    sig = hashlib.sha256(json.dumps([date, url, narrator is not None and nar.SPEAKERS, scripts, m["picks"],
+    sig = hashlib.sha256(json.dumps([date, url, narrator is not None and [nar.MODEL, nar.SPEAKERS, nar.SPEED], scripts, m["picks"],
                                      [rows[s] for s in m["picks"]]],
                                     sort_keys=True, default=str).encode()).hexdigest()[:16]
     if meta.exists():

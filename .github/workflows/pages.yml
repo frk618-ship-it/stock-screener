@@ -37,16 +37,14 @@ jobs:
       - name: Install ffmpeg and fonts for the pick videos
         run: |
           sudo apt-get update -q
-          sudo apt-get install -y -q --no-install-recommends ffmpeg fonts-noto-cjk fonts-jetbrains-mono
+          sudo apt-get install -y -q --no-install-recommends ffmpeg fonts-noto-cjk fonts-jetbrains-mono espeak-ng
       - run: pip install -r requirements-dev.txt
-      - name: Install the narration voice (Piper, offline TTS)
-        run: pip install "piper-tts[zh]>=1.9"
+      - name: Install the narration voice (Kokoro via sherpa-onnx, offline TTS)
+        run: pip install "sherpa-onnx>=1.12" opencc-python-reimplemented
       - uses: actions/cache@v4
         with:
-          path: |
-            ~/.cache/stock-screener/voices
-            ~/.cache/huggingface
-          key: tts-voices-v2-xiaoya-lessac-chaowen-ryan
+          path: ~/.cache/stock-screener/voices
+          key: tts-kokoro-multi-lang-v1_1
       - name: Test
         run: python -m pytest -q
       - name: Build

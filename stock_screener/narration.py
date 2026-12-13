@@ -1,11 +1,13 @@
-"""精選股影片的旁白:兩人一問一答,用 Piper 離線語音合成(不需要任何 API 金鑰)。
+"""精選股影片的旁白:兩人一問一答,用 Kokoro(v1.1 中英多語)離線語音合成,不需要任何 API 金鑰。
 
-- 小雅(女聲,主講):zh_CN-xiao_ya,音高略升、語速略快、語調起伏較大,聽起來較活潑;英文公司名稱用 en_US-lessac。
-- 阿哲(男聲,提問):zh_CN-chaowen;英文用 en_US-ryan。
+- 小雅(女聲,主講):Kokoro 說話者 20。
+- 阿哲(男聲,提問):Kokoro 說話者 58。
 
-語音模型第一次使用時從 Hugging Face 下載到 ``~/.cache/stock-screener/voices``
-(可用環境變數 ``STOCK_SCREENER_VOICES`` 改位置),之後重複使用。
-讀音由 g2pW 依台灣用法判斷。需要:``pip install "piper-tts[zh]"``;缺少時影片照樣產生,只是沒有旁白。
+模型(約 360 MB)第一次使用時從 sherpa-onnx 的 GitHub release 下載並解壓到 ``~/.cache/stock-screener/voices``
+(可用環境變數 ``STOCK_SCREENER_VOICES`` 改位置),之後重複使用。模型的中文詞典是簡體,
+所以台詞先轉成簡體再合成(字幕與文字稿仍是繁體)。詞典查不到的英文字(多是公司名稱)用 espeak-ng
+補上發音;沒有 espeak-ng 時改成逐字母唸。
+需要:``pip install sherpa-onnx opencc-python-reimplemented``;缺少時影片照樣產生,只是沒有旁白。
 """
 
 from __future__ import annotations
@@ -13,6 +15,7 @@ from __future__ import annotations
 import logging
 import os
 import re
+import tarfile
 import urllib.request
 from pathlib import Path
 
@@ -20,16 +23,13 @@ import numpy as np
 
 log = logging.getLogger(__name__)
 
-HF = "https://huggingface.co/rhasspy/piper-voices/resolve/main/"
-RATE = 22050
+MODEL = "kokoro-multi-lang-v1_1"
+URL = f"https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/{MODEL}.tar.bz2"
+RATE = 24000
+SPEED = 1.1
 HOST, GUEST = "小雅", "阿哲"          # 主講(女)、提問(男)
-SPEAKERS = {
-    HOST: {"zh": "zh/zh_CN/xiao_ya/medium/zh_CN-xiao_ya-medium", "en": "en/en_US/lessac/medium/en_US-lessac-medium",
-           "length": 0.9, "noise": 0.8, "noise_w": 1.0, "pitch": 1.05},
-    GUEST: {"zh": "zh/zh_CN/chaowen/medium/zh_CN-chaowen-medium", "en": "en/en_US/ryan/medium/en_US-ryan-medium",
-            "length": 0.9, "noise": 0.667, "noise_w": 0.8, "pitch": 1.0},
-}
-LATIN = re.compile(r"[A-Za-z][A-Za-z0-9&'.\- ]*[A-Za-z0-9.]|[A-Za-z]")
+SPEAKERS = {HOST: 20, GUEST: 58}      # Kokoro v1.1 說話者編號(試聽後選定的第一組)
+WORD = re.compile(r"[A-Za-z][A-Za-z']*")
 DIGITS = "零一二三四五六七八九"
 
 
@@ -40,63 +40,117 @@ def voice_dir() -> Path:
 def available() -> str | None:
     """None when narration can run, else the reason it cannot."""
     try:
-        import piper_tts  # noqa: F401
-        import sentence_stream  # noqa: F401
-        import unicode_rbnf  # noqa: F401
+        import opencc  # noqa: F401
+        import sherpa_onnx  # noqa: F401
     except ImportError as exc:
-        return f"缺少語音合成套件({exc.name});請執行 pip install \"piper-tts[zh]\""
+        return f"缺少語音合成套件({exc.name});請執行 pip install sherpa-onnx opencc-python-reimplemented"
     return None
 
 
-def _fetch(rel: str, d: Path) -> Path:
-    model = d / (rel.rsplit("/", 1)[1] + ".onnx")
-    for f, url in ((model, HF + rel + ".onnx"), (model.with_name(model.name + ".json"), HF + rel + ".onnx.json")):
-        if f.exists():
-            continue
-        d.mkdir(parents=True, exist_ok=True)
-        log.info("下載語音模型 %s", f.name)
-        tmp = f.with_name(f.name + ".part")
-        with urllib.request.urlopen(url, timeout=120) as r, open(tmp, "wb") as out:
-            while chunk := r.read(1 << 20):
-                out.write(chunk)
-        tmp.replace(f)
-    return model
+def fetch_model(d: Path) -> Path:
+    """Downloads and unpacks the Kokoro model once; returns its directory."""
+    m = d / MODEL
+    if (m / "model.onnx").exists():
+        return m
+    d.mkdir(parents=True, exist_ok=True)
+    tmp = d / f"{MODEL}.tar.bz2.part"
+    log.info("下載語音模型 %s", URL)
+    with urllib.request.urlopen(URL, timeout=300) as r, open(tmp, "wb") as out:
+        while chunk := r.read(1 << 20):
+            out.write(chunk)
+    with tarfile.open(tmp, "r:bz2") as tar:
+        tar.extractall(d, filter="data")
+    tmp.unlink()
+    return m
+
+
+# espeak-ng 的 IPA → Kokoro 詞典的寫法(雙母音與塞擦音各用一個符號)
+ESPEAK = [("tʃ", "ʧ"), ("dʒ", "ʤ"), ("eɪ", "A"), ("aɪ", "I"), ("oʊ", "O"), ("əʊ", "O"), ("aʊ", "W"), ("ɔɪ", "Y"),
+          ("ɚ", "əɹ"), ("ɝ", "ɜɹ"), ("ː", ""), ("r", "ɹ"), ("ɐ", "ə"), ("ᵻ", "ɪ"), ("ɬ", "l")]
+
+
+def espeak_ipa(word: str) -> str | None:
+    """English pronunciation from espeak-ng (None when it is not installed)."""
+    import shutil
+    import subprocess
+
+    if not shutil.which("espeak-ng"):
+        return None
+    out = subprocess.run(["espeak-ng", "-q", "--ipa", "-v", "en-us", word], capture_output=True, text=True,
+                         timeout=30).stdout
+    return out.strip() or None
 
 
 class Narrator:
     """``say(text, speaker)`` returns mono float32 audio at ``RATE`` Hz."""
 
     def __init__(self, d: Path | None = None):
-        from piper_tts import PiperVoice, SynthesisConfig
+        import tempfile
 
-        d = d or voice_dir()
-        self.voices, self.cfg = {}, {}
-        for who, sp in SPEAKERS.items():
-            self.cfg[who] = SynthesisConfig(length_scale=sp["length"], noise_scale=sp["noise"],
-                                            noise_w_scale=sp["noise_w"], normalize_audio=False)
-            for lang in ("zh", "en"):
-                v = PiperVoice.load(_fetch(sp[lang], d), download_dir=d)
-                if v.config.sample_rate != RATE:
-                    raise ValueError(f"語音取樣率 {v.config.sample_rate} ≠ {RATE}")
-                self.voices[who, lang] = v
+        from opencc import OpenCC
 
-    def _synth(self, who: str, lang: str, text: str) -> np.ndarray:
-        parts = [c.audio_float_array for c in self.voices[who, lang].synthesize(text, self.cfg[who])]
-        return np.concatenate(parts) if parts else np.zeros(0, np.float32)
+        self.dir = fetch_model(d or voice_dir())
+        self.t2s = OpenCC("t2s").convert
+        with open(self.dir / "lexicon-us-en.txt", encoding="utf-8") as fh:
+            self.en = {line.split(" ", 1)[0] for line in fh}
+        with open(self.dir / "tokens.txt", encoding="utf-8") as fh:
+            self.tokens = {line.rstrip("\n").rsplit(" ", 1)[0] for line in fh}
+        self.extra: dict[str, str] = {}          # 詞典沒有、由 espeak-ng 補上的英文字
+        self.extra_file = Path(tempfile.mkdtemp(prefix="kokoro-")) / "lexicon-extra.txt"
+        self._load()
+
+    def _load(self) -> None:
+        import sherpa_onnx
+
+        f = lambda name: str(self.dir / name)  # noqa: E731
+        lex = [f("lexicon-us-en.txt"), f("lexicon-zh.txt")]
+        if self.extra:
+            self.extra_file.write_text("".join(f"{w} {p}\n" for w, p in self.extra.items()), encoding="utf-8")
+            lex.insert(0, str(self.extra_file))
+        cfg = sherpa_onnx.OfflineTtsConfig(
+            model=sherpa_onnx.OfflineTtsModelConfig(
+                kokoro=sherpa_onnx.OfflineTtsKokoroModelConfig(
+                    model=f("model.onnx"), voices=f("voices.bin"), tokens=f("tokens.txt"),
+                    data_dir=f("espeak-ng-data"), dict_dir=f("dict"), lexicon=",".join(lex)),
+                num_threads=min(4, os.cpu_count() or 1)),
+            rule_fsts=f"{f('date-zh.fst')},{f('phone-zh.fst')},{f('number-zh.fst')}")
+        self.tts = sherpa_onnx.OfflineTts(cfg)
+        if self.tts.sample_rate != RATE:
+            raise ValueError(f"語音取樣率 {self.tts.sample_rate} ≠ {RATE}")
+
+    def phones(self, ipa: str) -> str:
+        for a, b in ESPEAK:
+            ipa = ipa.replace(a, b)
+        return " ".join(c for c in ipa if c in self.tokens and not c.isspace())
+
+    def learn(self, text: str) -> None:
+        """Adds espeak-ng pronunciations for English words the lexicon lacks, then reloads the model once."""
+        new = {}
+        for w in {m.group(0).lower() for m in WORD.finditer(text)}:
+            if w in self.en or w in self.extra or len(w) < 2:
+                continue
+            ipa = espeak_ipa(w)
+            if ipa and (p := self.phones(ipa)):
+                new[w] = p
+        if new:
+            self.extra.update(new)
+            self.en.update(new)
+            self._load()
+
+    def english(self, text: str) -> str:
+        """Lower-cases English words the lexicon knows; unknown ones are spelled out letter by letter."""
+        def fix(mt: re.Match) -> str:
+            w = mt.group(0).lower()
+            if w in self.en:
+                return w
+            return " ".join(c for c in w if c.isalpha())
+        return WORD.sub(fix, text.replace("&", " and "))
 
     def say(self, text: str, who: str = HOST) -> np.ndarray:
-        out, pos = [], 0
-        for m in LATIN.finditer(text):
-            if text[pos:m.start()].strip(" ,、,"):
-                out.append(self._synth(who, "zh", text[pos:m.start()]))
-            out.append(self._synth(who, "en", m.group(0)))
-            pos = m.end()
-        if text[pos:].strip(" ,、,。!?"):
-            out.append(self._synth(who, "zh", text[pos:]))
-        audio = np.concatenate(out) if out else np.zeros(0, np.float32)
-        shift = SPEAKERS[who]["pitch"]
-        if shift != 1.0 and audio.size > 1:             # 重取樣:音高升高、語速同步加快
-            audio = np.interp(np.arange(0, len(audio) - 1, shift), np.arange(len(audio)), audio)
+        text = self.t2s(text).replace("&", " and ")
+        self.learn(text)
+        a = self.tts.generate(self.english(text), sid=SPEAKERS[who], speed=SPEED)
+        audio = np.asarray(a.samples, np.float32)
         peak = float(np.abs(audio).max()) if audio.size else 0.0
         return (audio * (0.8 / peak) if peak > 0 else audio).astype(np.float32)
 
