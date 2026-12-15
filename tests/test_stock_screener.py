@@ -677,7 +677,10 @@ def test_narration_script():
     assert p[0] == (n.GUEST, "那第2名呢?") and p[1][1].startswith("是NVIDIA!綜合分數")
     assert all(who in n.SPEAKERS for who, _ in n.outro_script(tw))
     assert n.as_text(p[:1]) == "阿哲:那第2名呢?"
-    fake = n.Narrator.__new__(n.Narrator)
+    assert n.zh_int(249) == "兩百四十九" and n.zh_int(1050) == "一千零五十" and n.zh_int(12) == "十二"
+    assert n.zh_int(20500) == "兩萬零五百" and n.zh_int(2412) == "兩千四百一十二" and n.zh_int(0) == "零"
+    assert n.zh_number("258.5") == "兩百五十八點五" and n.zh_number("615.46") == "六百一十五點四六"
+    fake = n.Kokoro.__new__(n.Kokoro)
     fake.en, fake.tokens = {"meta", "platform", "a"}, set("ʧAIɹəɜæksɛntbvi ˈˌ")
     assert fake.english("是Meta Platform和AbbVie!") == "是meta platform和a b b v i e!"
     assert fake.phones("æksˈɛntʃɚ") == "æ k s ˈ ɛ n ʧ ə ɹ" and fake.phones("tˈaɪm") == "t ˈ I"

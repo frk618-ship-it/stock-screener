@@ -41,12 +41,14 @@ jobs:
           sudo apt-get update -q
           sudo apt-get install -y -q --no-install-recommends ffmpeg fonts-noto-cjk fonts-jetbrains-mono espeak-ng
       - run: pip install -r requirements-dev.txt
-      - name: Install the narration voice (Kokoro via sherpa-onnx, offline TTS)
-        run: pip install "sherpa-onnx>=1.12" opencc-python-reimplemented
+      - name: Install the narration voices (Breeze2-VITS + g2pW, Kokoro for English names)
+        run: pip install "piper-tts[zh]>=1.9" "sherpa-onnx>=1.12"
       - uses: actions/cache@v4
         with:
-          path: ~/.cache/stock-screener/voices
-          key: tts-kokoro-multi-lang-v1_1
+          path: |
+            ~/.cache/stock-screener/voices
+            ~/.cache/huggingface
+          key: tts-breeze2-g2pw-kokoro-v1
       - name: Test
         run: python -m pytest -q
       - name: Build
