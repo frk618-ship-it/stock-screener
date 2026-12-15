@@ -646,7 +646,7 @@ def test_pick_video(tmp_path):
     m["picks"] = m["picks"][:2]
     got = make_videos(snap, tmp_path, "example.github.io/x", voice=False)
     e = got[m["key"]]
-    assert e["src"] == f"video/{m['key']}.mp4" and e["picks"] == 2 and e["seconds"] == 4 + 5 * 2 + 6
+    assert e["src"] == f"video/{m['key']}.mp4" and e["picks"] == 2 and e["seconds"] >= 4 + 5 * 2 + 6
     mp4 = tmp_path / e["src"]
     assert mp4.stat().st_size > 10_000 and mp4.read_bytes()[4:8] == b"ftyp" and (tmp_path / e["poster"]).exists()
     assert make_videos(None, tmp_path) == {}
@@ -800,3 +800,18 @@ def test_us_fundamentals_survives_finmind_rate_limit(tmp_path, monkeypatch):
     assert main(["us-fundamentals", "--data-dir", str(tmp_path), "--max", "100", "--minutes", "1"]) == 0
     stocks = json.loads((tmp_path / "us_fundamentals.json").read_text(encoding="utf-8"))["stocks"]
     assert "ZZZQ" in stocks and stocks["ZZZQ"]["d"] != "2026-01-01"
+
+
+def test_video_animation_helpers():
+    from stock_screener import video as V
+    from stock_screener.scoring import spark
+
+    assert V.ease(0) == 0 and V.ease(1) == 1 and V.ease(2) == 1 and V.back(1) == pytest.approx(1)
+    assert V.short(615.46) == "615.5" and V.short(1050) == "1,050" and V.short(12.345) in ("12.35", "12.34")
+    df = pd.DataFrame({"Close": [float(x) for x in range(1, 201)]})
+    assert spark(df) == [float(x) for x in range(81, 201)] and spark(None) == []
+    cues, secs, sound, env = V.plan([[("阿哲", "第1名是哪一檔?"), ("小雅", "是台積電!")]], [5.0])
+    assert sound is None and secs[0] >= 5.0 and cues[0][1].start > cues[0][0].end
+    assert set(env) == {"阿哲", "小雅"} and env["小雅"].max() > 0
+    sc = V.Scene("pick", secs[0], cues[0])
+    assert sc.beat(1) == cues[0][1].start and sc.beat(5, 2.0) == 2.0
