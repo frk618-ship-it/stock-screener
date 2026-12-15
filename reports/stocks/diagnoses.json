@@ -1,6 +1,6 @@
 {
  "2312.TW": {
-  "date": "2026-12-13",
+  "date": "2026-12-15",
   "market": "tw",
   "requested": "2026-12-04T23:00:17+08:00",
   "row": {
@@ -10,42 +10,42 @@
    "sector": "Technology",
    "industry": "其他電子業",
    "technical": {
-    "bars": 486,
+    "bars": 485,
     "metrics": {
-     "price": 23.25,
-     "change_1d": -0.0549,
-     "ret_1m": -0.1341,
-     "ret_3m": -0.2689,
-     "ret_6m": -0.3215,
-     "rel_3m": -0.0504,
-     "ma20": 23.825,
-     "ma60": 28.2467,
-     "ma120": 30.4467,
-     "ma240": 28.7119,
-     "rsi": 43.1132,
-     "k": 30.5023,
-     "d": 47.8996,
-     "macd_hist": 0.2514,
-     "off_52w_high": 0.4674,
+     "price": 22.4,
+     "change_1d": -0.0366,
+     "ret_1m": -0.0894,
+     "ret_3m": -0.2644,
+     "ret_6m": -0.3482,
+     "rel_3m": -0.0335,
+     "ma20": 23.675,
+     "ma60": 27.9733,
+     "ma120": 30.2454,
+     "ma240": 28.7112,
+     "rsi": 40.685,
+     "k": 16.6233,
+     "d": 31.9334,
+     "macd_hist": 0.0573,
+     "off_52w_high": 0.4869,
      "high_52w": 43.6571,
-     "atr": 1.756,
-     "vol_ratio": 1.1375,
-     "avg_turnover": 330537436.7642
+     "atr": 1.6657,
+     "vol_ratio": 0.6485,
+     "avg_turnover": 323469564.1997
     },
     "parts": {
      "trend": 0.0,
      "momentum": 0.0,
-     "rel_strength": 0.198,
-     "rsi": 0.525,
+     "rel_strength": 0.266,
+     "rsi": 0.427,
      "macd": 0.6,
-     "kd": 0.1,
+     "kd": 0.4,
      "high_52w": 0.0,
-     "volume": 0.547
+     "volume": 0.0
     },
     "signals": [
      "跌破季線"
     ],
-    "score": 18.1,
+    "score": 16.3,
     "coverage": 1.0
    },
    "fundamental": {
@@ -86,49 +86,49 @@
    },
    "chip": {
     "metrics": {
-     "foreign_net_lots": -2945,
-     "trust_net_lots": -1193,
-     "dealer_net_lots": 1057,
-     "foreign_net": -0.0109,
-     "trust_net": -0.0044,
-     "inst_buy_days": 5,
-     "foreign_streak": 2,
-     "trust_streak": 2,
+     "foreign_net_lots": -2057,
+     "trust_net_lots": -1564,
+     "dealer_net_lots": 1206,
+     "foreign_net": -0.0077,
+     "trust_net": -0.0059,
+     "inst_buy_days": 3,
+     "foreign_streak": 0,
+     "trust_streak": 0,
      "days": 20,
-     "foreign_holding": -0.63,
-     "foreign_holding_pct": 6.93,
-     "margin_balance_lots": 40535,
-     "margin_change": -0.1573
+     "foreign_holding": -0.53,
+     "foreign_holding_pct": 6.85,
+     "margin_balance_lots": 40903,
+     "margin_change": -0.1365
     },
     "parts": {
-     "foreign_net": 0.391,
-     "trust_net": 0.14,
-     "inst_buy_days": 0.6,
-     "foreign_holding": 0.185,
+     "foreign_net": 0.423,
+     "trust_net": 0.103,
+     "inst_buy_days": 0.2,
+     "foreign_holding": 0.235,
      "margin_change": 1.0
     },
     "signals": [],
-    "score": 42.6,
+    "score": 34.6,
     "coverage": 1.0
    },
-   "score": 28.7,
+   "score": 26.5,
    "excluded": [
     "股價在 MA240 之下"
    ],
    "levels": {
-    "entry": 23.8,
-    "entry_low": 22.9,
-    "entry_high": 24.75,
+    "entry": 23.65,
+    "entry_low": 22.8,
+    "entry_high": 24.55,
     "stop": 20.3,
-    "target": 30.85,
+    "target": 30.35,
     "resistance": null,
     "status": "weak",
-    "note": "趨勢偏弱(股價或月線在季線 28.25 之下),暫不建議進場",
-    "risk_now": 0.1269
+    "note": "趨勢偏弱(股價或月線在季線 27.95 之下),暫不建議進場",
+    "risk_now": 0.0937
    },
    "diagnosis": {
     "level": "不符合",
-    "summary": "綜合 28.7 分(門檻 60);技術 18、財務 31、籌碼 43。勝過台股選股範圍內 2% 的股票。未通過:股價在 MA240 之下。",
+    "summary": "綜合 26.5 分(門檻 60);技術 16、財務 31、籌碼 35。勝過台股選股範圍內 2% 的股票。未通過:股價在 MA240 之下。",
     "percentile": 2,
     "strengths": [
      {
@@ -143,7 +143,7 @@
       "key": "margin_change",
       "section": "籌碼",
       "label": "融資餘額 20 日變化",
-      "value": "-15.7%",
+      "value": "-13.6%",
       "score": 100,
       "weight": 1.0
      }
@@ -169,7 +169,7 @@
       "key": "momentum",
       "section": "技術",
       "label": "6 個月漲幅",
-      "value": "-32.2%",
+      "value": "-34.8%",
       "score": 0,
       "weight": 2.0
      },
@@ -185,8 +185,8 @@
       "key": "trust_net",
       "section": "籌碼",
       "label": "投信 20 日買賣超",
-      "value": "-1,193 張",
-      "score": 14,
+      "value": "-1,564 張",
+      "score": 10,
       "weight": 2.0
      }
     ],
@@ -197,30 +197,44 @@
    "news": {
     "score": 66.7,
     "label": "偏多",
-    "count": 3,
-    "pos": 1,
-    "neg": 0,
+    "count": 7,
+    "pos": 3,
+    "neg": 1,
     "days": 3,
     "items": [
      {
-      "title": "《外資買超31-3》泰金寶(2686)、聯華(2480)、緯創(2430)",
-      "source": "富聯網",
-      "link": "https://news.google.com/rss/articles/CBMiiAFBVV95cUxQQlAwOE1SZ2tXN3FDMFNUQ3daeldNUEdORFdMVkJWQmxFdzBJenNpTDl4X2JoZ0h3N0FpWm9sYk9NQ213VUkzZU5fNTdFZE14ejV0MUREU1YwWUtHMkxGYkxNN0Nfek52VjJRbTdwTXg0MkNEQ3d4d2dLbXJxVlV2MGJwd0x2SDQx?oc=5",
-      "time": "2026-12-10T23:35+00:00",
+      "title": "TWA00 加權指數- IBM量子運算商機擴大仁寶與金寶受惠- 股市爆料同學會",
+      "source": "CMoney",
+      "link": "https://news.google.com/rss/articles/CBMiWEFVX3lxTE11VWVvNXBhdFhuY0xicDdRQ3NVTWNoZmp0WmpBeW5oeXA1Xy1LRWhWMVd2NEgwQmNMVjFmcl90VU92OGpyMS1oR2JabjJlRlRfNm1iRmQ4VHY?oc=5",
+      "time": "2026-12-14T19:03+00:00",
       "s": 1
      },
      {
-      "title": "金寶(2312) 今日股價與討論 - 股市爆料同學會",
-      "source": "CMoney",
-      "link": "https://news.google.com/rss/articles/CBMiYkFVX3lxTFBORi1jTk5KZXRUZENRbC0ydzhsM3hieWF0alpNcmxtTkRXQVNMNnBtN1BNTTBnUUZkMU12MjhYenB6aGV5akd6WEhxdDR6SzM0SmZxRzI3RERFeWxFMEY1YmN3?oc=5",
-      "time": "2026-12-12T05:30+00:00",
-      "s": 0
+      "title": "IBM喊量子運算營收十年內攻上300億美元！台廠仁寶金寶可望率先受惠",
+      "source": "VOCO News",
+      "link": "https://news.google.com/rss/articles/CBMid0FVX3lxTE9SaVBYenFYM2dHNGR0WVY2T0lUUmRLSEl3TmY5NE1DNEZqeFB1YXNWQ0cxQVpnWjlldkx3a0VDWThKc0gtbFlnSjgzeHE0LTR0Z20zcEF5Wm00YU10bXFyeG5MZ2ZIRkpLTGwtZWh5ZXhlNDNELXl3?oc=5",
+      "time": "2026-12-14T18:50+00:00",
+      "s": 1
      },
      {
-      "title": "金寶(2312)首季營運看佳的主因是什麼？",
+      "title": "IBM 衝量子運算 喊相關營收十年內站上300億美元 仁寶、金寶可望率先受惠",
+      "source": "經濟日報",
+      "link": "https://news.google.com/rss/articles/CBMiWkFVX3lxTE8za3VQOTFidzFjLXZZYnZKNkU4MV9ULWZWVTllb1BpLXd3NTFEUWFpQ2tlTVJUa3RDTmlBdUFleEFYLUNSTTdzQjdWSnlFOFJLdjNkSm9nU0RnZ9IBX0FVX3lxTE54aXVxT0FVMFhON1JiYXZLd3pTNUFPR1VlOE1xZkFCTXVxV3liS0Jsb1hORFZDaU11WWo3NkFNZF9rdjJ6OVpfTlRhMGF6SnpIcy16UzR6Zjh0aURLV1pr?oc=5",
+      "time": "2026-12-14T08:00+00:00",
+      "s": 1
+     },
+     {
+      "title": "9105泰金寶｜無量尋底期」 開高走低收最低",
       "source": "CMoney",
-      "link": "https://news.google.com/rss/articles/CBMie0FVX3lxTE9OVWd0WU13TzRQRk9NeUx5Zm92Y3pSVkJad2ZUTC1FN1E1cmRsOVE3TW1aZEE2UHN6bmVvbmZ6TnBTLXg1T0phMGMyVFdsckNySy1HZ1B6cGpxbTc1M0UwVzRzNG42M0JFelQ0bHQxMDBCS01LZ3RUNG1Ocw?oc=5",
-      "time": "2026-12-10T19:45+00:00",
+      "link": "https://news.google.com/rss/articles/CBMiWEFVX3lxTE56SVRDcUdWTnlKenhVYzZvVmZXMFJfa29IeF9VN1FiX3h0Z09vU2lWakVobW9GdVhUc3BDR0oyY1hzN2p2T1UyengzTzE5YU9xdmtQLXVJNV8?oc=5",
+      "time": "2026-12-14T05:52+00:00",
+      "s": -1
+     },
+     {
+      "title": "LONG投資集團(02312.HK)11月末每股資產淨值0.27港元",
+      "source": "TradingView",
+      "link": "https://news.google.com/rss/articles/CBMiakFVX3lxTE1oOUxUZFoxLXVPWk1wQ3RtZGNpWlhBQktWUmszelFPSnQ2bW5IenRKTUdIYzVFcnpxTVp6bXNtcm5qbzYxYVB1NHZpNnE4WlBIelF6OVJnNkFSbkhkV2s5emNoaFdjX0toU2c?oc=5",
+      "time": "2026-12-15T04:25+00:00",
       "s": 0
      }
     ]
@@ -228,7 +242,7 @@
   }
  },
  "3663.TWO": {
-  "date": "2026-12-13",
+  "date": "2026-12-15",
   "market": "tw",
   "requested": "2026-12-04T23:13:10+08:00",
   "row": {
@@ -238,42 +252,42 @@
    "sector": "Industrials",
    "industry": "其他電子類",
    "technical": {
-    "bars": 486,
+    "bars": 485,
     "metrics": {
-     "price": 41.2,
-     "change_1d": -0.0351,
-     "ret_1m": -0.1452,
-     "ret_3m": -0.3246,
-     "ret_6m": -0.3851,
-     "rel_3m": -0.1061,
-     "ma20": 42.07,
-     "ma60": 53.68,
-     "ma120": 60.6875,
-     "ma240": 64.1646,
-     "rsi": 41.3412,
-     "k": 35.7372,
-     "d": 48.6147,
-     "macd_hist": 0.6215,
-     "off_52w_high": 0.5608,
+     "price": 38.6,
+     "change_1d": -0.0215,
+     "ret_1m": -0.1609,
+     "ret_3m": -0.3447,
+     "ret_6m": -0.4315,
+     "rel_3m": -0.1138,
+     "ma20": 41.445,
+     "ma60": 52.9742,
+     "ma120": 59.9304,
+     "ma240": 64.1102,
+     "rsi": 37.1167,
+     "k": 19.2827,
+     "d": 33.7083,
+     "macd_hist": 0.2615,
+     "off_52w_high": 0.5885,
      "high_52w": 93.8,
-     "atr": 2.9893,
-     "vol_ratio": 0.3105,
-     "avg_turnover": 12177238.5291
+     "atr": 2.8982,
+     "vol_ratio": 0.3429,
+     "avg_turnover": 11672469.1392
     },
     "parts": {
      "trend": 0.0,
      "momentum": 0.0,
      "rel_strength": 0.0,
-     "rsi": 0.454,
+     "rsi": 0.2,
      "macd": 0.6,
-     "kd": 0.1,
+     "kd": 0.4,
      "high_52w": 0.0,
      "volume": 0.0
     },
     "signals": [
      "跌破季線"
     ],
-    "score": 9.6,
+    "score": 10.0,
     "coverage": 1.0
    },
    "fundamental": {
@@ -314,68 +328,60 @@
    },
    "chip": {
     "metrics": {
-     "foreign_net_lots": 450,
+     "foreign_net_lots": 500,
      "trust_net_lots": 0,
-     "dealer_net_lots": -8,
-     "foreign_net": 0.0765,
+     "dealer_net_lots": -3,
+     "foreign_net": 0.0876,
      "trust_net": 0.0,
-     "inst_buy_days": 7,
-     "foreign_streak": 0,
+     "inst_buy_days": 6,
+     "foreign_streak": 1,
      "trust_streak": 0,
      "days": 20,
-     "foreign_holding": 0.51,
-     "foreign_holding_pct": 6.33,
-     "margin_balance_lots": 1740,
-     "margin_change": -0.2062
+     "foreign_holding": 0.54,
+     "foreign_holding_pct": 6.31,
+     "margin_balance_lots": 1744,
+     "margin_change": -0.1974
     },
     "parts": {
      "foreign_net": 1.0,
      "trust_net": 0.25,
-     "inst_buy_days": 1.0,
-     "foreign_holding": 0.755,
+     "inst_buy_days": 0.8,
+     "foreign_holding": 0.77,
      "margin_change": 1.0
     },
     "signals": [],
-    "score": 80.6,
+    "score": 76.3,
     "coverage": 1.0
    },
-   "score": 31.2,
+   "score": 30.5,
    "excluded": [
     "成交金額不足",
     "ROE < 5%",
     "股價在 MA240 之下"
    ],
    "levels": {
-    "entry": 42.05,
-    "entry_low": 40.55,
-    "entry_high": 43.6,
-    "stop": 36.05,
-    "target": 54.1,
+    "entry": 41.45,
+    "entry_low": 39.95,
+    "entry_high": 42.9,
+    "stop": 35.6,
+    "target": 53.1,
     "resistance": null,
     "status": "weak",
-    "note": "趨勢偏弱(股價或月線在季線 53.7 之下),暫不建議進場",
-    "risk_now": 0.125
+    "note": "趨勢偏弱(股價或月線在季線 53 之下),暫不建議進場",
+    "risk_now": 0.0777
    },
    "diagnosis": {
     "level": "不符合",
-    "summary": "綜合 31.2 分(門檻 60);技術 10、財務 26、籌碼 81。勝過台股選股範圍內 2% 的股票。未通過:成交金額不足、ROE < 5%、股價在 MA240 之下。",
-    "percentile": 2,
+    "summary": "綜合 30.5 分(門檻 60);技術 10、財務 26、籌碼 76。勝過台股選股範圍內 6% 的股票。未通過:成交金額不足、ROE < 5%、股價在 MA240 之下。",
+    "percentile": 6,
     "strengths": [
      {
       "key": "foreign_net",
       "section": "籌碼",
       "label": "外資 20 日買賣超",
-      "value": "+450 張",
+      "value": "+500 張",
       "score": 100,
       "weight": 3.0
-     },
-     {
-      "key": "inst_buy_days",
-      "section": "籌碼",
-      "label": "近 10 日法人買超天數",
-      "value": "7 / 10 日",
-      "score": 100,
-      "weight": 2.0
      },
      {
       "key": "revenue_growth",
@@ -383,6 +389,14 @@
       "label": "營收年增率",
       "value": "+19.7%",
       "score": 82,
+      "weight": 2.0
+     },
+     {
+      "key": "inst_buy_days",
+      "section": "籌碼",
+      "label": "近 10 日法人買超天數",
+      "value": "6 / 10 日",
+      "score": 80,
       "weight": 2.0
      },
      {
@@ -423,7 +437,7 @@
       "key": "momentum",
       "section": "技術",
       "label": "6 個月漲幅",
-      "value": "-38.5%",
+      "value": "-43.2%",
       "score": 0,
       "weight": 2.0
      },
@@ -431,7 +445,7 @@
       "key": "rel_strength",
       "section": "技術",
       "label": "3 個月相對大盤",
-      "value": "-10.6%",
+      "value": "-11.4%",
       "score": 0,
       "weight": 2.0
      },
@@ -451,46 +465,18 @@
     ]
    },
    "news": {
-    "score": 80.0,
-    "label": "偏多",
-    "count": 10,
-    "pos": 3,
+    "score": 50.0,
+    "label": "中性",
+    "count": 1,
+    "pos": 0,
     "neg": 0,
     "days": 3,
     "items": [
      {
-      "title": "中鋼4金雞轉型爆發！中碳獲利大增40％、鑫科訂單旺到2028年 先進封裝、AI新商機全開",
-      "source": "FTNN 新聞網",
-      "link": "https://news.google.com/rss/articles/CBMiS0FVX3lxTE9OZ3ZDcEdzbHR4SGFGYUtEVWRRTHlvS1BweFdHNnp2MXdraDhxdWQ3bm9sZk8xdGh0X0o2Y0wxSGtUcXJfQWFrZXNINA?oc=5",
-      "time": "2026-12-12T02:15+00:00",
-      "s": 1
-     },
-     {
-      "title": "【鑫科FY2026 Q3 法說會】前三季營收56.93億元、稅前淨利5,800萬元，中鋼精材Q3獲利年增349%，BNCT訂單能見度直達2028年",
-      "source": "BigGo 財經",
-      "link": "https://news.google.com/rss/articles/CBMiZkFVX3lxTE1IYTJGcFh1a3Bucjl2RWRpT1N3dTFEVEkzV2hscm5sU2tPYmFmWGwzOHlQR2IzV3Etb2NXMDZwNUhueUdrZXBxdnlxak9VV0RVSGc4RGJVQjhybDdiWVU2Unc3R09kZw?oc=5",
-      "time": "2026-12-11T10:14+00:00",
-      "s": 1
-     },
-     {
-      "title": "《其他電》鑫科FOPLP明年H2放量 同步啟動擴產拚量能",
-      "source": "富聯網",
-      "link": "https://news.google.com/rss/articles/CBMiiAFBVV95cUxPZTFjR0N4X1RQdWZEVUhpVUM5QnhnWjdvNDRxZEtOV1I2bGJaU1psZE1VbXJ0RC16WmFma09IRVVEQ1U1QjktcEJLVjNpM2lWbHp3WXJrOG0zbnF0V1pVdVpHdi1MazE2dlhYZkJqb1BBRmstdExVNjQyMGZQdWVrVVUyUTlNNkFK?oc=5",
-      "time": "2026-12-11T09:14+00:00",
-      "s": 1
-     },
-     {
-      "title": "鑫科 2026-12-11 法說會",
-      "source": "BigGo 財經",
-      "link": "https://news.google.com/rss/articles/CBMihAFBVV95cUxPeW9MS09JS0gtU1JZT2VzdzMxREs0YTZpX1dLMkR3aTZqLXlqMXV5alFQOVZHWTZkdkkzaHVLd3NsWlprNjN2VllTeV90U2gxOEpBN0ZlZmNlN2tsVkhhQUJnOVA3WGkzbmd6NFNnUUFyVHN3d0Nkc0VMdC1TMXp0clZEbDY?oc=5",
-      "time": "2026-12-12T01:04+00:00",
-      "s": 0
-     },
-     {
-      "title": "鑫科FOPLP金屬載板 出貨",
+      "title": "鑫科法說會／FOPLP 載板明年下半年放量 新一代改質鋼板月底送樣",
       "source": "經濟日報",
-      "link": "https://news.google.com/rss/articles/CBMiW0FVX3lxTFBTMm84ckhJVU1iTENreUttSHlMX3lhMDh5MjZydW5yeFJlWmpHT3JaZzhScXp4S2tzck5SeXJId1Z1TGlZWHdqdmVxMXlNTGN2Y01DRExvYVlUcWfSAWBBVV95cUxPTWk3cFdtYjBaS2NyZnNoRXhKTm81Skk5dW0tV1BObnk1X1ZNbDR2cE5XdFFlN3dhckQwTmoySlZxeGlLMWxYeDUxeHdxUDY1N0JvdDU2cXFjdHlGQjJTS3M?oc=5",
-      "time": "2026-12-11T14:47+00:00",
+      "link": "https://news.google.com/rss/articles/CBMiWkFVX3lxTFBnbUpoY0ZSUEFlQmxZZmowT04wVDBGNGNRUXFQT3ZHUnVQNzFBR25UQW5zTW5vQ0ZsUE03SEdydUZzNlp2bnc2NERHZG5HdTlCNEJXbGg4TFg3d9IBX0FVX3lxTE5GeXV6YzI4SEg3bnVOUk15cWlMMU8wOWlFS0NCSXBUU2lCejl0YlBBdFZIdjlIMGVsN01RbElGMFVPaXNaMHIzNDM1S2l3OFZ3Yzg2c1V0dWNkTEsweHJJ?oc=5",
+      "time": "2026-12-13T08:00+00:00",
       "s": 0
      }
     ]
