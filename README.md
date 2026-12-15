@@ -159,10 +159,10 @@ reports/stocks/YYYY-MM-DD.md / .json、GitHub Pages
 每天發布網頁時,會把台股、美股的精選名單各做成一支動畫短片(1280×720 MP4,約 4–5 分鐘),放在精選清單上方,可直接播放、下載,或看旁白文字稿。
 
 - 畫面上方是資訊動畫,跟著對話節奏出場:開場的入選名單、綜合分數公式(權重條依序長出)與大盤漲跌(數字跳動);每一檔先出名次、小雅回答時揭曉名稱,接著綜合分數環、技術 / 財務 / 籌碼分數條、關鍵指標卡,近 6 個月股價走勢線畫出後再標上進場區間、停損與參考目標;結尾是總覽。
-- 畫面下方是主持人小雅(左)與阿哲(右):說話的人嘴型跟著語音音量動、會眨眼,對話框逐字打出台詞。人物是程式畫的原創扁平造型。
+- 畫面下方是主持人小雅(左)與小晴(右):說話的人嘴型跟著語音音量動、會眨眼,對話框逐字打出台詞。人物是程式畫的原創扁平造型。
 - 走勢線用每日選股時存下的精選股近 120 日收盤價(`spark`);舊報告沒有這筆資料時改畫點位圖。
 - 每一格用 Pillow 繪製,直接送進 ffmpeg 編碼;兩支影片約需 6 分鐘。
-- 旁白用台灣口音的離線語音合成,不需要 API 金鑰:中文是聯發科的 [Breeze2-VITS](https://huggingface.co/MediaTek-Research/Breeze2-VITS-onnx)(由 BreezyVoice 蒸餾的繁體中文模型)。模型只有一位女聲,小雅用原聲,阿哲用 ffmpeg 的 rubberband 降低音高。讀音由 [g2pW](https://github.com/GitYCC/g2pW) 依上下文判斷破音字(台灣讀法),轉成注音直接餵給模型;數字先轉成國字讀法。英文公司名稱 Breeze2 不會唸,改用 [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M-v1.1-zh) 的英文聲音,詞典沒有的字由 espeak-ng 補發音。模型第一次使用時下載(Breeze2 約 120 MB、g2pW 約 150 MB、Kokoro 約 360 MB),之後由快取重複使用。
+- 旁白用台灣口音的離線語音合成,不需要 API 金鑰:中文是聯發科的 [Breeze2-VITS](https://huggingface.co/MediaTek-Research/Breeze2-VITS-onnx)(由 BreezyVoice 蒸餾的繁體中文模型)。模型只有一位女聲,小雅用原聲,小晴用 ffmpeg 的 rubberband 把音高略為調高。讀音由 [g2pW](https://github.com/GitYCC/g2pW) 依上下文判斷破音字(台灣讀法),轉成注音直接餵給模型;數字先轉成國字讀法。英文公司名稱 Breeze2 不會唸,改用 [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M-v1.1-zh) 的英文聲音,詞典沒有的字由 espeak-ng 補發音。模型第一次使用時下載(Breeze2 約 120 MB、g2pW 約 150 MB、Kokoro 約 360 MB),之後由快取重複使用。
 - 本機產生:`pip install "piper-tts[zh]" sherpa-onnx`,再執行 `python -m stock_screener site -o public --video`(需要 ffmpeg、中文字型,例如 `fonts-noto-cjk`,以及 `espeak-ng`)
 - 沒有語音套件時影片改為無聲;缺少 ffmpeg 或字型時略過影片,網頁照常產生。內容沒變時直接沿用已做好的影片。
 - 影片不放進 App 的離線快取,播放時才下載(每支約 6–7 MB)。

@@ -676,7 +676,7 @@ def test_narration_script():
     p = n.pick_script(us, {**r, "symbol": "NVDA", "name": "NVIDIA"}, 1, ST)
     assert p[0] == (n.GUEST, "那第2名呢?") and p[1][1].startswith("是NVIDIA!綜合分數")
     assert all(who in n.SPEAKERS for who, _ in n.outro_script(tw))
-    assert n.as_text(p[:1]) == "阿哲:那第2名呢?"
+    assert n.as_text(p[:1]) == "小晴:那第2名呢?"
     assert n.zh_int(249) == "兩百四十九" and n.zh_int(1050) == "一千零五十" and n.zh_int(12) == "十二"
     assert n.zh_int(20500) == "兩萬零五百" and n.zh_int(2412) == "兩千四百一十二" and n.zh_int(0) == "零"
     assert n.zh_number("258.5") == "兩百五十八點五" and n.zh_number("615.46") == "六百一十五點四六"
@@ -813,8 +813,8 @@ def test_video_animation_helpers():
     assert V.short(615.46) == "615.5" and V.short(1050) == "1,050" and V.short(12.345) in ("12.35", "12.34")
     df = pd.DataFrame({"Close": [float(x) for x in range(1, 201)]})
     assert spark(df) == [float(x) for x in range(81, 201)] and spark(None) == []
-    cues, secs, sound, env = V.plan([[("阿哲", "第1名是哪一檔?"), ("小雅", "是台積電!")]], [5.0])
+    cues, secs, sound, env = V.plan([[("小晴", "第1名是哪一檔?"), ("小雅", "是台積電!")]], [5.0])
     assert sound is None and secs[0] >= 5.0 and cues[0][1].start > cues[0][0].end
-    assert set(env) == {"阿哲", "小雅"} and env["小雅"].max() > 0
+    assert set(env) == {"小晴", "小雅"} and env["小雅"].max() > 0
     sc = V.Scene("pick", secs[0], cues[0])
     assert sc.beat(1) == cues[0][1].start and sc.beat(5, 2.0) == 2.0
