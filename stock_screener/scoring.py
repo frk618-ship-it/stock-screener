@@ -280,6 +280,13 @@ def composite(scores: dict[str, float | None], weights: dict[str, float]) -> flo
     return round(sum(w * v for w, v in got) / sum(w for w, _ in got), 1)
 
 
+def spark(df: pd.DataFrame | None, days: int = 120) -> list[float]:
+    """Last ``days`` closes, rounded to 4 significant digits (compact for the snapshot)."""
+    if df is None or df.empty or "Close" not in df:
+        return []
+    return [float(f"{v:.4g}") for v in df["Close"].dropna().tail(days)]
+
+
 def screen_market(market: Market, prices: dict[str, pd.DataFrame], infos: dict[str, dict],
                   cfg: Config, chips: dict[str, dict] | None = None,
                   industries: dict[str, str] | None = None, min_chip_coverage: float = 0.8) -> dict:
@@ -345,6 +352,8 @@ def screen_market(market: Market, prices: dict[str, pd.DataFrame], infos: dict[s
     for i, r in enumerate(rows, 1):
         r["rank"] = i
         r["pick"] = r["symbol"] in picks
+        if r["pick"]:                                   # 精選股另存近 6 個月收盤價(影片的走勢線)
+            r["spark"] = spark(prices.get(r["symbol"]))
     return {
         "key": market.key,
         "name": market.name,
