@@ -51,6 +51,26 @@ def _num(v, digits: int = 1) -> str:
     return "—" if v is None else f"{v:,.{digits}f}"
 
 
+def data_status_text(st: dict | None) -> str:
+    """One line on how much data this market's run had, e.g.
+    「資料狀態:價格 50/50、財務 49/50(最舊 2026-12-10,2 檔沿用舊資料)、籌碼 30/50」."""
+    if not st:
+        return ""
+    n = st.get("stocks", 0)
+    fund = f"財務 {st.get('fundamentals', 0)}/{n}"
+    extra = []
+    if st.get("fund_oldest"):
+        extra.append(f"最舊 {st['fund_oldest']}")
+    if st.get("fund_kept"):
+        extra.append(f"{st['fund_kept']} 檔沿用舊資料")
+    if extra:
+        fund += "(" + ",".join(extra) + ")"
+    parts = [f"價格 {st.get('prices', 0)}/{n}", fund]
+    if st.get("chips") is not None:
+        parts.append(f"籌碼 {st['chips']}/{n}")
+    return "資料狀態:" + "、".join(parts)
+
+
 def render_markdown(snap: dict) -> str:
     c = snap.get("commentary") or {}
     s = snap["settings"]
@@ -68,6 +88,9 @@ def render_markdown(snap: dict) -> str:
                   "綜合分數 = " + " + ".join(f"{SECTION[k]} × {v:g}" for k, v in w.items() if v > 0), ""]
         if m.get("benchmark_ret_3m") is not None:
             lines += [f"大盤({m['benchmark']})近 3 個月 {_pct(m['benchmark_ret_3m'])}", ""]
+        status = (m.get("data_status") or {}).get("text") or data_status_text(m.get("data_status"))
+        if status:
+            lines += [status, ""]
         if (c.get("markets") or {}).get(m["key"]):
             lines += [f"> {c['markets'][m['key']]}", ""]
         if not m["picks"]:
@@ -128,10 +151,35 @@ def render_markdown(snap: dict) -> str:
     return "\n".join(lines)
 
 
+def _picks_of(snap: dict) -> dict[str, list[dict]]:
+    out = {}
+    for m in snap.get("markets", []):
+        rows = {r["symbol"]: r for r in m.get("rows", [])}
+        out[m["key"]] = [{"symbol": s, "name": rows.get(s, {}).get("name", s), "score": rows.get(s, {}).get("score")}
+                         for s in m.get("picks", [])]
+    return out
+
+
+def _first_published(snap: dict, path: Path) -> dict:
+    """The picks of the first run that wrote this date's report. A same-day rerun keeps them, so
+    performance tracking (track.py) follows what was published first, not the latest rerun."""
+    first = {"generated_at": snap.get("generated_at"), "picks": _picks_of(snap)}
+    if not path.exists():
+        return first
+    try:
+        old = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return first
+    prev = old.get("first_published") or {"generated_at": old.get("generated_at"), "picks": _picks_of(old)}
+    # markets the first run did not cover (e.g. it ran with --market tw) come from this run
+    return {"generated_at": prev.get("generated_at"), "picks": {**first["picks"], **(prev.get("picks") or {})}}
+
+
 def write_reports(snap: dict, out_dir: Path) -> tuple[Path, Path]:
     out_dir.mkdir(parents=True, exist_ok=True)
     js = out_dir / f"{snap['date']}.json"
     md = out_dir / f"{snap['date']}.md"
+    snap = {**snap, "first_published": _first_published(snap, js)}
     text = json.dumps(snap, ensure_ascii=False, indent=1)
     js.write_text(text, encoding="utf-8")
     (out_dir / "latest.json").write_text(text, encoding="utf-8")

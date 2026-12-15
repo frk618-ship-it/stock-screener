@@ -20,10 +20,9 @@ on:
         required: false
         default: false
 
+# 權限只給需要的工作:run 只能寫 repo 內容;發布網頁的 pages: write / id-token: write 只給 publish
 permissions:
-  contents: write
-  pages: write
-  id-token: write
+  contents: read
 
 concurrency:
   group: stock-screener
@@ -32,6 +31,8 @@ concurrency:
 jobs:
   run:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     timeout-minutes: 30
     outputs:
       sha: ${{ steps.commit.outputs.sha }}
@@ -67,14 +68,24 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add reports/stocks data/stock_screener
           git diff --cached --quiet || git commit -m "stocks: 台股美股績優選股 $(TZ=Asia/Taipei date +%F)"
+          pushed=false
           for i in 1 2 3 4; do
-            git pull --rebase origin "${GITHUB_REF_NAME}" && git push && break   # 其他排程可能剛推送過
+            git pull --rebase origin "${GITHUB_REF_NAME}" && git push && pushed=true && break   # 其他排程可能剛推送過
+            git rebase --abort 2>/dev/null || true
             sleep $((i * 5))
           done
+          if [ "$pushed" != true ]; then
+            echo "::error::報告推送失敗(重試 4 次),本次結果沒有發布"
+            exit 1
+          fi
           echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
   publish:
     needs: run
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
     uses: ./.github/workflows/pages.yml
     with:
       ref: ${{ needs.run.outputs.sha }}

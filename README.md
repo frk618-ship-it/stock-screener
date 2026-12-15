@@ -32,6 +32,7 @@ FinMind(台股):三大法人買賣超、融資融券、外資持股比例(近 50
 reports/stocks/YYYY-MM-DD.md / .json、GitHub Pages
 ```
 
+- 每個市場附「資料狀態」:取得價格的股數、財務資料可用的股數與最舊的抓取日期(Yahoo 一直回傳不完整資料時會沿用舊資料,也會列出檔數),台股另有籌碼資料的股數。精選股變少時,可以先看是不是資料缺漏。
 - 每個指標以線性映射換成 0–1:數值 ≤ `bad` 得 0、≥ `good` 得滿分(本益比、負債比這類越低越好的指標,`bad` 大於 `good`)。RSI、MACD、KD、均線排列用固定的評分曲線,例如 RSI 55–70 滿分、> 80 視為過熱扣分。
 - 缺資料的指標不計入,只降低該面向的「資料涵蓋率」;財務資料涵蓋率低於 50% 的股票不列入精選。
 - 金融股(Yahoo 產業為 Financial Services)不計負債比、流動比、自由現金流與毛利率。
@@ -147,7 +148,7 @@ reports/stocks/YYYY-MM-DD.md / .json、GitHub Pages
 
 - 進場價 = 報告日當天(或之後第一個交易日)的收盤價;報告在開盤前發布,用收盤價比開盤價保守。報酬算到最新收盤價(已還原除權息),
   大盤用同一段期間的指數(台股 ^TWII、美股 ^GSPC),超額報酬 = 報酬 − 大盤。後來被剔除的股票也照算。
-- 同一個進場日之前發布多份報告(例如週末重跑)時只算最後一份,避免重複計算。
+- 追蹤的是**第一次發布**的精選:同一天手動重跑會覆寫報告,但報告的 `first_published` 保留第一次的精選;同一個進場日之前發布多份報告(例如週六、週日)時只算第一份。事後重跑不能換掉已發布的精選。
 - 顯示:平均報酬 / 超額報酬 / 上漲比例、精選組合與大盤的累積報酬圖(每天等權持有最近一份報告的精選股,未計手續費與稅)、
   持有 5 / 20 / 60 個交易日的平均報酬、各期報告與每筆精選的明細。
 - 每天選股(`run`)時自動更新 `reports/stocks/track.json`;也可手動執行 `python -m stock_screener track`。
@@ -193,7 +194,7 @@ python -m stock_screener us-fundamentals --max 50   # 更新網頁即時診斷�
 
 ## 每日自動執行(GitHub Actions)
 
-`.github/workflows/stock-screener.yml`:週一至週五台灣時間 06:41(美股收盤後)執行,commit 報告後重新發布網站。手動執行可指定市場或不呼叫 Claude。Claude 點評需要在 repo 的 Settings → Secrets and variables → Actions 設定 `ANTHROPIC_API_KEY`;模型可用 `STOCK_SCREENER_MODEL` 環境變數或 `--model` 指定。台股籌碼建議設定 `FINMIND_TOKEN`(見上方〈籌碼面〉)。
+`.github/workflows/stock-screener.yml`:台灣時間週二至週六 06:41(美股週一至週五收盤後)執行,commit 報告後重新發布網站。手動執行可指定市場或不呼叫 Claude。Claude 點評需要在 repo 的 Settings → Secrets and variables → Actions 設定 `ANTHROPIC_API_KEY`;模型可用 `STOCK_SCREENER_MODEL` 環境變數或 `--model` 指定。台股籌碼建議設定 `FINMIND_TOKEN`(見上方〈籌碼面〉)。
 
 `.github/workflows/diagnose.yml`:手動執行的「個股診斷」(見上方)。
 
@@ -205,7 +206,7 @@ python -m stock_screener us-fundamentals --max 50   # 更新網頁即時診斷�
 | `weights` / `min_score` / `top_n` | 綜合分數權重、入選門檻、每個市場的精選檔數 |
 | `filters` | 必要條件(設為 0 或刪除即關閉) |
 | `technical` / `fundamental` / `chip` | 每個指標的權重與 `bad` / `good` 門檻 |
-| `market_overrides` | 個別市場覆寫權重與門檻,例如台股加入籌碼面權重、本益比與殖利率標準 |
+| `market_overrides` | 個別市場覆寫權重與門檻,例如台股加入籌碼面權重、本益比與殖利率標準。權重逐面向覆寫(沒寫的面向沿用 `weights`,設 0 即不計);技術面與財務面權重必須大於 0 |
 | `us_aliases` | 個股診斷用的美股中文名稱對照(台股名稱自動查詢) |
 
 ## 開發

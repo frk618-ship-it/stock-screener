@@ -14,10 +14,9 @@ on:
         required: false
         default: ""
 
+# build(安裝套件、跑測試、建網頁)只能讀;pages: write / id-token: write 只給 deploy
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
   group: pages
@@ -26,6 +25,9 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: read          # actions/configure-pages 讀取 Pages 設定
     steps:
       - uses: actions/checkout@v4
         with:
@@ -62,6 +64,10 @@ jobs:
   deploy:
     needs: build
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}

@@ -549,6 +549,7 @@ function render(m, pref = "") {
   const hist = HISTORY.filter(h => h.picks[m.key]).slice(0, 10);
   const streak = sym => { let n = 0; for (const h of HISTORY) { if ((h.picks[m.key] || []).includes(sym)) n++; else break; } return n; };
   const notes = [m.chip_note, m.news_note].filter(Boolean).map(x => `<b>${esc(x)}</b>。`).join("") +
+    (m.data_status?.text ? esc(m.data_status.text) + "。" : "") +
     (hasNews ? "消息面為 Google News 近幾日新聞標題的正負面評比,只當參考,不計入綜合分數。" : "") + (summary ? " " + esc(summary) : "");
   document.getElementById("market").innerHTML = `
     <div class="panels">

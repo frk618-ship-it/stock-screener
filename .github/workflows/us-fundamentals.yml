@@ -15,10 +15,9 @@ on:
         default: "400"
         type: string
 
+# 權限只給需要的工作:run 只能寫 repo 內容;發布網頁的 pages: write / id-token: write 只給 publish
 permissions:
-  contents: write
-  pages: write
-  id-token: write
+  contents: read
 
 concurrency:
   group: us-fundamentals
@@ -27,6 +26,8 @@ concurrency:
 jobs:
   run:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     timeout-minutes: 75
     outputs:
       sha: ${{ steps.commit.outputs.sha }}
@@ -61,6 +62,10 @@ jobs:
 
   publish:
     needs: run
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
     uses: ./.github/workflows/pages.yml
     with:
       ref: ${{ needs.run.outputs.sha }}

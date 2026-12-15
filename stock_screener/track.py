@@ -1,8 +1,9 @@
 """歷史精選績效追蹤:每天的精選股,發布後實際漲跌多少、有沒有贏大盤。
 
 規則(固定、可重現,不挑結果):
-- 每份報告(reports/stocks/YYYY-MM-DD.json)的精選股都追蹤,不管後來有沒有被剔除;同一個進場日之前發布了
-  好幾份報告(例如週末重跑)時,只算最後一份。
+- 每份報告(reports/stocks/YYYY-MM-DD.json)的精選股都追蹤,不管後來有沒有被剔除。追蹤的是**第一次發布**的精選:
+  同一天重跑會覆寫報告,但報告裡的 first_published 保留第一次的精選;同一個進場日之前發布了好幾份報告
+  (例如週六、週日)時,只算第一份。事後重跑不能換掉已發布的精選。
 - 進場價 = 報告日期當天(或之後第一個交易日)的收盤價。報告在開盤前發布,用收盤價比開盤價保守,
   也不會用到發布前的價格。還沒收盤標示「待進場」;進場日就是最新一天時還看不出績效,標示「今日進場」。
 - 報酬 = 最新收盤價 / 進場價 − 1(已還原除權息);大盤用同一段期間的指數報酬,超額報酬 = 報酬 − 大盤。
@@ -35,11 +36,14 @@ def load_reports(reports_dir: Path) -> list[dict]:
         except ValueError:
             continue
         mk = {}
+        first = (snap.get("first_published") or {}).get("picks") or {}
         for m in snap.get("markets", []):
             rows = {r["symbol"]: r for r in m.get("rows", [])}
-            mk[m["key"]] = {"name": m.get("name", m["key"]), "benchmark": m.get("benchmark"),
-                            "picks": [{"symbol": s, "name": rows.get(s, {}).get("name", s),
-                                       "score": rows.get(s, {}).get("score")} for s in m.get("picks", [])]}
+            picks = first.get(m["key"])
+            if picks is None:
+                picks = [{"symbol": s, "name": rows.get(s, {}).get("name", s),
+                          "score": rows.get(s, {}).get("score")} for s in m.get("picks", [])]
+            mk[m["key"]] = {"name": m.get("name", m["key"]), "benchmark": m.get("benchmark"), "picks": picks}
         out.append({"date": snap["date"], "markets": mk})
     return out
 
@@ -91,9 +95,9 @@ def build(reports: list[dict], prices: dict, now: datetime | None = None) -> dic
             continue
         meta = reps[-1]["markets"][key]
         bench = closes.get(meta.get("benchmark") or "")
-        if bench is not None:                      # 同一個進場日前發布多份報告(例如週末重跑):只算最後一份
+        if bench is not None:                      # 同一個進場日前發布多份報告(例如週末重跑):只算第一份,事後重跑不能換掉已發布的精選
             pos = [_entry(bench, r["date"]) for r in reps]
-            reps = [r for k, r in enumerate(reps) if pos[k] is None or k + 1 == len(reps) or pos[k + 1] != pos[k]]
+            reps = [r for k, r in enumerate(reps) if pos[k] is None or k == 0 or pos[k - 1] != pos[k]]
         picks, cohorts = [], []
         for rep in reps:
             m = rep["markets"][key]
