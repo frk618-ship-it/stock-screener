@@ -632,6 +632,56 @@ def test_diagnosis_compare_radar_on_page():
         assert needle in html
 
 
+def test_pick_video(tmp_path):
+    from stock_screener.page import render_page
+    from stock_screener.video import available, make_videos
+
+    assert "const VIDEOS = {}" in render_page(None) and "影片摘要" in render_page(None)
+    snap_path = ROOT / "reports/stocks/latest.json"
+    if available() or not snap_path.exists():
+        pytest.skip(f"no video tools: {available()}")
+    snap = json.loads(snap_path.read_text(encoding="utf-8"))
+    snap["markets"] = snap["markets"][:1]
+    m = snap["markets"][0]
+    m["picks"] = m["picks"][:2]
+    got = make_videos(snap, tmp_path, "example.github.io/x", voice=False)
+    e = got[m["key"]]
+    assert e["src"] == f"video/{m['key']}.mp4" and e["picks"] == 2 and e["seconds"] == 4 + 5 * 2 + 6
+    mp4 = tmp_path / e["src"]
+    assert mp4.stat().st_size > 10_000 and mp4.read_bytes()[4:8] == b"ftyp" and (tmp_path / e["poster"]).exists()
+    assert make_videos(None, tmp_path) == {}
+    assert e["voice"] is False and e["captions"] is None and (tmp_path / e["script"]).read_text(encoding="utf-8")
+    assert make_videos(snap, tmp_path, "example.github.io/x", voice=False)[m["key"]] == e   # 內容相同就沿用
+
+
+def test_narration_script():
+    from stock_screener import narration as n
+    from stock_screener.video import ST
+
+    assert n.code("2330.TW") == "二三三零" and n.say_date("2026-12-12") == "12月12日"
+    assert n.change(-0.219) == "下跌百分之21.9" and n.change(0.05) == "上漲百分之5"
+    assert n.money(1050.0, "元") == "1050元" and n.money(123.45, "美元") == "123.5美元" and n.money(12.345, "美元") == "12.35美元"
+    tw = {"key": "tw", "name": "台股", "picks": ["2330.TW"], "weights": {"technical": 0.35, "fundamental": 0.45, "chip": 0.2},
+          "benchmark_ret_3m": -0.1}
+    r = {"symbol": "2330.TW", "name": "台積電", "industry": "半導體業", "score": 82.04, "diagnosis": {"level": "績優股"},
+         "levels": {"status": "wait", "entry_low": 1050, "entry_high": 1080, "stop": 990}, "news": {"label": "偏多"}}
+    t = n.title_script(tw, "2026-12-12")
+    assert t[0] == (n.GUEST, "小雅,12月12日的台股績優股出爐了嗎?") and t[1] == (n.HOST, "出爐囉!這次一共精選出1檔!")
+    assert t[-1] == (n.HOST, "大盤近三個月下跌百分之10,這時候更要挑體質好的公司!")
+    assert n.pick_script(tw, r, 0, ST) == [
+        (n.GUEST, "第1名是哪一檔?"), (n.HOST, "是台積電,代號二三三零,屬於半導體業!綜合分數82分,是績優股。"),
+        (n.GUEST, "現在可以買嗎?"),
+        (n.HOST, "可買進,追價風險較高。進場區間在1050元到1080元,跌破990元就停損。另外,近期消息面偏多。")]
+    us = {**tw, "key": "us"}
+    p = n.pick_script(us, {**r, "symbol": "NVDA", "name": "NVIDIA"}, 1, ST)
+    assert p[0] == (n.GUEST, "那第2名呢?") and p[1][1].startswith("是NVIDIA!綜合分數")
+    assert all(who in n.SPEAKERS for who, _ in n.outro_script(tw))
+    assert n.as_text(p[:1]) == "阿哲:那第2名呢?"
+    fake = n.Narrator.__new__(n.Narrator)
+    fake.en, fake.tokens = {"meta", "platform", "a"}, set("ʧAIɹəɜæksɛntbvi ˈˌ")
+    assert fake.english("是Meta Platform和AbbVie!") == "是meta platform和a b b v i e!"
+    assert fake.phones("æksˈɛntʃɚ") == "æ k s ˈ ɛ n ʧ ə ɹ" and fake.phones("tˈaɪm") == "t ˈ I"
+
 # ---------------------------------------------------------------- review fixes (EGM 2026-12)
 
 def test_market_weight_overrides_merge_per_facet():
@@ -734,3 +784,19 @@ def test_tw_data_status_counts_usable_chips():
     good = {"inst": inst_rows(DAYS, 80_000, 30_000), "margin": [], "holding": []}
     res = screen_market(tw, prices, {"A.TW": GOOD_INFO, "B.TW": GOOD_INFO}, cfg, {"A.TW": good})
     assert res["data_status"]["chips"] == 1 and res["data_status"]["prices"] == 2
+
+
+def test_us_fundamentals_survives_finmind_rate_limit(tmp_path, monkeypatch):
+    from stock_screener import chips, data
+    from stock_screener.cli import main
+
+    def limited(self, name, **kw):
+        raise chips.RateLimited("FinMind: Requests reach the upper limit.")
+
+    monkeypatch.setattr(chips.FinMindSource, "dataset", limited)
+    monkeypatch.setattr(data.YahooSource, "info", lambda self, s: {"shortName": s, "returnOnEquity": 0.2})
+    (tmp_path / "us_fundamentals.json").write_text(json.dumps(
+        {"stocks": {"ZZZQ": {"n": "Old Co", "d": "2026-01-01"}}}), encoding="utf-8")
+    assert main(["us-fundamentals", "--data-dir", str(tmp_path), "--max", "100", "--minutes", "1"]) == 0
+    stocks = json.loads((tmp_path / "us_fundamentals.json").read_text(encoding="utf-8"))["stocks"]
+    assert "ZZZQ" in stocks and stocks["ZZZQ"]["d"] != "2026-01-01"

@@ -36,13 +36,24 @@ jobs:
         with:
           python-version: "3.12"
           cache: pip
+      - name: Install ffmpeg and fonts for the pick videos
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q --no-install-recommends ffmpeg fonts-noto-cjk fonts-jetbrains-mono espeak-ng
       - run: pip install -r requirements-dev.txt
+      - name: Install the narration voice (Kokoro via sherpa-onnx, offline TTS)
+        run: pip install "sherpa-onnx>=1.12" opencc-python-reimplemented
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/stock-screener/voices
+          key: tts-kokoro-multi-lang-v1_1
       - name: Test
         run: python -m pytest -q
       - name: Build
         run: |
-          python -m stock_screener site -o public
-          python -m stock_screener site -o public/stocks   # 舊網址 /stocks/ 也能開
+          python -m stock_screener site -o public --video          # 含精選股影片與旁白(public/video/)
+          mkdir -p public/stocks && cp -r public/video public/stocks/   # 影片內容相同,直接沿用
+          python -m stock_screener site -o public/stocks --video   # 舊網址 /stocks/ 也能開
           printf 'User-agent: *\nDisallow: /\n' > public/robots.txt
           touch public/.nojekyll
       - uses: actions/configure-pages@v5

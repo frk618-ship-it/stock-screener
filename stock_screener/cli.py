@@ -178,6 +178,7 @@ def main(argv: list[str] | None = None) -> int:
     s.add_argument("--data-dir", default="data/stock_screener")
     s.add_argument("--repo", default=os.environ.get("GITHUB_REPOSITORY", ""),
                    help="GitHub repo(owner/name)")
+    s.add_argument("--video", action="store_true", help="同時產生精選股影片(需要 ffmpeg 與中文字型)")
 
     u = sub.add_parser("us-fundamentals", help="更新網頁即時診斷用的美股財務資料(Yahoo,每次更新最舊的一批)")
     u.add_argument("--data-dir", default="data/stock_screener")
@@ -234,7 +235,7 @@ def main(argv: list[str] | None = None) -> int:
         tw_list = load_tw_list(Path(args.data_dir) / "tw_stocks.json", None)
         cfg = load_config(args.config)
         page = write_site(snap, Path(args.out), Path(args.input), store, tw_list, args.repo, cfg.us_aliases,
-                          us_store=_us_store(Path(args.data_dir)), cfg=cfg)
+                          us_store=_us_store(Path(args.data_dir)), cfg=cfg, video=args.video)
         print(f"網頁:{page}" + ("" if snap else "(尚無選股結果,輸出佔位頁)"))
         return 0
     if args.command == "us-fundamentals":
@@ -358,13 +359,20 @@ def _us_store(data_dir: Path) -> dict:
 def _us_fundamentals(args) -> int:
     import time
 
-    from .chips import FinMindSource
+    from .chips import FinMindSource, RateLimited
     from .data import YahooSource
     from .usfund import refresh, universe
 
     cfg = load_config(args.config)
     today = datetime.now(TZ).date()
-    names = universe(FinMindSource().dataset("USStockInfo"), args.min_cap)
+    path = Path(args.data_dir) / "us_fundamentals.json"
+    try:
+        names = universe(FinMindSource().dataset("USStockInfo"), args.min_cap)
+    except RateLimited as exc:      # FinMind 額度用完:沿用上次的美股清單,照樣更新財務資料
+        from .usfund import load as load_store
+
+        names = {s: e.get("n", s) for s, e in load_store(path).get("stocks", {}).items()}
+        log.warning("%s;沿用上次的美股清單(%d 檔)", exc, len(names))
     for m in cfg.markets.values():
         if m.key == "us":
             for s, n in m.stocks.items():
@@ -372,7 +380,7 @@ def _us_fundamentals(args) -> int:
     if not names:
         print("取不到美股清單")
         return 1
-    store = refresh(Path(args.data_dir) / "us_fundamentals.json", names, YahooSource().info, today,
+    store = refresh(path, names, YahooSource().info, today,
                     max_fetch=args.max, deadline=time.time() + args.minutes * 60)
     have = sum(1 for e in store["stocks"].values() if e.get("m"))
     print(f"美股財務資料:{have} / {len(names)} 檔有資料")
