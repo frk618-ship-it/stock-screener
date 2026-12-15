@@ -25,6 +25,7 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     permissions:
       contents: read
       pages: read          # actions/configure-pages 讀取 Pages 設定
@@ -37,11 +38,17 @@ jobs:
           python-version: "3.12"
           cache: pip
       - name: Install ffmpeg and fonts for the pick videos
+        # 套件鏡像偶爾卡住:限時 10 分鐘,失敗也繼續(沒有 ffmpeg 時網頁照常發布,只是略過影片)
+        timeout-minutes: 10
+        continue-on-error: true
         run: |
-          sudo apt-get update -q
-          sudo apt-get install -y -q --no-install-recommends ffmpeg fonts-noto-cjk fonts-jetbrains-mono espeak-ng
+          sudo apt-get update -q -o Acquire::Retries=3 -o Acquire::http::Timeout=30
+          sudo apt-get install -y -q --no-install-recommends -o Acquire::Retries=3 \
+            ffmpeg fonts-noto-cjk fonts-jetbrains-mono espeak-ng
       - run: pip install -r requirements-dev.txt
       - name: Install the narration voices (Breeze2-VITS + g2pW, Kokoro for English names)
+        timeout-minutes: 10
+        continue-on-error: true
         run: pip install "piper-tts[zh]>=1.9" "sherpa-onnx>=1.12"
       - uses: actions/cache@v4
         with:
