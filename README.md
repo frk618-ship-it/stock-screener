@@ -162,8 +162,8 @@ reports/stocks/YYYY-MM-DD.md / .json、GitHub Pages
 - 畫面下方是主持人小雅(左)與阿哲(右):說話的人嘴型跟著語音音量動、會眨眼,對話框逐字打出台詞。人物是程式畫的原創扁平造型。
 - 走勢線用每日選股時存下的精選股近 120 日收盤價(`spark`);舊報告沒有這筆資料時改畫點位圖。
 - 每一格用 Pillow 繪製,直接送進 ffmpeg 編碼;兩支影片約需 6 分鐘。
-- 旁白用 [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M-v1.1-zh)(v1.1 中英多語,經 [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx))離線語音合成,不需要 API 金鑰:小雅是說話者 20(女聲),阿哲是說話者 58(男聲),中英文同一個聲音唸,詞典沒有的英文公司名稱由 espeak-ng 補發音。模型詞典是簡體、讀音偏大陸用法;字幕與文字稿標示說話者。模型第一次使用時從 GitHub 下載(約 360 MB),之後由快取重複使用。
-- 本機產生:`pip install sherpa-onnx opencc-python-reimplemented`,再執行 `python -m stock_screener site -o public --video`(需要 ffmpeg、中文字型,例如 `fonts-noto-cjk`,以及 `espeak-ng`)
+- 旁白用台灣口音的離線語音合成,不需要 API 金鑰:中文是聯發科的 [Breeze2-VITS](https://huggingface.co/MediaTek-Research/Breeze2-VITS-onnx)(由 BreezyVoice 蒸餾的繁體中文模型)。模型只有一位女聲,小雅用原聲,阿哲用 ffmpeg 的 rubberband 降低音高。讀音由 [g2pW](https://github.com/GitYCC/g2pW) 依上下文判斷破音字(台灣讀法),轉成注音直接餵給模型;數字先轉成國字讀法。英文公司名稱 Breeze2 不會唸,改用 [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M-v1.1-zh) 的英文聲音,詞典沒有的字由 espeak-ng 補發音。模型第一次使用時下載(Breeze2 約 120 MB、g2pW 約 150 MB、Kokoro 約 360 MB),之後由快取重複使用。
+- 本機產生:`pip install "piper-tts[zh]" sherpa-onnx`,再執行 `python -m stock_screener site -o public --video`(需要 ffmpeg、中文字型,例如 `fonts-noto-cjk`,以及 `espeak-ng`)
 - 沒有語音套件時影片改為無聲;缺少 ffmpeg 或字型時略過影片,網頁照常產生。內容沒變時直接沿用已做好的影片。
 - 影片不放進 App 的離線快取,播放時才下載(每支約 6–7 MB)。
 
