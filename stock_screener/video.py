@@ -3,7 +3,7 @@
 畫面分兩區:
 - 上方是資訊動畫,跟著對話的節奏出場:開場的選股公式與大盤表現;每一檔的名次與名稱、綜合分數環、
   技術 / 財務 / 籌碼分數條、關鍵指標,近 6 個月股價走勢線上再標出進場區間、停損與參考目標;結尾是總覽。
-- 下方是主持人小雅(左)與阿哲(右):說話的人嘴型跟著語音音量動,會眨眼,對話框逐字打出台詞。
+- 下方是主持人小雅(左)與小晴(右):說話的人嘴型跟著語音音量動,會眨眼,對話框逐字打出台詞。
 
 每一格用 Pillow 繪製,直接送進 ffmpeg 編碼(H.264 + AAC)。
 需要:ffmpeg(含 libx264)與中文字型(Noto Sans CJK 或文泉驛;GitHub Actions 由 workflow 安裝)。
@@ -246,9 +246,11 @@ def wrap(cv: Canvas, s: str, size: int, width: int) -> list[str]:
 # ------------------------------------------------------------------ hosts
 
 SKIN = (243, 206, 178)
-HOSTS = {   # 原創的簡單扁平人物:小雅長髮、琥珀色上衣;阿哲短髮、眼鏡、藍色上衣
-    "小雅": {"x": 118, "hair": (62, 42, 38), "shirt": (232, 168, 64), "long": True, "glasses": False, "blink": 0.0},
-    "阿哲": {"x": W - 118, "hair": (38, 38, 44), "shirt": (78, 140, 200), "long": False, "glasses": True, "blink": 1.7},
+HOSTS = {   # 原創的簡單扁平人物:小雅長髮、琥珀色上衣;小晴鮑伯頭、眼鏡、藍色上衣
+    "小雅": {"x": 118, "hair": (62, 42, 38), "shirt": (232, 168, 64), "hair_style": "long", "glasses": False,
+           "blink": 0.0},
+    "小晴": {"x": W - 118, "hair": (110, 70, 52), "shirt": (78, 140, 200), "hair_style": "bob", "glasses": True,
+           "blink": 1.7},
 }
 
 
@@ -268,14 +270,20 @@ def draw_host(cv: Canvas, who: str, t: float, mouth: float, active: bool):
     d.rounded_rectangle((cx - 78, 668 + bob * 0.4, cx + 78, 760), radius=46, fill=h["shirt"])
     d.rectangle((cx - 13, hy + 34, cx + 13, 676 + bob * 0.4), fill=SKIN)
     # 頭髮(後)
-    if h["long"]:
+    style = h["hair_style"]
+    if style == "long":
         d.rounded_rectangle((cx - 52, hy - 50, cx + 52, hy + 70), radius=34, fill=h["hair"])
+    elif style == "bob":
+        d.rounded_rectangle((cx - 54, hy - 56, cx + 54, hy + 34), radius=30, fill=h["hair"])
     # 臉
     d.ellipse((cx - 44, hy - 50, cx + 44, hy + 44), fill=SKIN)
     # 頭髮(前)
-    if h["long"]:
+    if style == "long":
         d.chord((cx - 50, hy - 62, cx + 50, hy + 10), 180, 360, fill=h["hair"])
         d.pieslice((cx - 54, hy - 60, cx + 6, hy + 2), 180, 270, fill=h["hair"])
+    elif style == "bob":                                  # 齊瀏海
+        d.chord((cx - 50, hy - 64, cx + 50, hy - 4), 180, 360, fill=h["hair"])
+        d.rectangle((cx - 50, hy - 34, cx + 50, hy - 22), fill=h["hair"])
     else:
         d.chord((cx - 47, hy - 60, cx + 47, hy + 6), 185, 355, fill=h["hair"])
         d.rectangle((cx - 46, hy - 30, cx - 38, hy - 6), fill=h["hair"])
@@ -294,7 +302,7 @@ def draw_host(cv: Canvas, who: str, t: float, mouth: float, active: bool):
             d.rounded_rectangle((ex - 13, ey - 11, ex + 13, ey + 11), radius=6, outline=(40, 40, 46), width=3)
         d.line((cx - 4, ey - 2, cx + 4, ey - 2), fill=(40, 40, 46), width=3)
     # 腮紅
-    if h["long"]:
+    if style in ("long", "bob"):
         d.ellipse((cx - 34, hy + 8, cx - 20, hy + 16), fill=(240, 170, 160))
         d.ellipse((cx + 20, hy + 8, cx + 34, hy + 16), fill=(240, 170, 160))
     # 嘴:音量越大張越開

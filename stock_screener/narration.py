@@ -1,7 +1,7 @@
 """精選股影片的旁白:兩人一問一答,用台灣口音的離線語音模型合成,不需要任何 API 金鑰。
 
 - 中文:聯發科 Breeze2-VITS(由 BreezyVoice 蒸餾的繁體中文模型,台灣口音)。模型只有一位女聲:
-  小雅(主講)用原聲,阿哲(提問)由 ffmpeg 的 rubberband 把音高降低。
+  小雅(主講)用原聲,小晴(提問)由 ffmpeg 的 rubberband 把音高略為調高,兩人聽得出差別。
 - 讀音:g2pW 依上下文判斷破音字,採台灣讀法(例如「長榮」的長唸 ㄔㄤˊ、「綜合」的綜唸 ㄗㄨㄥˋ),
   轉成注音後直接餵給模型;數字先轉成國字讀法(249.5 → 兩百四十九點五)。
 - 英文公司名稱:Breeze2 不會唸英文,改用 Kokoro v1.1 的英文聲音,詞典沒有的字由 espeak-ng 補發音。
@@ -32,8 +32,8 @@ MODEL = "breeze2-vits+g2pw+kokoro-en"
 RATE = 22050                          # Breeze2 的取樣率
 KOKORO_RATE = 24000
 EN_SID = 0                            # Kokoro v1.1 的英文女聲
-HOST, GUEST = "小雅", "阿哲"          # 主講(女)、提問(男)
-SPEAKERS = {HOST: {"speed": 1.05, "pitch": 1.0}, GUEST: {"speed": 1.0, "pitch": 0.66}}
+HOST, GUEST = "小雅", "小晴"          # 主講、提問(兩位都是女聲)
+SPEAKERS = {HOST: {"speed": 1.05, "pitch": 1.0}, GUEST: {"speed": 1.0, "pitch": 1.1}}
 SPEED = 1.0
 NOISE = (0.33, 0.5)                   # VITS 的隨機程度;預設 0.667 / 0.8 偶爾會把字唸糊,調低較穩定
 WORD = re.compile(r"[A-Za-z][A-Za-z']*")
@@ -57,7 +57,7 @@ def available() -> str | None:
     except ImportError as exc:
         return f"缺少語音合成套件({exc.name});請執行 pip install \"piper-tts[zh]\" sherpa-onnx"
     if not shutil.which("ffmpeg"):
-        return "找不到 ffmpeg(阿哲的聲音需要)"
+        return "找不到 ffmpeg(小晴的聲音需要)"
     return None
 
 
@@ -282,7 +282,7 @@ def pitch(audio: np.ndarray, factor: float) -> np.ndarray:
     r = subprocess.run(["ffmpeg", "-loglevel", "error", "-f", "s16le", "-ar", str(RATE), "-ac", "1", "-i", "-",
                         "-af", f"rubberband=pitch={factor}", "-f", "s16le", "-"], input=pcm, capture_output=True)
     if r.returncode != 0 or not r.stdout:
-        log.warning("無法調整音高(ffmpeg 沒有 rubberband?),阿哲改用原聲")
+        log.warning("無法調整音高(ffmpeg 沒有 rubberband?),小晴改用原聲")
         return audio
     return np.frombuffer(r.stdout, "<i2").astype(np.float32) / 32767
 
@@ -327,7 +327,7 @@ class Narrator:
 
 
 # ------------------------------------------------------------------ script
-# 每頁是一段對話:[(說話者, 台詞), ...]。阿哲提問,小雅回答。
+# 每頁是一段對話:[(說話者, 台詞), ...]。小晴提問,小雅回答。
 
 def _n(v, d: int = 1) -> str:
     """Number for speech: no thousands separators, trailing zeros dropped."""
