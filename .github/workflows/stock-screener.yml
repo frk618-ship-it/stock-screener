@@ -6,8 +6,12 @@ name: 台股美股績優選股
 # 手動執行:Actions 頁面選「台股美股績優選股」→ Run workflow。
 
 on:
+  # GitHub 的排程常延遲好幾個小時、偶爾整個跳過,所以多排兩個備援時段;
+  # 當天(台灣日期)已經有報告就略過,不會重複執行。
   schedule:
-    - cron: "41 22 * * 1-5"
+    - cron: "41 22 * * 1-5"   # 台灣時間 06:41(週二至週六),美股收盤後
+    - cron: "53 23 * * 1-5"   # 07:53 備援
+    - cron: "47 5 * * 2-6"    # 13:47 備援,台股收盤後
   workflow_dispatch:
     inputs:
       market:
@@ -39,14 +43,28 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Skip if today's report already exists
+        id: guard
+        env:
+          EVENT: ${{ github.event_name }}
+        run: |
+          today=$(TZ=Asia/Taipei date +%F)
+          if [ "$EVENT" = "schedule" ] && [ -f "reports/stocks/$today.md" ]; then
+            echo "今天($today)已經有報告,略過這次排程"
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          fi
+
       - uses: actions/setup-python@v5
+        if: steps.guard.outputs.skip != 'true'
         with:
           python-version: "3.12"
           cache: pip
 
       - run: pip install -r requirements.txt
+        if: steps.guard.outputs.skip != 'true'
 
       - name: Screen stocks
+        if: steps.guard.outputs.skip != 'true'
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           FINMIND_TOKEN: ${{ secrets.FINMIND_TOKEN }}   # 選填:台股籌碼資料,免費註冊 finmindtrade.com 可提高請求上限
@@ -63,6 +81,7 @@ jobs:
 
       - name: Commit report
         id: commit
+        if: steps.guard.outputs.skip != 'true'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -82,6 +101,7 @@ jobs:
 
   publish:
     needs: run
+    if: needs.run.outputs.sha != ''
     permissions:
       contents: read
       pages: write

@@ -359,13 +359,20 @@ def _us_store(data_dir: Path) -> dict:
 def _us_fundamentals(args) -> int:
     import time
 
-    from .chips import FinMindSource
+    from .chips import FinMindSource, RateLimited
     from .data import YahooSource
     from .usfund import refresh, universe
 
     cfg = load_config(args.config)
     today = datetime.now(TZ).date()
-    names = universe(FinMindSource().dataset("USStockInfo"), args.min_cap)
+    path = Path(args.data_dir) / "us_fundamentals.json"
+    try:
+        names = universe(FinMindSource().dataset("USStockInfo"), args.min_cap)
+    except RateLimited as exc:      # FinMind 額度用完:沿用上次的美股清單,照樣更新財務資料
+        from .usfund import load as load_store
+
+        names = {s: e.get("n", s) for s, e in load_store(path).get("stocks", {}).items()}
+        log.warning("%s;沿用上次的美股清單(%d 檔)", exc, len(names))
     for m in cfg.markets.values():
         if m.key == "us":
             for s, n in m.stocks.items():
@@ -373,7 +380,7 @@ def _us_fundamentals(args) -> int:
     if not names:
         print("取不到美股清單")
         return 1
-    store = refresh(Path(args.data_dir) / "us_fundamentals.json", names, YahooSource().info, today,
+    store = refresh(path, names, YahooSource().info, today,
                     max_fetch=args.max, deadline=time.time() + args.minutes * 60)
     have = sum(1 for e in store["stocks"].values() if e.get("m"))
     print(f"美股財務資料:{have} / {len(names)} 檔有資料")

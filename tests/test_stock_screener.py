@@ -784,3 +784,19 @@ def test_tw_data_status_counts_usable_chips():
     good = {"inst": inst_rows(DAYS, 80_000, 30_000), "margin": [], "holding": []}
     res = screen_market(tw, prices, {"A.TW": GOOD_INFO, "B.TW": GOOD_INFO}, cfg, {"A.TW": good})
     assert res["data_status"]["chips"] == 1 and res["data_status"]["prices"] == 2
+
+
+def test_us_fundamentals_survives_finmind_rate_limit(tmp_path, monkeypatch):
+    from stock_screener import chips, data
+    from stock_screener.cli import main
+
+    def limited(self, name, **kw):
+        raise chips.RateLimited("FinMind: Requests reach the upper limit.")
+
+    monkeypatch.setattr(chips.FinMindSource, "dataset", limited)
+    monkeypatch.setattr(data.YahooSource, "info", lambda self, s: {"shortName": s, "returnOnEquity": 0.2})
+    (tmp_path / "us_fundamentals.json").write_text(json.dumps(
+        {"stocks": {"ZZZQ": {"n": "Old Co", "d": "2026-01-01"}}}), encoding="utf-8")
+    assert main(["us-fundamentals", "--data-dir", str(tmp_path), "--max", "100", "--minutes", "1"]) == 0
+    stocks = json.loads((tmp_path / "us_fundamentals.json").read_text(encoding="utf-8"))["stocks"]
+    assert "ZZZQ" in stocks and stocks["ZZZQ"]["d"] != "2026-01-01"
