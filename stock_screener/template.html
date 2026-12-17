@@ -650,8 +650,8 @@ function renderTrack(q = "") {
   document.getElementById("market").innerHTML = `
     <section>
       <div class="seg" role="group" aria-label="市場">${TRACK.markets.map(m => `<button type="button" data-m="${m.key}" aria-pressed="${m === mk}">${esc(m.name)}</button>`).join("")}</div>
-      <p class="hint">追蹤每份報告的精選股發布後的實際表現:進場價為報告日之後第一個交易日的開盤價,報酬為到最新收盤價為止(已還原除權息),
-        大盤同樣從進場日開盤算起,用的是 <span class="m">${esc(mk.benchmark || "")}</span>。不挑結果,後來被剔除的股票也照算。
+      <p class="hint">追蹤每份報告的精選股發布後的實際表現:進場價為報告日之後第一個交易日的開盤價;之後的報告不再列入精選時,在下一個交易日開盤賣出,
+        報酬算到出場價或最新收盤價(已還原除權息),大盤用同一段期間的 <span class="m">${esc(mk.benchmark || "")}</span>。不挑結果,後來被剔除的股票也照算。
         自 <span class="m">${esc(TRACK.first)}</span> 起共 <span class="m">${TRACK.reports}</span> 份報告,更新於 <span class="m">${esc(TRACK.generated_at.slice(0, 10))}</span>。</p>
       <div class="panels">
         <div><span class="k">精選股平均報酬</span><span class="reading ${cls(s.avg_ret)}">${pct(s.avg_ret, 2)}</span><span class="k">同期大盤 <span class="m ${cls(s.avg_bench)}">${pct(s.avg_bench, 2)}</span></span></div>
@@ -677,10 +677,10 @@ function renderTrack(q = "") {
       </tbody></table></div>
     </section>
     <section><div class="sechd"><h2>每筆精選</h2><span class="k"><span class="m">${mk.picks.length}</span> 筆,新的在上面</span></div>
-      <div class="tbl"><table><thead><tr><th class="l">報告日期</th><th class="l pin">股票</th><th>入選分數</th><th>進場價</th><th>最新價</th><th>交易日</th><th>報酬</th><th>大盤</th><th>超額</th></tr></thead><tbody>
+      <div class="tbl"><table><thead><tr><th class="l">報告日期</th><th class="l pin">股票</th><th>入選分數</th><th>進場價</th><th>出場/最新價</th><th>交易日</th><th>報酬</th><th>大盤</th><th>超額</th></tr></thead><tbody>
       ${mk.picks.map(p => `<tr><td class="l num">${esc(p.date)}</td><td class="l pin"><a href="#diag=${encodeURIComponent(p.symbol.replace(/\.TWO?$/, ""))}">${esc(p.name)}</a><span class="sym">${esc(p.symbol)}</span></td>
         <td class="num">${num(p.score)}</td>${p.ret == null ? `<td class="num">${px(p.entry)}</td><td colspan="5" class="l"><span class="st">${esc(p.status)}</span></td>` :
-        `<td class="num">${px(p.entry)}</td><td class="num">${px(p.last)}</td><td class="num">${p.days}</td><td class="num ${cls(p.ret)}">${pct(p.ret, 2)}</td>
+        `<td class="num">${px(p.entry)}</td><td class="num">${px(p.last)}${p.status === "已出場" ? ` <span class="st" title="${esc(p.exit_date)} 開盤賣出">已出場</span>` : ""}</td><td class="num">${p.days}</td><td class="num ${cls(p.ret)}">${pct(p.ret, 2)}</td>
         <td class="num ${cls(p.bench)}">${pct(p.bench, 2)}</td><td class="num ${cls(p.excess)}">${pct(p.excess, 2)}</td>`}</tr>`).join("")}
       </tbody></table></div>
       <p class="foot-note">過去績效不代表未來表現。</p>

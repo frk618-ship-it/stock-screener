@@ -602,15 +602,20 @@ def test_track_performance(tmp_path):
     assert [c["date"] for c in m["cohorts"]] == ["2026-12-09", "2026-12-05", "2026-12-02"]
     # the 12-02 report enters at the next trading day's (12-03) open, not the report day's close
     a = next(p for p in m["picks"] if p["date"] == "2026-12-02" and p["symbol"] == "A")
-    assert a["entry_date"] == "2026-12-03" and a["entry"] == 10.5 and a["ret"] == pytest.approx(13 / 10.5 - 1, abs=1e-4)
-    assert a["bench"] == pytest.approx(0.03) and a["excess"] == pytest.approx(13 / 10.5 - 1.03, abs=1e-4) and a["days"] == 3
+    assert a["entry_date"] == "2026-12-03" and a["entry"] == 10.5
+    # the 12-05 report drops A and B: both are sold at the next trading day's (12-07) open
+    assert a["status"] == "已出場" and a["exit_date"] == "2026-12-07" and a["last"] == 12 and a["days"] == 2
+    assert a["ret"] == pytest.approx(12 / 10.5 - 1, abs=1e-4)
+    assert a["bench"] == pytest.approx(0.02) and a["excess"] == pytest.approx(12 / 10.5 - 1.02, abs=1e-4)
     assert next(p for p in m["picks"] if p["date"] == "2026-12-09")["status"] == "待進場"
     late = next(p for p in m["picks"] if p["date"] == "2026-12-05")
     assert late["symbol"] == "C" and late["entry_date"] == "2026-12-07" and late["entry"] == 4
     assert late["ret"] == pytest.approx(0.5, abs=1e-4)
+    # dropped by the 12-09 report, but no trading day after it yet: still held
+    assert late["status"] == "持有中" and late["exit_pending"] == "2026-12-09" and late["bench"] == pytest.approx(103 / 102 - 1, abs=1e-4)
     s_ = m["summary"]
     assert s_["picks"] == 4 and s_["tracked"] == 3 and s_["win_rate"] == pytest.approx(2 / 3, abs=1e-3)
-    assert s_["avg_ret"] == pytest.approx((13 / 10.5 - 1 - 0.1 + 0.5) / 3, abs=1e-4)
+    assert s_["avg_ret"] == pytest.approx((12 / 10.5 - 1 - 0.1 + 0.5) / 3, abs=1e-4)
     # curve: flat at the 12-02 close, A+B bought at 12-03's open, swapped to C at 12-07's open
     assert [p["date"] for p in m["curve"]][:2] == ["2026-12-02", "2026-12-03"]
     assert m["curve"][1]["port"] == pytest.approx((11 / 10.5 - 1) / 2, abs=1e-4)

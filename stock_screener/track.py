@@ -7,8 +7,11 @@
 - 進場價 = 報告日期**之後第一個交易日的開盤價**(報告日當天不進場;週五的報告在下週一開盤進場)。
   讀到報告後最早能買進的價格就是隔一個交易日開盤,不會用到發布前或發布當天的價格。
   報告日之後還沒有交易日標示「待進場」;進場日就是最新一天時還看不出績效,標示「今日進場」。
-- 報酬 = 最新收盤價 / 進場開盤價 − 1(已還原除權息);大盤同樣從進場日的開盤算到最新收盤,超額報酬 = 報酬 − 大盤。
-- 另外記錄持有 5、20、60 個交易日的報酬,資料不夠的天數不算。
+- 出場:之後的報告不再把它列入精選(從績優名單消失)時,在那份報告日期之後第一個交易日的開盤價賣出,
+  標示「已出場」;名單消失但還沒到下一個交易日的,仍算持有中。之後又重新入選,算新的一筆。
+- 報酬 = 出場價(還沒出場用最新收盤價)/ 進場開盤價 − 1(已還原除權息);大盤用同一段期間
+  (進場日開盤到出場日開盤或最新收盤)的指數報酬,超額報酬 = 報酬 − 大盤。
+- 另外記錄持有 5、20、60 個交易日的報酬(之前就出場的用出場報酬),資料不夠的天數不算。
 - 每日組合:每天等權持有最近一份已進場報告的精選股,和大盤比累積報酬;換股不計手續費與稅。
 - 價格資料抓不到的股票標示為「無價格」,不計入平均。
 """
@@ -105,10 +108,13 @@ def build(reports: list[dict], prices: dict, now: datetime | None = None) -> dic
             pos = [_entry(bench, r["date"]) for r in reps]
             reps = [r for k, r in enumerate(reps) if pos[k] is None or k == 0 or pos[k - 1] != pos[k]]
         picks, cohorts = [], []
-        for rep in reps:
+        for k, rep in enumerate(reps):
             m = rep["markets"][key]
             rows = []
             for p in m["picks"]:
+                # 第一份不再列入精選的後續報告:在它之後第一個交易日開盤賣出
+                drop = next((r["date"] for r in reps[k + 1:]
+                             if p["symbol"] not in {q["symbol"] for q in r["markets"][key]["picks"]}), None)
                 b = bars.get(p["symbol"])
                 row = {"date": rep["date"], "symbol": p["symbol"], "name": p["name"], "score": p["score"]}
                 i = _entry(b, rep["date"]) if b is not None else None
@@ -120,14 +126,24 @@ def build(reports: list[dict], prices: dict, now: datetime | None = None) -> dic
                     row.update(status="今日進場", entry_date=b.index[i].date().isoformat(), entry=round(float(b.Open.iloc[i]), 4))
                 else:
                     s, e = b.Close, b.Open.iloc[i]
-                    row.update(status="持有中", entry_date=s.index[i].date().isoformat(), entry=round(float(e), 4),
-                               last_date=s.index[-1].date().isoformat(), last=round(float(s.iloc[-1]), 4),
-                               days=len(s) - 1 - i, ret=_r(e, s.iloc[-1]))
-                    for h in HORIZONS:
+                    x = _entry(b, drop) if drop else None
+                    if x is not None and x > i:             # 已出場:賣在出場日開盤
+                        out, end = b.Open.iloc[x], x
+                        row.update(status="已出場", exit_date=s.index[x].date().isoformat())
+                    else:
+                        out, end = s.iloc[-1], len(s) - 1
+                        row.update(status="持有中")
+                        if drop:
+                            row["exit_pending"] = drop
+                    row.update(entry_date=s.index[i].date().isoformat(), entry=round(float(e), 4),
+                               last_date=s.index[end].date().isoformat(), last=round(float(out), 4),
+                               days=end - i, ret=_r(e, out))
+                    for h in HORIZONS:                      # 持有 h 日前就出場的,算實際出場的報酬
                         if i + h < len(s):
-                            row[f"ret_{h}"] = _r(e, s.iloc[i + h])
+                            row[f"ret_{h}"] = _r(e, s.iloc[i + h]) if i + h < end or end == len(s) - 1 else row["ret"]
                     if bench is not None and (j := _entry(bench, rep["date"])) is not None:
-                        row["bench"] = _r(bench.Open.iloc[j], bench.Close.iloc[-1])
+                        jx = _entry(bench, drop) if row["status"] == "已出場" else None
+                        row["bench"] = _r(bench.Open.iloc[j], bench.Open.iloc[jx] if jx is not None else bench.Close.iloc[-1])
                         row["excess"] = round(row["ret"] - row["bench"], 5)
                 rows.append(row)
             picks += rows
