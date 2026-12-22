@@ -3,7 +3,8 @@
 畫面分兩區:
 - 上方是資訊動畫,跟著對話的節奏出場:開場的選股公式與大盤表現;每一檔的名次與名稱、綜合分數環、
   技術 / 財務 / 籌碼分數條、關鍵指標,近 6 個月股價走勢線上再標出進場區間、停損與參考目標;結尾是總覽。
-- 下方是主持人小雅(左)與小晴(右):說話的人嘴型跟著語音音量動,會眨眼,對話框逐字打出台詞。
+- 下方是主持人小雅(左)與小晴(右):擬真人物照片(AI 產生的虛構人物),說話時依語音音量切換張嘴的影格,
+  會眨眼;說話的人照片加亮框,對話框逐字打出台詞。
 
 每一格用 Pillow 繪製,直接送進 ffmpeg 編碼(H.264 + AAC)。
 需要:ffmpeg(含 libx264)與中文字型(Noto Sans CJK 或文泉驛;GitHub Actions 由 workflow 安裝)。
@@ -31,7 +32,7 @@ SECONDS = {"title": 4.0, "pick": 5.0, "outro": 6.0}   # 每段最短秒數(旁�
 LEAD, TAIL, GAP = 0.5, 0.8, 0.3                      # 每段旁白前後留白、換人說話的停頓(秒)
 FADE = 0.35                                          # 換段時資訊區淡出
 STAGE_Y = 500                                        # 主持人區的上緣
-VERSION = 2                                          # 畫面設計改版時加一,讓舊影片重做
+VERSION = 3                                          # 畫面設計改版時加一,讓舊影片重做
 
 # Console 主題的石墨色(與網頁深色模式一致);台股慣例:漲紅、跌綠
 C = {
@@ -245,75 +246,51 @@ def wrap(cv: Canvas, s: str, size: int, width: int) -> list[str]:
 
 # ------------------------------------------------------------------ hosts
 
-SKIN = (243, 206, 178)
-HOSTS = {   # 原創的簡單扁平人物:小雅長髮、琥珀色上衣;小晴鮑伯頭、眼鏡、藍色上衣
-    "小雅": {"x": 118, "hair": (62, 42, 38), "shirt": (232, 168, 64), "hair_style": "long", "glasses": False,
-           "blink": 0.0},
-    "小晴": {"x": W - 118, "hair": (110, 70, 52), "shirt": (78, 140, 200), "hair_style": "bob", "glasses": True,
-           "blink": 1.7},
+HOST_DIR = Path(__file__).with_name("hosts")
+HOSTS = {   # 擬真主持人:AI 產生的虛構人物照片(不是真人)。小雅是長髮女生;小晴是短髮男生
+    "小雅": {"x": 118, "file": "ya", "blink": 0.0},
+    "小晴": {"x": W - 118, "file": "qing_m", "blink": 1.7},
 }
+PW, PH, PY = 164, 184, 536          # 照片大小與上緣(下緣貼齊畫面底部)
+_FACES: dict = {}
+
+
+def face(who: str, state: str, active: bool):
+    """The portrait in one state (base, half, open, blink), dimmed when the host is not speaking."""
+    key = (who, state, active)
+    if key not in _FACES:
+        from PIL import Image, ImageDraw
+
+        im = Image.open(HOST_DIR / f"{HOSTS[who]['file']}_{state}.jpg").convert("RGB").resize((PW, PH), Image.LANCZOS)
+        if not active:
+            im = Image.blend(im, Image.new("RGB", im.size, C["stage"]), 0.3)
+        mask = Image.new("L", im.size, 0)
+        ImageDraw.Draw(mask).rounded_rectangle((0, 0, PW - 1, PH + 20), radius=18, fill=255)
+        _FACES[key] = (im, mask)
+    return _FACES[key]
+
+
+def mouth_state(t: float, level: float, offset: float) -> str:
+    """Which frame of the portrait: blinks every 3.6 s; the mouth opens with the voice's loudness."""
+    if ((t + offset) % 3.6) < 0.13:
+        return "blink"
+    return "open" if level > 0.5 else "half" if level > 0.15 else "base"
 
 
 def draw_host(cv: Canvas, who: str, t: float, mouth: float, active: bool):
     h = HOSTS[who]
     d = cv.d
     cx = h["x"]
-    bob = -2.5 * mouth if active else 1.2 * math.sin(t * 1.6 + h["blink"])
-    hy = 606 + bob                                        # 頭的中心
+    x0 = int(cx - PW / 2)
     # 名牌
-    tag = who
-    tw = cv.width(tag, 20) + 24
-    d.rounded_rectangle((cx - tw / 2, 508, cx + tw / 2, 538), radius=15,
+    tw = cv.width(who, 20) + 24
+    d.rounded_rectangle((cx - tw / 2, 502, cx + tw / 2, 530), radius=14,
                         fill=C["accent"] if active else C["deep"], outline=C["accent"] if active else C["rule2"])
-    d.text((cx, 523), tag, font=cv.f("bold", 20), fill=C["accent_ink"] if active else C["muted"], anchor="mm")
-    # 身體與脖子
-    d.rounded_rectangle((cx - 78, 668 + bob * 0.4, cx + 78, 760), radius=46, fill=h["shirt"])
-    d.rectangle((cx - 13, hy + 34, cx + 13, 676 + bob * 0.4), fill=SKIN)
-    # 頭髮(後)
-    style = h["hair_style"]
-    if style == "long":
-        d.rounded_rectangle((cx - 52, hy - 50, cx + 52, hy + 70), radius=34, fill=h["hair"])
-    elif style == "bob":
-        d.rounded_rectangle((cx - 54, hy - 56, cx + 54, hy + 34), radius=30, fill=h["hair"])
-    # 臉
-    d.ellipse((cx - 44, hy - 50, cx + 44, hy + 44), fill=SKIN)
-    # 頭髮(前)
-    if style == "long":
-        d.chord((cx - 50, hy - 62, cx + 50, hy + 10), 180, 360, fill=h["hair"])
-        d.pieslice((cx - 54, hy - 60, cx + 6, hy + 2), 180, 270, fill=h["hair"])
-    elif style == "bob":                                  # 齊瀏海
-        d.chord((cx - 50, hy - 64, cx + 50, hy - 4), 180, 360, fill=h["hair"])
-        d.rectangle((cx - 50, hy - 34, cx + 50, hy - 22), fill=h["hair"])
-    else:
-        d.chord((cx - 47, hy - 60, cx + 47, hy + 6), 185, 355, fill=h["hair"])
-        d.rectangle((cx - 46, hy - 30, cx - 38, hy - 6), fill=h["hair"])
-        d.rectangle((cx + 38, hy - 30, cx + 46, hy - 6), fill=h["hair"])
-    # 眼睛(每 3.6 秒眨一次)
-    ey = hy - 4
-    blink = ((t + h["blink"]) % 3.6) < 0.13
-    for ex in (cx - 17, cx + 17):
-        if blink:
-            d.line((ex - 6, ey, ex + 6, ey), fill=(40, 32, 30), width=3)
-        else:
-            d.ellipse((ex - 5, ey - 7, ex + 5, ey + 7), fill=(40, 32, 30))
-            d.ellipse((ex - 1, ey - 5, ex + 3, ey - 1), fill=(255, 255, 255))
-    if h["glasses"]:
-        for ex in (cx - 17, cx + 17):
-            d.rounded_rectangle((ex - 13, ey - 11, ex + 13, ey + 11), radius=6, outline=(40, 40, 46), width=3)
-        d.line((cx - 4, ey - 2, cx + 4, ey - 2), fill=(40, 40, 46), width=3)
-    # 腮紅
-    if style in ("long", "bob"):
-        d.ellipse((cx - 34, hy + 8, cx - 20, hy + 16), fill=(240, 170, 160))
-        d.ellipse((cx + 20, hy + 8, cx + 34, hy + 16), fill=(240, 170, 160))
-    # 嘴:音量越大張越開
-    my = hy + 22
-    if mouth > 0.08:
-        mh, mw = 3 + 13 * mouth, 9 + 4 * mouth
-        d.ellipse((cx - mw, my - mh / 2, cx + mw, my + mh / 2), fill=(150, 56, 58))
-        if mh > 9:
-            d.ellipse((cx - mw * 0.55, my + mh / 2 - 5, cx + mw * 0.55, my + mh / 2 - 1), fill=(225, 120, 120))
-    else:
-        d.arc((cx - 11, my - 9, cx + 11, my + 5), 20, 160, fill=(150, 56, 58), width=3)
+    d.text((cx, 516), who, font=cv.f("bold", 20), fill=C["accent_ink"] if active else C["muted"], anchor="mm")
+    # 照片:說話的人加亮色外框
+    im, mask = face(who, mouth_state(t, mouth if active else 0.0, h["blink"]), active)
+    d.rounded_rectangle((x0 - 4, PY - 4, x0 + PW + 3, H + 30), radius=21, fill=C["accent"] if active else C["rule"])
+    cv.img.paste(im, (x0, PY), mask)
 
 
 def draw_stage(cv: Canvas, t_abs: float, t_scene: float, scene: Scene, env: dict, frame: int):
@@ -716,7 +693,8 @@ def make_market_video(snapshot: dict, m: dict, out_dir: Path, url: str = "", fon
                nar.outro_script(m)]
     # 同一份內容已經做過(例如 /stocks/ 第二次建置)就直接沿用
     meta = out_dir / f"{m['key']}.json"
-    sig = hashlib.sha256(json.dumps([VERSION, date, url, narrator is not None and [nar.MODEL, nar.SPEAKERS, nar.SPEED],
+    sig = hashlib.sha256(json.dumps([VERSION, date, url, narrator is not None and [nar.MODEL, nar.SPEAKERS, nar.SPEED,
+                                                                    getattr(narrator, "signature", list)()],
                                      scripts, m["picks"], [rows[s] for s in m["picks"]]],
                                     sort_keys=True, default=str).encode()).hexdigest()[:16]
     if meta.exists():
