@@ -680,7 +680,7 @@ def test_narration_script():
     r = {"symbol": "2330.TW", "name": "台積電", "industry": "半導體業", "score": 82.04, "diagnosis": {"level": "績優股"},
          "levels": {"status": "wait", "entry_low": 1050, "entry_high": 1080, "stop": 990}, "news": {"label": "偏多"}}
     t = n.title_script(tw, "2026-12-12")
-    assert t[0] == (n.GUEST, "小雅,12月12日的台股績優股出爐了嗎?") and t[1] == (n.HOST, "出爐囉!這次一共精選出1檔!")
+    assert t[0] == (n.GUEST, "小雅,今天的台股績優股出爐了嗎?") and t[1] == (n.HOST, "出爐囉!這次一共精選出1檔!")
     assert t[-1] == (n.HOST, "大盤近三個月下跌百分之10,這時候更要挑體質好的公司!")
     assert n.pick_script(tw, r, 0, ST) == [
         (n.GUEST, "第1名是哪一檔?"), (n.HOST, "是台積電,代號二三三零,屬於半導體業!綜合分數82分,是績優股。"),
@@ -691,6 +691,13 @@ def test_narration_script():
     assert p[0] == (n.GUEST, "那第2名呢?") and p[1][1].startswith("是NVIDIA!綜合分數")
     assert all(who in n.SPEAKERS for who, _ in n.outro_script(tw))
     assert n.as_text(p[:1]) == "小晴:那第2名呢?"
+    # 小晴只說固定句子:每一句都有預先產生的真人聲音片段
+    lines = n.guest_lines()
+    said = [x for s in (t, n.pick_script(tw, r, 0, ST), p, n.outro_script(tw)) for who, x in s if who == n.GUEST]
+    assert set(said) <= set(lines) and len(lines) == len(set(lines))
+    assert set(n.guest_lines(picks=20)) >= {n.ASK_NEXT[i % 4].format(n=i + 1) for i in range(20)}
+    have = {f.name for f in n.guest_dir().glob("*.wav")}
+    assert {n.clip_name(x) for x in lines} <= have, "小晴的聲音片段不齊:請執行 python -m stock_screener.guest_voice"
     assert n.zh_int(249) == "兩百四十九" and n.zh_int(1050) == "一千零五十" and n.zh_int(12) == "十二"
     assert n.zh_int(20500) == "兩萬零五百" and n.zh_int(2412) == "兩千四百一十二" and n.zh_int(0) == "零"
     assert n.zh_number("258.5") == "兩百五十八點五" and n.zh_number("615.46") == "六百一十五點四六"

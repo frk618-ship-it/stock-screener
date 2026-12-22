@@ -5,6 +5,9 @@
 - 讀音:g2pW 依上下文判斷破音字,採台灣讀法(例如「長榮」的長唸 ㄔㄤˊ、「綜合」的綜唸 ㄗㄨㄥˋ),
   轉成注音後直接餵給模型;數字先轉成國字讀法(249.5 → 兩百四十九點五)。
 - 英文公司名稱:Breeze2 不會唸英文,改用 Kokoro v1.1 的英文聲音,詞典沒有的字由 espeak-ng 補發音。
+- 小晴的真人聲音:小晴的台詞都是固定句子(``guest_lines()``),由 ``guest_voice.py`` 用 CosyVoice 3 複製一段
+  真人錄音(經本人同意)的音色預先產生,存在 ``voices/guest/``。原始錄音不放進 repo,只有產生好的台詞片段
+  (與公開影片裡聽到的聲音相同)。找得到對應片段就用真人聲音,找不到(例如台詞改了)時改用 Breeze2 調高音高。
 
 模型第一次使用時下載到 ``~/.cache/stock-screener/voices``(可用環境變數 ``STOCK_SCREENER_VOICES`` 改位置):
 Breeze2 約 120 MB、g2pW 約 150 MB(Hugging Face),Kokoro 約 360 MB(sherpa-onnx 的 GitHub release)。
@@ -39,6 +42,28 @@ NOISE = (0.33, 0.5)                   # VITS 的隨機程度;預設 0.667 / 0.8 
 WORD = re.compile(r"[A-Za-z][A-Za-z']*")
 LATIN = re.compile(r"[A-Za-z][A-Za-z0-9&'.\- ]*[A-Za-z0-9.]|[A-Za-z]")
 DIGITS = "零一二三四五六七八九"
+
+
+def guest_dir() -> Path:
+    return Path(os.environ.get("GUEST_VOICE_DIR") or Path(__file__).with_name("voices") / "guest")
+
+
+def clip_name(text: str) -> str:
+    """File name of the pre-made clip of one line: changes with the words, so an edited line falls back to Breeze2."""
+    import hashlib
+
+    return hashlib.sha1(text.encode()).hexdigest()[:16] + ".wav"
+
+
+def read_clip(path: Path) -> np.ndarray:
+    import wave
+
+    with wave.open(str(path)) as w:
+        rate, a = w.getframerate(), np.frombuffer(w.readframes(w.getnframes()), "<i2").astype(np.float32) / 32767
+    if rate != RATE and a.size:
+        n = int(len(a) * RATE / rate)
+        a = np.interp(np.linspace(0, len(a) - 1, n), np.arange(len(a)), a).astype(np.float32)
+    return a
 
 
 def voice_dir() -> Path:
@@ -298,6 +323,14 @@ class Narrator:
         except Exception as exc:                    # 英文聲音不是必要:缺少時英文名稱略過不唸
             log.warning("英文語音無法使用:%s", exc)
             self.en = None
+        g = guest_dir()
+        self.clips = {p.name: p for p in g.glob("*.wav")} if g.is_dir() else {}
+        if self.clips:
+            log.info("小晴使用真人聲音片段:%d 句", len(self.clips))
+
+    def signature(self) -> list:
+        """What the voices depend on, for the video cache: the guest clips that exist."""
+        return sorted((k, p.stat().st_size) for k, p in self.clips.items())
 
     def _english(self, text: str) -> np.ndarray:
         if self.en is None:
@@ -312,6 +345,11 @@ class Narrator:
 
     def say(self, text: str, who: str = HOST) -> np.ndarray:
         sp = SPEAKERS[who]
+        clip = self.clips.get(clip_name(text)) if who == GUEST else None
+        if clip is not None:
+            audio = read_clip(clip)
+            peak = float(np.abs(audio).max()) if audio.size else 0.0
+            return (audio * (0.8 / peak) if peak > 0 else audio).astype(np.float32)
         out, pos = [], 0
         for mt in LATIN.finditer(text):
             if text[pos:mt.start()].strip(" ,、,"):
@@ -367,7 +405,7 @@ def title_script(m: dict, date: str) -> list[tuple[str, str]]:
     w = m.get("weights") or {}
     names = {"technical": "技術", "fundamental": "財務", "chip": "籌碼"}
     mix = "、".join(f"{names[k]}百分之{_n(v * 100, 0)}" for k, v in w.items() if v > 0 and k in names)
-    lines = [(GUEST, f"{HOST},{say_date(date)}的{m['name']}績優股出爐了嗎?"),
+    lines = [(GUEST, f"{HOST},今天的{m['name']}績優股出爐了嗎?"),          # 小晴只說固定句子(預先錄好)
              (HOST, f"出爐囉!這次一共精選出{len(m['picks'])}檔!")]
     if mix:
         lines += [(GUEST, "分數是怎麼算的?"), (HOST, f"綜合分數由{mix}組成,而且要先通過必要條件才能入選。")]
@@ -404,10 +442,24 @@ def pick_script(m: dict, r: dict, i: int, status: dict) -> list[tuple[str, str]]
 
 
 def outro_script(m: dict) -> list[tuple[str, str]]:
-    return [(GUEST, f"今天{len(m['picks'])}檔都介紹完了,哪裡可以看更完整的資料?"),
+    return [(GUEST, "今天的精選都介紹完了,哪裡可以看更完整的資料?"),
             (HOST, "完整排名、進出場點位和個股診斷,都在我們的網站上喔!"),
             (GUEST, "最後提醒大家?"),
             (HOST, "本影片僅供研究參考,不構成投資建議,我們下次見!")]
+
+
+def guest_lines(markets=("台股", "美股"), picks: int = 20) -> list[str]:
+    """Every line 小晴 can say, for pre-making her clips: the scripts with any data give only these."""
+    out: dict[str, None] = {}
+    for name in markets:
+        m = {"name": name, "picks": [""] * picks, "weights": {"technical": 1.0}, "benchmark_ret_3m": 0.0}
+        for who, text in title_script(m, "") + outro_script(m):
+            if who == GUEST:
+                out[text] = None
+    for i in range(picks):
+        out[ASK_NEXT[i % len(ASK_NEXT)].format(n=i + 1)] = None
+        out[ASK_BUY[i % len(ASK_BUY)]] = None
+    return list(out)
 
 
 def as_text(lines: list[tuple[str, str]]) -> str:
