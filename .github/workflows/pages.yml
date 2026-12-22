@@ -61,7 +61,8 @@ jobs:
       - name: Build
         run: |
           python -m stock_screener site -o public --video          # 含精選股影片與旁白(public/video/)
-          mkdir -p public/stocks && cp -r public/video public/stocks/   # 影片內容相同,直接沿用
+          mkdir -p public/stocks
+          if [ -d public/video ]; then cp -r public/video public/stocks/; fi   # 影片內容相同,直接沿用(沒有 ffmpeg 時沒有影片)
           python -m stock_screener site -o public/stocks --video   # 舊網址 /stocks/ 也能開
           printf 'User-agent: *\nDisallow: /\n' > public/robots.txt
           touch public/.nojekyll
