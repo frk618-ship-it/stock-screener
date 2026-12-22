@@ -247,9 +247,9 @@ def wrap(cv: Canvas, s: str, size: int, width: int) -> list[str]:
 # ------------------------------------------------------------------ hosts
 
 HOST_DIR = Path(__file__).with_name("hosts")
-HOSTS = {   # 擬真主持人:AI 產生的虛構人物照片(不是真人)。小雅長髮;小晴鮑伯頭、戴眼鏡
+HOSTS = {   # 擬真主持人:AI 產生的虛構人物照片(不是真人)。小雅是長髮女生;小晴是短髮男生
     "小雅": {"x": 118, "file": "ya", "blink": 0.0},
-    "小晴": {"x": W - 118, "file": "qing", "blink": 1.7},
+    "小晴": {"x": W - 118, "file": "qing_m", "blink": 1.7},
 }
 PW, PH, PY = 164, 184, 536          # 照片大小與上緣(下緣貼齊畫面底部)
 _FACES: dict = {}

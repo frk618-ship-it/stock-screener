@@ -1,13 +1,13 @@
 """精選股影片的旁白:兩人一問一答,用台灣口音的離線語音模型合成,不需要任何 API 金鑰。
 
-- 中文:聯發科 Breeze2-VITS(由 BreezyVoice 蒸餾的繁體中文模型,台灣口音)。模型只有一位女聲:
-  小雅(主講)用原聲,小晴(提問)由 ffmpeg 的 rubberband 把音高略為調高,兩人聽得出差別。
+- 中文:聯發科 Breeze2-VITS(由 BreezyVoice 蒸餾的繁體中文模型,台灣口音),小雅(主講,女生)用它的原聲。
 - 讀音:g2pW 依上下文判斷破音字,採台灣讀法(例如「長榮」的長唸 ㄔㄤˊ、「綜合」的綜唸 ㄗㄨㄥˋ),
   轉成注音後直接餵給模型;數字先轉成國字讀法(249.5 → 兩百四十九點五)。
 - 英文公司名稱:Breeze2 不會唸英文,改用 Kokoro v1.1 的英文聲音,詞典沒有的字由 espeak-ng 補發音。
 - 小晴的真人聲音:小晴的台詞都是固定句子(``guest_lines()``),由 ``guest_voice.py`` 用 CosyVoice 3 複製一段
   真人錄音(經本人同意)的音色預先產生,存在 ``voices/guest/``。原始錄音不放進 repo,只有產生好的台詞片段
-  (與公開影片裡聽到的聲音相同)。找得到對應片段就用真人聲音,找不到(例如台詞改了)時改用 Breeze2 調高音高。
+  (與公開影片裡聽到的聲音相同)。小晴是男生,找得到對應片段就用真人聲音,找不到(例如台詞改了)時改用 Breeze2,由 ffmpeg 的 rubberband
+  把音高降低。
 
 模型第一次使用時下載到 ``~/.cache/stock-screener/voices``(可用環境變數 ``STOCK_SCREENER_VOICES`` 改位置):
 Breeze2 約 120 MB、g2pW 約 150 MB(Hugging Face),Kokoro 約 360 MB(sherpa-onnx 的 GitHub release)。
@@ -35,8 +35,8 @@ MODEL = "breeze2-vits+g2pw+kokoro-en"
 RATE = 22050                          # Breeze2 的取樣率
 KOKORO_RATE = 24000
 EN_SID = 0                            # Kokoro v1.1 的英文女聲
-HOST, GUEST = "小雅", "小晴"          # 主講、提問(兩位都是女聲)
-SPEAKERS = {HOST: {"speed": 1.05, "pitch": 1.0}, GUEST: {"speed": 1.0, "pitch": 1.1}}
+HOST, GUEST = "小雅", "小晴"          # 主講(女聲)、提問(男聲)
+SPEAKERS = {HOST: {"speed": 1.05, "pitch": 1.0}, GUEST: {"speed": 1.0, "pitch": 0.8}}   # 小晴缺片段時才用 Breeze2(降音高)
 SPEED = 1.0
 NOISE = (0.33, 0.5)                   # VITS 的隨機程度;預設 0.667 / 0.8 偶爾會把字唸糊,調低較穩定
 WORD = re.compile(r"[A-Za-z][A-Za-z']*")
