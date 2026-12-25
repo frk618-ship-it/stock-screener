@@ -558,11 +558,12 @@ async function diagnose(opts) {
   row.diagnosis = diagnoseRow(row, opts.universe, opts.marketName || mc.name, cfg.min_score,
                               {technical: mc.technical, fundamental: mc.fundamental, chip: mc.chip});
   row.date = bars[bars.length - 1].date;
+  row.spark = bars.slice(-120).map(b => +b.close.toPrecision(4));   // 近 120 日收盤(網頁走勢圖用)
   row.live = true;
   return row;
 }
 
-const LIVE = {diagnose, technical, levels, fundamental, chip, twMetrics, usMetrics, checkFilters, composite, diagnoseRow,
+const LIVE = {LABELS, fmt, diagnose, technical, levels, fundamental, chip, twMetrics, usMetrics, checkFilters, composite, diagnoseRow,
               sma, ema, rsi, macd, kd, crossedUp, adjustTW, adjustUS, dataset, RateLimited};
 if (typeof module !== "undefined" && module.exports) module.exports = LIVE;
 else root.LIVE = LIVE;

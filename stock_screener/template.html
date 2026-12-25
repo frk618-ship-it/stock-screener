@@ -368,6 +368,28 @@ footer { margin-top: var(--space-2xl); padding-top: var(--space-md); border-top:
 .spk .xh { stroke: var(--color-muted); stroke-width: 1; }
 .spk .tip { min-width: 8.5rem; }
 .spk-k { font-size: var(--text-xs); color: var(--color-muted); }
+.spk.wide { max-width: 40rem; margin: 0; } .spk.wide .ln { stroke-width: 1.5; } .spk.wide + .spk-k { margin-top: calc(-1 * var(--space-sm)); }
+/* 個股診斷:結果出現時的動畫、評分細項、雷達圖展開 */
+@keyframes pop { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes grow { from { transform: scaleX(0); } to { transform: none; } }
+.dcard.pop { animation: pop 480ms var(--ease-out) both; }
+.dcard.pop .sc .bar i, details.parts[open] .pr .bar i { transform-origin: left; animation: grow 800ms var(--ease-out) 120ms both; }
+details.parts { border-top: var(--rule-hair) solid var(--color-rule); padding-top: var(--space-sm); }
+details.parts summary { cursor: pointer; width: fit-content; font-weight: 500; color: var(--color-ink-2); }
+details.parts summary:hover { color: var(--color-ink); }
+details.parts[open] .pgrid { animation: pop 320ms var(--ease-out) both; }
+.pgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: var(--space-md) var(--space-xl); margin-top: var(--space-sm); }
+.pgrid h3 { margin: 0 0 var(--space-2xs); font-size: var(--text-sm); color: var(--color-muted); font-weight: 500; }
+.pr { display: grid; grid-template-columns: 8.5em minmax(3rem, 1fr) auto; align-items: center; gap: var(--space-xs); min-height: 26px; font-size: var(--text-sm); color: var(--color-ink-2); border-radius: var(--radius-chip); }
+.pr:hover { background: var(--color-paper-3); }
+.pr > span:first-child { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.pr .bar { height: 6px; border-radius: 3px; background: var(--color-track); overflow: hidden; }
+.pr .bar i { display: block; height: 100%; border-radius: 3px; background: var(--color-bar); }
+.pr b { font-weight: 400; font-size: var(--text-xs); color: var(--color-ink); text-align: right; }
+.pr.na { color: var(--color-muted); }
+@keyframes rgrow { from { transform: scale(0.2); opacity: 0; } to { transform: none; opacity: 1; } }
+.radar .poly, .radar .base, .radar .vx { transform-box: view-box; transform-origin: 200px 162px; animation: rgrow 650ms var(--ease-out) both; transition: opacity var(--dur-short) var(--ease-out); }
+.radar .fade { opacity: 0.12; }
 .who .spk, .who .spk-k { grid-column: 1 / -1; } .who .spk { max-width: 26rem; }
 /* 分數分布圖 */
 .sc-plot .d { stroke: var(--color-paper-2); stroke-width: 2; transition: opacity var(--dur-short) var(--ease-out), r var(--dur-micro) var(--ease-out); }
@@ -553,33 +575,33 @@ function placeTip(box, tip, px, py) {      // 提示框放在游標旁邊,不超
 }
 
 /* 精選卡片:近期收盤走勢,標出進場區間(色帶)、停損(綠虛線)與目標(紅虛線) */
-function sparkSvg(r) {
+function sparkSvg(r, w = 240, h = 84, wide = false) {
   const p = (r.spark || []).filter(v => v != null), L = r.levels || {};
   if (p.length < 2) return "";
-  const w = 240, h = 84, T = 6, B = 6, all = [...p, L.stop, L.target, L.entry_low, L.entry_high].filter(v => v != null);
+  const T = 6, B = 6, all = [...p, L.stop, L.target, L.entry_low, L.entry_high].filter(v => v != null);
   let lo = Math.min(...all), hi = Math.max(...all); const pad = (hi - lo) * 0.06 || 1; lo -= pad; hi += pad;
   const x = i => i / (p.length - 1) * w, y = v => T + (hi - v) / (hi - lo) * (h - T - B);
   const d = p.map((v, i) => `${i ? "L" : "M"}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join("");
   const hl = (v, c) => v == null ? "" : `<line class="${c}" x1="0" x2="${w}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}"/>`;
   const chg = p[p.length - 1] / p[0] - 1;
-  return `<div class="spk" data-s="${esc(r.symbol)}"><svg viewBox="0 0 ${w} ${h}" role="img" aria-label="近 ${p.length} 個交易日收盤走勢,期間 ${pct(chg)}">
+  return `<div class="spk${wide ? " wide" : ""}" data-s="${esc(r.symbol)}"><svg viewBox="0 0 ${w} ${h}" role="img" aria-label="近 ${p.length} 個交易日收盤走勢,期間 ${pct(chg)}">
     ${L.entry_low != null ? `<rect class="band" x="0" width="${w}" y="${y(L.entry_high).toFixed(1)}" height="${Math.max(1, y(L.entry_low) - y(L.entry_high)).toFixed(1)}"/>` : ""}
     <path class="ar" d="${d}L${w},${h}L0,${h}Z"/>${hl(L.stop, "stop")}${hl(L.target, "tgt")}<path class="ln" d="${d}"/>
     <circle class="dot" cx="${w}" cy="${y(p[p.length - 1]).toFixed(1)}" r="3.5"/>
     <line class="xh" y1="0" y2="${h}" x1="0" x2="0" visibility="hidden"/><rect x="0" y="0" width="${w}" height="${h}" fill="transparent"/></svg><div class="tip" hidden></div></div>
-    <span class="spk-k">近 ${p.length} 日 <span class="m ${cls(chg)}">${pct(chg)}</span> · 色帶為進場區間</span>`;
+    <span class="spk-k">近 ${p.length} 日 <span class="m ${cls(chg)}">${pct(chg)}</span> · 色帶為進場區間${L.stop != null ? ",綠虛線停損、紅虛線目標" : ""}${wide ? ",滑鼠或手指移到圖上看每天收盤" : ""}</span>`;
 }
 function bindSpark(box, r) {
   const p = (r.spark || []).filter(v => v != null), L = r.levels || {}, svg = box.querySelector("svg"), xh = svg.querySelector(".xh"), tip = box.querySelector(".tip");
   const px2 = v => Number(v).toLocaleString("en-US", {maximumFractionDigits: 2});
   const move = e => {
     const b = svg.getBoundingClientRect(), k = (e.clientX - b.left) / b.width, i = Math.max(0, Math.min(p.length - 1, Math.round(k * (p.length - 1))));
-    const vx = i / (p.length - 1) * 240; xh.setAttribute("x1", vx); xh.setAttribute("x2", vx); xh.setAttribute("visibility", "visible");
+    const vw = svg.viewBox.baseVal.width, vx = i / (p.length - 1) * vw; xh.setAttribute("x1", vx); xh.setAttribute("x2", vx); xh.setAttribute("visibility", "visible");
     const back = p.length - 1 - i, vs = p[p.length - 1] / p[i] - 1;
     tip.innerHTML = `<span class="k">${back ? `${back} 個交易日前` : "最新收盤"}</span><div><span>收盤</span><b class="m">${px2(p[i])}</b></div>` +
       (back ? `<div><span>至今</span><b class="m ${cls(vs)}">${pct(vs)}</b></div>` : "") +
       (L.stop != null ? `<div><span>距停損</span><b class="m">${pct(L.stop / p[i] - 1)}</b></div>` : "");
-    placeTip(box, tip, vx / 240 * b.width, b.height / 2);
+    placeTip(box, tip, vx / vw * b.width, b.height / 2);
   };
   svg.addEventListener("pointermove", move); svg.addEventListener("pointerdown", move);
   svg.addEventListener("pointerleave", () => { tip.hidden = true; xh.setAttribute("visibility", "hidden"); });
@@ -1015,6 +1037,17 @@ function stored(sym) {
   return e ? {row: e.row, date: e.date} : null;
 }
 
+function partsHtml(r) {                      // 評分細項:每個指標的得分(0 到 100)與實際數值
+  const LB = typeof LIVE !== "undefined" && LIVE.LABELS;
+  if (!LB) return "";
+  const secs = [["technical", "技術"], ["fundamental", "財務"], ["chip", "籌碼"]].filter(([k]) => r[k]?.parts && Object.keys(r[k].parts).length);
+  if (!secs.length) return "";
+  return `<details class="parts"><summary>評分細項(每個指標的得分與數值)</summary><div class="pgrid">${secs.map(([k, name]) => `<div><h3>${name}面 <span class="m">${num(r[k].score, 0)}</span> 分</h3>${
+    Object.entries(r[k].parts).map(([pk, v]) => { const lab = LB[pk]; if (!lab) return "";
+      const val = LIVE.fmt(lab[3], r[k].metrics?.[lab[2]], r[k]), sc = v == null ? null : Math.round(v * 100);
+      return `<div class="pr${sc == null ? " na" : ""}" title="${esc(lab[0])}:${esc(val)},得分 ${sc == null ? "無資料" : sc + " / 100"}"><span>${esc(lab[0])}</span><span class="bar"><i style="width:${sc ?? 0}%"></i></span><b class="m">${esc(val)}</b></div>`; }).join("")}</div>`).join("")}</div></details>`;
+}
+
 function dcard(res, tok, state = {}) {
   if (res.error) return `<article class="dcard"><div class="hd">${chip("找不到")}<span class="nm">${esc(tok)}</span></div><p class="sum">${esc(res.error)}。台股可輸入代號或中文名稱,美股可輸入代號或英文名稱。</p></article>`;
   if (state.loading) return `<article class="dcard" aria-busy="true"><div class="hd">${chip("診斷中")}<span class="nm">${esc(res.name)}</span><span class="sym">${esc(res.sym)}</span></div>
@@ -1037,6 +1070,8 @@ function dcard(res, tok, state = {}) {
     <p class="sum">${esc(d.summary)}${r.pick && !r.live && state.date === DATA.date ? "名列今日精選。" : ""}</p>
     ${noFund ? `<p class="dwarn">這檔美股不在財務資料範圍內(市值約 50 億美元以上的公司),只能評估技術面,因此無法判定。</p>` : ""}
     ${meters(r)}
+    ${sparkSvg(r, 640, 170, true)}
+    ${partsHtml(r)}
     <div class="sw"><div><h3>優勢</h3><ul>${li(d.strengths)}</ul></div><div><h3>弱點</h3><ul>${li(d.weaknesses)}</ul></div></div>
     ${lvHtml(r)}
     ${(() => { const nw = r.news || newsOf(r.symbol); return nw ? newsHtml(nw, 5, r.news ? "" : "(每日選股時更新)") : res.market === "tw" ? '<p class="dmeta">消息面:這檔股票不在每日選股或診斷紀錄中,暫無新聞評比(新聞在每日選股時更新)。</p>' : ""; })()}
@@ -1070,18 +1105,22 @@ async function runDiag(text) {
   for (let i = 0; i < list.length; i++) {             // 一次一檔,避免同時大量請求
     const {tok, res} = list[i];
     if (res.error) continue;
-    let html;
+    let html, shownRow = null;
     try {
       const row = await diagnoseLive(res);
       html = dcard(res, tok, {row, date: row.date});
-      got.push({res, row});
+      got.push({res, row}); shownRow = row;
     } catch (err) {
       const old = stored(res.sym);
       html = dcard(res, tok, old ? {row: old.row, date: old.date, error: err.message} : {error: err.message});
-      if (old) got.push({res, row: old.row});
+      if (old) { got.push({res, row: old.row}); shownRow = old.row; }
     }
     if (id !== runId) return;
-    document.getElementById("dc" + i).innerHTML = html;
+    const slot = document.getElementById("dc" + i);
+    slot.innerHTML = html;
+    const sp = slot.querySelector(".spk");
+    if (sp && shownRow) bindSpark(sp, shownRow);
+    if (!CALM) { slot.querySelector(".dcard")?.classList.add("pop"); slot.querySelectorAll(".reading, .sc b").forEach(countUp); }
     if (got.length) renderCompare(got);
   }
   btn.disabled = false; btn.textContent = "診斷";
@@ -1168,9 +1207,9 @@ function drawCompare() {
   const px = v => v == null ? "—" : Number(v).toLocaleString("en-US", {maximumFractionDigits: 2});
   const sign = v => (v > 0 ? "+" : v < 0 ? "−" : "±") + Math.abs(Math.round(v));
   const table = [
-    ["綜合分數", r => r.score, v => num(v), true],
+    ["綜合分數", r => r.score, v => v == null ? "—" : sbar(v) + num(v), true],
     ["判定", r => r.diagnosis?.level, v => esc(v || "—")],
-    ...AXES.map(([a, f]) => [a, f, (v, r) => (v == null ? "—" : num(v, 0)) +
+    ...AXES.map(([a, f]) => [a, f, (v, r) => (v == null ? "—" : sbar(v) + num(v, 0)) +
       (PEER_AX.includes(a) && peers[r.symbol] && peers[r.symbol].aspects[a] != null ? `<span class="subname">同業 ${num(peers[r.symbol].aspects[a], 0)}${v == null ? "" : `(${sign(v - peers[r.symbol].aspects[a])})`}</span>` : ""), true]),
     ["所屬產業", r => peers[r.symbol]?.name, (v, r) => v ? `${esc(v)}<span class="subname">同業 ${peers[r.symbol].count} 檔</span>` : "—"],
     ["點位狀態", r => r.levels?.status, v => v ? esc(ST[v] || v) : "—"],
@@ -1226,6 +1265,12 @@ function drawCompare() {
     if (peerMode) { CMP.peer = s; if (!CMP.slot[s]) CMP.slot = {...CMP.slot}; drawCompare(); return; }
     CMP.on = CMP.on.includes(s) ? (CMP.on.length > 2 ? CMP.on.filter(x => x !== s) : CMP.on) : [...CMP.on, s].slice(0, 3);
     CMP.user = true; assignSlots(); drawCompare();
+  });
+  box.querySelectorAll(".picker button").forEach(b => {      // 滑過股票名稱:只突顯那檔的雷達圖
+    const sl = slotOf(b.dataset.s), svg = box.querySelector(".radar svg");
+    if (!sl || !svg) return;
+    b.onpointerenter = () => svg.querySelectorAll(".poly, .vx").forEach(e => e.classList.toggle("fade", !e.classList.contains("s" + sl)));
+    b.onpointerleave = () => svg.querySelectorAll(".fade").forEach(e => e.classList.remove("fade"));
   });
   const tip = box.querySelector(".radar .tip"), radar = box.querySelector(".radar");
   box.querySelectorAll(".radar .hit").forEach(c => {
