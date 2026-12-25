@@ -4,9 +4,9 @@
 - 讀音:g2pW 依上下文判斷破音字,採台灣讀法(例如「長榮」的長唸 ㄔㄤˊ、「綜合」的綜唸 ㄗㄨㄥˋ),
   轉成注音後直接餵給模型;數字先轉成國字讀法(249.5 → 兩百四十九點五)。
 - 英文公司名稱:Breeze2 不會唸英文,改用 Kokoro v1.1 的英文聲音,詞典沒有的字由 espeak-ng 補發音。
-- 小晴的真人聲音:小晴的台詞都是固定句子(``guest_lines()``),由 ``guest_voice.py`` 用 CosyVoice 3 複製一段
+- 小凱的真人聲音:小凱的台詞都是固定句子(``guest_lines()``),由 ``guest_voice.py`` 用 CosyVoice 3 複製一段
   真人錄音(經本人同意)的音色預先產生,存在 ``voices/guest/``。原始錄音不放進 repo,只有產生好的台詞片段
-  (與公開影片裡聽到的聲音相同)。小晴是男生,找得到對應片段就用真人聲音,找不到(例如台詞改了)時改用 Breeze2,由 ffmpeg 的 rubberband
+  (與公開影片裡聽到的聲音相同)。小凱是男生,找得到對應片段就用真人聲音,找不到(例如台詞改了)時改用 Breeze2,由 ffmpeg 的 rubberband
   把音高降低。
 
 模型第一次使用時下載到 ``~/.cache/stock-screener/voices``(可用環境變數 ``STOCK_SCREENER_VOICES`` 改位置):
@@ -35,8 +35,8 @@ MODEL = "breeze2-vits+g2pw+kokoro-en"
 RATE = 22050                          # Breeze2 的取樣率
 KOKORO_RATE = 24000
 EN_SID = 0                            # Kokoro v1.1 的英文女聲
-HOST, GUEST = "小雅", "小晴"          # 主講(女聲)、提問(男聲)
-SPEAKERS = {HOST: {"speed": 1.05, "pitch": 1.0}, GUEST: {"speed": 1.0, "pitch": 0.8}}   # 小晴缺片段時才用 Breeze2(降音高)
+HOST, GUEST = "小雅", "小凱"          # 主講(女聲)、提問(男聲)
+SPEAKERS = {HOST: {"speed": 1.05, "pitch": 1.0}, GUEST: {"speed": 1.0, "pitch": 0.8}}   # 小凱缺片段時才用 Breeze2(降音高)
 SPEED = 1.0
 NOISE = (0.33, 0.5)                   # VITS 的隨機程度;預設 0.667 / 0.8 偶爾會把字唸糊,調低較穩定
 WORD = re.compile(r"[A-Za-z][A-Za-z']*")
@@ -82,7 +82,7 @@ def available() -> str | None:
     except ImportError as exc:
         return f"缺少語音合成套件({exc.name});請執行 pip install \"piper-tts[zh]\" sherpa-onnx"
     if not shutil.which("ffmpeg"):
-        return "找不到 ffmpeg(小晴的聲音需要)"
+        return "找不到 ffmpeg(小凱的聲音需要)"
     return None
 
 
@@ -307,7 +307,7 @@ def pitch(audio: np.ndarray, factor: float) -> np.ndarray:
     r = subprocess.run(["ffmpeg", "-loglevel", "error", "-f", "s16le", "-ar", str(RATE), "-ac", "1", "-i", "-",
                         "-af", f"rubberband=pitch={factor}", "-f", "s16le", "-"], input=pcm, capture_output=True)
     if r.returncode != 0 or not r.stdout:
-        log.warning("無法調整音高(ffmpeg 沒有 rubberband?),小晴改用原聲")
+        log.warning("無法調整音高(ffmpeg 沒有 rubberband?),小凱改用原聲")
         return audio
     return np.frombuffer(r.stdout, "<i2").astype(np.float32) / 32767
 
@@ -326,7 +326,7 @@ class Narrator:
         g = guest_dir()
         self.clips = {p.name: p for p in g.glob("*.wav")} if g.is_dir() else {}
         if self.clips:
-            log.info("小晴使用真人聲音片段:%d 句", len(self.clips))
+            log.info("小凱使用真人聲音片段:%d 句", len(self.clips))
 
     def signature(self) -> list:
         """What the voices depend on, for the video cache: the guest clips that exist."""
@@ -365,7 +365,7 @@ class Narrator:
 
 
 # ------------------------------------------------------------------ script
-# 每頁是一段對話:[(說話者, 台詞), ...]。小晴提問,小雅回答。
+# 每頁是一段對話:[(說話者, 台詞), ...]。小凱提問,小雅回答。
 
 def _n(v, d: int = 1) -> str:
     """Number for speech: no thousands separators, trailing zeros dropped."""
@@ -405,7 +405,7 @@ def title_script(m: dict, date: str) -> list[tuple[str, str]]:
     w = m.get("weights") or {}
     names = {"technical": "技術", "fundamental": "財務", "chip": "籌碼"}
     mix = "、".join(f"{names[k]}百分之{_n(v * 100, 0)}" for k, v in w.items() if v > 0 and k in names)
-    lines = [(GUEST, f"{HOST},今天的{m['name']}績優股出爐了嗎?"),          # 小晴只說固定句子(預先錄好)
+    lines = [(GUEST, f"{HOST},今天的{m['name']}績優股出爐了嗎?"),          # 小凱只說固定句子(預先錄好)
              (HOST, f"出爐囉!這次一共精選出{len(m['picks'])}檔!")]
     if mix:
         lines += [(GUEST, "分數是怎麼算的?"), (HOST, f"綜合分數由{mix}組成,而且要先通過必要條件才能入選。")]
@@ -449,7 +449,7 @@ def outro_script(m: dict) -> list[tuple[str, str]]:
 
 
 def guest_lines(markets=("台股", "美股"), picks: int = 20) -> list[str]:
-    """Every line 小晴 can say, for pre-making her clips: the scripts with any data give only these."""
+    """Every line 小凱 can say, for pre-making his clips: the scripts with any data give only these."""
     out: dict[str, None] = {}
     for name in markets:
         m = {"name": name, "picks": [""] * picks, "weights": {"technical": 1.0}, "benchmark_ret_3m": 0.0}
