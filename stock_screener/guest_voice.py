@@ -1,7 +1,7 @@
-"""預先產生小晴的台詞片段:用 CosyVoice 3 複製一段真人錄音的音色(零樣本聲音複製)。
+"""預先產生小凱的台詞片段:用 CosyVoice 3 複製一段真人錄音的音色(零樣本聲音複製)。
 
-小晴的台詞都是固定句子(``narration.guest_lines()``),所以只要產生一次,存進 ``stock_screener/voices/guest/``
-給每天的影片拼接,每天建置不必跑這個 7 GB 的模型。改了小晴的台詞時在本機重跑一次(只會補做新的句子)。
+小凱的台詞都是固定句子(``narration.guest_lines()``),所以只要產生一次,存進 ``stock_screener/voices/guest/``
+給每天的影片拼接,每天建置不必跑這個 7 GB 的模型。改了小凱的台詞時在本機重跑一次(只會補做新的句子)。
 參考錄音不要放進 repo:任何人拿到都能複製這個聲音;repo 裡只有產生好的台詞片段。
 
 用法(需要 CosyVoice 的程式碼與 Fun-CosyVoice3-0.5B 模型,以及 torch / torchaudio)::
