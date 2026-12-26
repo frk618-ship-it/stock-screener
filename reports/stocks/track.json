@@ -1,15 +1,15 @@
 {
- "generated_at": "2026-12-25T02:48+00:00",
+ "generated_at": "2026-12-26T02:40+00:00",
  "first": "2026-12-04",
- "last": "2026-12-25",
- "reports": 19,
+ "last": "2026-12-26",
+ "reports": 20,
  "markets": [
   {
    "key": "tw",
    "name": "台股",
    "benchmark": "^TWII",
    "summary": {
-    "picks": 139,
+    "picks": 149,
     "tracked": 109,
     "unique": 15,
     "avg_ret": 0.00953,
@@ -105,6 +105,11 @@
     }
    ],
    "cohorts": [
+    {
+     "date": "2026-12-26",
+     "n": 10,
+     "tracked": 0
+    },
     {
      "date": "2026-12-25",
      "n": 10,
@@ -233,6 +238,76 @@
     }
    ],
    "picks": [
+    {
+     "date": "2026-12-26",
+     "symbol": "3661.TW",
+     "name": "世芯-KY",
+     "score": 63.3,
+     "status": "待進場"
+    },
+    {
+     "date": "2026-12-26",
+     "symbol": "6505.TW",
+     "name": "台塑化",
+     "score": 66.0,
+     "status": "待進場"
+    },
+    {
+     "date": "2026-12-26",
+     "symbol": "2357.TW",
+     "name": "華碩",
+     "score": 66.8,
+     "status": "待進場"
+    },
+    {
+     "date": "2026-12-26",
+     "symbol": "2207.TW",
+     "name": "和泰車",
+     "score": 69.7,
+     "status": "待進場"
+    },
+    {
+     "date": "2026-12-26",
+     "symbol": "2615.TW",
+     "name": "萬海",
+     "score": 70.1,
+     "status": "待進場"
+    },
+    {
+     "date": "2026-12-26",
+     "symbol": "2395.TW",
+     "name": "研華",
+     "score": 70.3,
+     "status": "待進場"
+    },
+    {
+     "date": "2026-12-26",
+     "symbol": "2379.TW",
+     "name": "瑞昱",
+     "score": 71.1,
+     "status": "待進場"
+    },
+    {
+     "date": "2026-12-26",
+     "symbol": "2412.TW",
+     "name": "中華電",
+     "score": 72.4,
+     "status": "待進場"
+    },
+    {
+     "date": "2026-12-26",
+     "symbol": "2609.TW",
+     "name": "陽明",
+     "score": 74.9,
+     "status": "待進場"
+    },
+    {
+     "date": "2026-12-26",
+     "symbol": "2603.TW",
+     "name": "長榮",
+     "score": 79.6,
+     "status": "待進場"
+    },
     {
      "date": "2026-12-25",
      "symbol": "3661.TW",
@@ -2234,7 +2309,7 @@
    "name": "美股",
    "benchmark": "^GSPC",
    "summary": {
-    "picks": 140,
+    "picks": 150,
     "tracked": 110,
     "unique": 16,
     "avg_ret": 0.0224,
@@ -2330,6 +2405,11 @@
     }
    ],
    "cohorts": [
+    {
+     "date": "2026-12-26",
+     "n": 10,
+     "tracked": 0
+    },
     {
      "date": "2026-12-25",
      "n": 10,
@@ -2458,6 +2538,76 @@
     }
    ],
    "picks": [
+    {
+     "date": "2026-12-26",
+     "symbol": "IBM",
+     "name": "IBM",
+     "score": 72.9,
+     "status": "待進場"
+    },
+    {
+     "date": "2026-12-26",
+     "symbol": "PEP",
+     "name": "PepsiCo",
+     "score": 73.9,
+     "status": "待進場"
+    },
+    {
+     "date": "2026-12-26",
+     "symbol": "ABBV",
+     "name": "AbbVie",
+     "score": 74.1,
+     "status": "待進場"
+    },
+    {
+     "date": "2026-12-26",
+     "symbol": "DIS",
+     "name": "Disney",
+     "score": 74.9,
+     "status": "待進場"
+    },
+    {
+     "date": "2026-12-26",
+     "symbol": "CVX",
+     "name": "Chevron",
+     "score": 75.5,
+     "status": "待進場"
+    },
+    {
+     "date": "2026-12-26",
+     "symbol": "TXN",
+     "name": "Texas Instruments",
+     "score": 76.3,
+     "status": "待進場"
+    },
+    {
+     "date": "2026-12-26",
+     "symbol": "META",
+     "name": "Meta Platforms",
+     "score": 77.4,
+     "status": "待進場"
+    },
+    {
+     "date": "2026-12-26",
+     "symbol": "CSCO",
+     "name": "Cisco",
+     "score": 78.0,
+     "status": "待進場"
+    },
+    {
+     "date": "2026-12-26",
+     "symbol": "V",
+     "name": "Visa",
+     "score": 80.9,
+     "status": "待進場"
+    },
+    {
+     "date": "2026-12-26",
+     "symbol": "MA",
+     "name": "Mastercard",
+     "score": 81.8,
+     "status": "待進場"
+    },
     {
      "date": "2026-12-25",
      "symbol": "IBM",

@@ -1,6 +1,6 @@
 {
  "2312.TW": {
-  "date": "2026-12-25",
+  "date": "2026-12-26",
   "market": "tw",
   "requested": "2026-12-04T23:00:17+08:00",
   "row": {
@@ -219,11 +219,11 @@
     ]
    },
    "news": {
-    "score": 20.0,
+    "score": 25.0,
     "label": "偏空",
-    "count": 8,
+    "count": 3,
     "pos": 0,
-    "neg": 3,
+    "neg": 2,
     "days": 3,
     "items": [
      {
@@ -241,24 +241,10 @@
       "s": -1
      },
      {
-      "title": "《外資賣超21-20》泰金寶(127)、帆宣(126)、精金(123)",
-      "source": "富聯網",
-      "link": "https://news.google.com/rss/articles/CBMiiAFBVV95cUxNaU5qdlg1U1JPaV9LR2UweVdxalBweHh5SW0tS0xUcTdqQXFUTUxMNWc1ZEU1MkJ5MmVOOUpibUw0czB1S1o2Nk9PZUxZdTgtZ0hxdENtdUJZdGYza1dlTFR5MFhpbXhGYlVWRzk1dEpKaEhlR3djaTFlZXVQU3hac3pHUEtXbE55?oc=5",
-      "time": "2026-12-22T23:35+00:00",
-      "s": -1
-     },
-     {
       "title": "金寶搶攻車用電子市場 CES 2027展示自主研發成果",
       "source": "TVBS新聞",
       "link": "https://news.google.com/rss/articles/CBMiTkFVX3lxTE10SFhvMjh4aEhsM3lIRVJjc0NKVFB3OUF5emJCb0dWNjh0R3g3WEVrd2g3OXlIeUxmczB5NXpoT2NoQWRyci1pYjF6Z1hyUQ?oc=5",
       "time": "2026-12-23T09:11+00:00",
-      "s": 0
-     },
-     {
-      "title": "挑戰3D列印龍頭寶座金寶下周舖貨拼10萬台| 台股證券",
-      "source": "三立新聞",
-      "link": "https://news.google.com/rss/articles/CBMiREFVX3lxTFBYSVhaZHRjT0JhZFhRZ3VNZ0hsUkVWQjJHVi1WT2YyZjhqaVJ4ck1PUGhkR0Fmb3NTT2JMYXh0WkZxcVZ6?oc=5",
-      "time": "2026-12-22T20:08+00:00",
       "s": 0
      }
     ]
@@ -266,7 +252,7 @@
   }
  },
  "3663.TWO": {
-  "date": "2026-12-25",
+  "date": "2026-12-26",
   "market": "tw",
   "requested": "2026-12-04T23:13:10+08:00",
   "row": {
