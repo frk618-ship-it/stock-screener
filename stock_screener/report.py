@@ -193,12 +193,13 @@ def load_latest(out_dir: Path) -> dict | None:
 
 
 def history(out_dir: Path, limit: int = 30) -> list[dict]:
-    """Past runs' picks, newest first: ``[{"date", "picks": {market: [symbols]}}]``."""
+    """Past runs' picks, newest first: ``[{"date", "picks": {market: [symbols]}, "names": {symbol: name}}]``."""
     out = []
     for p in sorted(out_dir.glob("????-??-??.json"), reverse=True)[:limit]:
         try:
             snap = json.loads(p.read_text(encoding="utf-8"))
         except ValueError:
             continue
-        out.append({"date": snap["date"], "picks": {m["key"]: m["picks"] for m in snap["markets"]}})
+        names = {r["symbol"]: r.get("name") or r["symbol"] for m in snap["markets"] for r in m.get("rows", []) if r["symbol"] in m["picks"]}
+        out.append({"date": snap["date"], "picks": {m["key"]: m["picks"] for m in snap["markets"]}, "names": names})
     return out
