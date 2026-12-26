@@ -26,7 +26,7 @@ from . import narration as nar
 log = logging.getLogger(__name__)
 
 SPEED = 1.1        # CosyVoice 本身的語速:再快,短句容易含糊
-TEMPO = 1.36       # 再由 ffmpeg 加快(不變音高):錄音本身講得慢,合起來約是原本語速的 1.5 倍
+TEMPO = 1.56       # 再由 ffmpeg 加快(不變音高):錄音本身講得慢,合起來約是原本語速的 1.7 倍
 
 
 def tempo(audio: np.ndarray, rate: int, factor: float) -> np.ndarray:
