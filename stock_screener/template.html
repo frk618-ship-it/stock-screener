@@ -412,6 +412,20 @@ tr.co { cursor: pointer; } tr.co td:first-child::before { content: "▸ "; color
 tr.cod td { background: var(--color-paper-3); white-space: normal; text-align: left; }
 tr.cod .cl { display: flex; flex-wrap: wrap; gap: var(--space-2xs) var(--space-lg); animation: pop 300ms var(--ease-out) both; }
 tr.cod .cl span { display: inline-flex; gap: var(--space-xs); align-items: baseline; }
+/* 產業排名:產業地圖、面向對照 */
+.ind-map .ind { fill: var(--color-cool); fill-opacity: 0.55; stroke: var(--color-cool); stroke-width: 1.5; transition: opacity var(--dur-short) var(--ease-out), fill-opacity var(--dur-micro) var(--ease-out); }
+.ind-map .ind.none { fill: var(--color-paper-2); fill-opacity: 1; stroke: var(--color-muted); }
+.ind-map .ind.sel { fill: var(--color-accent); fill-opacity: 0.85; stroke: var(--color-accent); stroke-width: 2; }
+.ind-map .ind.hl { fill-opacity: 0.9; stroke: var(--color-ink); stroke-width: 2; }
+.ind-map .ind.dim { opacity: 0.1; }
+.ind-map svg { cursor: default; }
+.subh { margin: 0 0 var(--space-xs); font-size: var(--text-md); font-weight: 500; }
+.asp { display: grid; gap: var(--space-2xs); }
+.asp .pr { grid-template-columns: 5em minmax(4rem, 1fr) 6.2em; }
+.asp .bar { position: relative; overflow: visible; }
+.asp .bar em { position: absolute; top: -4px; bottom: -4px; width: 2px; margin-left: -1px; background: var(--color-ink); border-radius: 1px; }
+.asp .pr b span { margin-left: var(--space-2xs); font-size: var(--text-xs); }
+#secd .tk-grid { margin-bottom: var(--space-md); }
 .who .spk, .who .spk-k { grid-column: 1 / -1; } .who .spk { max-width: 26rem; }
 /* 分數分布圖 */
 .sc-plot .d { stroke: var(--color-paper-2); stroke-width: 2; transition: opacity var(--dur-short) var(--ease-out), r var(--dur-micro) var(--ease-out); }
@@ -1061,8 +1075,30 @@ function renderTrack(q = "") {
 
 /* ------------------------------------------------------------ 產業排名 */
 
-let SECT_SORT = "";                        // 產業清單的排序:預設 / 平均分 / 績優檔數 / 檔數
+let SECT_SORT = "", SECT_Q = "";             // 產業清單的排序與搜尋字
 const SECT_SORTS = [["", "預設"], ["avg", "平均分"], ["good", "績優檔數"], ["count", "檔數"]];
+
+/* 產業地圖:橫軸平均分數、縱軸績優股比例,圓的大小是檔數;點圓看該產業 */
+function indMapSvg(inds, w, sel) {
+  const h = 280, L = 44, R = 18, T = 14, B = 40, iw = w - L - R, ih = h - T - B;
+  const avgs = inds.map(g => g.avg).filter(v => v != null);
+  const x0 = Math.floor(Math.min(...avgs) / 5) * 5, x1 = Math.ceil(Math.max(...avgs) / 5) * 5;
+  const ys = inds.map(g => g.count ? g.good / g.count * 100 : 0), y1 = Math.max(10, Math.ceil(Math.max(...ys) / 10) * 10);
+  const mc = Math.max(...inds.map(g => g.count));
+  const x = v => L + (v - x0) / Math.max(1, x1 - x0) * iw, y = v => T + (y1 - v) / y1 * ih, rr = n => 4 + Math.sqrt(n / mc) * 16;
+  const xt = []; for (let v = x0; v <= x1; v += (x1 - x0) > 30 ? 10 : 5) xt.push(v);
+  const yt = [0, y1 / 2, y1];
+  const lab = new Set([...inds].sort((a, b) => b.good - a.good).slice(0, 3).map(g => g.name).concat(sel ? [sel.name] : []));
+  const pts = inds.filter(g => g.avg != null).map(g => ({g, cx: x(g.avg), cy: y(g.count ? g.good / g.count * 100 : 0), r: rr(g.count)}));
+  return {pts, svg: `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" role="img" aria-label="${inds.length} 個產業的平均分數與績優股比例">
+    ${yt.map(v => `<line class="${v ? "grid" : "zero"}" x1="${L}" x2="${L + iw}" y1="${y(v)}" y2="${y(v)}"/><text class="ax" x="${L - 6}" y="${y(v) + 4}" text-anchor="end">${Math.round(v)}%</text>`).join("")}
+    ${xt.map(v => `<text class="ax" x="${x(v)}" y="${T + ih + 16}" text-anchor="middle">${v}</text>`).join("")}
+    <text class="at" x="${L + iw}" y="${h - 4}" text-anchor="end">產業平均分數 →</text><text class="at" x="${L - 34}" y="${T}" transform="rotate(-90 ${L - 34} ${T})" text-anchor="end">績優股比例 →</text>
+    ${[...pts].sort((a, b) => b.r - a.r).map(p => `<circle class="ind${p.g === sel ? " sel" : ""}${p.g.good ? "" : " none"}" data-g="${esc(p.g.name)}" cx="${p.cx.toFixed(1)}" cy="${p.cy.toFixed(1)}" r="${p.r.toFixed(1)}"/>`).join("")}
+    ${pts.filter(p => lab.has(p.g.name)).map(p => `<text class="nl" x="${(p.cx + p.r + 4).toFixed(1)}" y="${(p.cy + 4).toFixed(1)}">${esc(p.g.name)}</text>`).join("")}
+    <rect x="0" y="0" width="${w}" height="${h}" fill="transparent"/></svg>`};
+}
+
 function renderSectors(q = "") {
   const [mk0, ind0] = q.split("/");
   const mk = SECTORS.markets.find(m => m.key === mk0) || SECTORS.markets[0];
@@ -1072,28 +1108,99 @@ function renderSectors(q = "") {
   const link = g => `#sector=${encodeURIComponent(mk.key + "/" + g)}`;
   const cap = v => v == null ? "—" : mk.key === "tw" ? num(v / 1e8, 0) + " 億" : num(v / 1e9, 1) + "B";
   const lv = r => `<span class="chip ${LEVEL[r.level] || "na"}" title="${esc(r.excluded.join("、"))}">${esc(r.level)}</span>`;
+  // 全市場各面向的平均(依檔數加權),和所選產業對照
+  const ASP = ["趨勢", "動能", "獲利能力", "成長性", "財務體質", "估值"];
+  const mAvg = Object.fromEntries(ASP.map(a => { const gs = mk.industries.filter(g => g.aspects?.[a] != null);
+    const n = gs.reduce((s, g) => s + g.count, 0); return [a, n ? gs.reduce((s, g) => s + g.aspects[a] * g.count, 0) / n : null]; }));
+  const aspHtml = ind?.aspects && ASP.some(a => ind.aspects[a] != null) ? `<div class="asp" aria-label="${esc(ind.name)}各面向與全市場平均">${ASP.map(a => { const v = ind.aspects[a], m = mAvg[a];
+    return `<div class="pr${v == null ? " na" : ""}" title="${esc(a)}:${esc(ind.name)} ${v == null ? "無資料" : num(v, 0)},全市場平均 ${m == null ? "—" : num(m, 0)}"><span>${esc(a)}</span>
+      <span class="bar"><i style="width:${(v ?? 0).toFixed(0)}%"></i>${m == null ? "" : `<em style="left:${m.toFixed(0)}%"></em>`}</span><b class="m">${v == null ? "—" : num(v, 0)}${v != null && m != null ? `<span class="${v - m >= 0 ? "up" : "down"}">${v - m >= 0 ? "+" : "−"}${Math.abs(Math.round(v - m))}</span>` : ""}</b></div>`; }).join("")}</div>
+    <p class="foot-note">長條是${esc(ind.name)}的平均分數,直線刻度是全市場平均(依檔數加權);估值分數越高代表越便宜。</p>` : "";
+  const list = SECT_SORT ? [...mk.industries].sort((a, b) => (b[SECT_SORT] ?? -1) - (a[SECT_SORT] ?? -1)) : mk.industries;
   document.getElementById("market").innerHTML = `
     <section>
       <div class="seg" role="group" aria-label="市場">${SECTORS.markets.map(m => `<button type="button" data-m="${m.key}" aria-pressed="${m === mk}">${esc(m.name)}</button>`).join("")}</div>
       <p class="hint">${esc(mk.name)}共 <span class="m">${mk.stocks.toLocaleString()}</span> 檔、<span class="m">${mk.industries.length}</span> 個${mk.key === "tw" ? "產業" : "產業類別"},其中 <b class="m">${good}</b> 檔為績優股(通過必要條件且綜合分數 ≥ ${SECTORS.min_score})。
         綜合分數 = ${esc(w)}${mk.key === "tw" ? "(全市場排名不計籌碼面)" : ""}。資料日期 <span class="m">${esc(SECTORS.date)}</span>。產業右側的數字依序為:績優檔數、總檔數、平均分。</p>
-      <div class="seg rng" role="group" aria-label="產業排序"><span class="k" style="align-self:center">排序</span>${SECT_SORTS.map(([k, l]) => `<button type="button" data-o="${k}" aria-pressed="${SECT_SORT === k}">${l}</button>`).join("")}</div>
-      <div class="inds">${(SECT_SORT ? [...mk.industries].sort((a, b) => (b[SECT_SORT] ?? -1) - (a[SECT_SORT] ?? -1)) : mk.industries).map(g => `<button type="button" data-g="${esc(g.name)}" aria-pressed="${g === ind}" title="績優 ${g.good} 檔,共 ${g.count} 檔,平均 ${num(g.avg)} 分"><span>${esc(g.name)}</span>
+    </section>
+    <section><div class="sechd"><h2>產業地圖</h2><span class="k">越右越高分、越上面績優股越多,圓越大檔數越多;點圓看該產業</span></div>
+      <div class="legend"><span><i class="dp"></i>目前選取</span><span><i class="dk"></i>有績優股</span><span><i class="dx"></i>沒有績優股</span></div>
+      <div class="chart sc-plot ind-map" id="imap"><div class="tip" hidden></div></div>
+    </section>
+    <section>
+      <div class="tfilter"><input class="field" type="search" id="sq" value="${esc(SECT_Q)}" placeholder="搜尋產業或股票名稱" aria-label="搜尋產業或股票名稱">
+        <div class="seg rng" role="group" aria-label="產業排序"><span class="k" style="align-self:center">排序</span>${SECT_SORTS.map(([k, l]) => `<button type="button" data-o="${k}" aria-pressed="${SECT_SORT === k}">${l}</button>`).join("")}</div>
+        <span class="k" id="sqn"></span></div>
+      <div class="inds">${list.map(g => `<button type="button" data-g="${esc(g.name)}" aria-pressed="${g === ind}" title="績優 ${g.good} 檔,共 ${g.count} 檔,平均 ${num(g.avg)} 分"><span>${esc(g.name)}</span>
         <span class="g${g.good ? " has" : ""}">${g.good}</span><span class="n">${g.count} 檔</span><span class="a">${num(g.avg, 0)}</span><span class="ab" aria-hidden="true"><i style="width:${Math.max(0, Math.min(100, g.avg || 0)).toFixed(0)}%"></i></span></button>`).join("")}</div>
-      ${ind ? `<div class="sechd"><h2>${esc(ind.name)}:前 ${ind.top.length} 名</h2><span class="k">點股票名稱可做完整的即時診斷</span></div>
-      <div class="tbl"><table><thead><tr><th>排名</th><th class="l pin">股票</th><th class="l">判定</th><th>綜合</th><th>技術</th><th>財務</th>
+    </section>
+    ${ind ? `<section id="secd"><div class="sechd"><h2>${esc(ind.name)}:前 ${ind.top.length} 名</h2><span class="k">績優 <span class="m">${ind.good}</span> 檔 / 共 <span class="m">${ind.count}</span> 檔,平均 <span class="m">${num(ind.avg)}</span> 分</span></div>
+      <div class="tk-grid">
+        <div><div class="legend"><span><i class="dp"></i>績優股</span><span><i class="dk"></i>觀察</span><span><i class="dx"></i>不符合</span><span class="k">技術 × 財務分數,點一下看診斷</span></div>
+          <div class="chart sc-plot" id="iscat"><div class="tip" hidden></div></div></div>
+        <div><h3 class="subh">各面向與全市場比較</h3>${aspHtml || '<p class="hint">這個產業沒有各面向資料。</p>'}</div>
+      </div>
+      <div class="tbl"><table id="itb"><thead><tr><th>排名</th><th class="l pin">股票</th><th class="l">判定</th><th>綜合</th><th>技術</th><th>財務</th>
         <th>6 個月</th><th>ROE</th><th>本益比</th><th>殖利率</th><th>營收年增</th><th>市值</th></tr></thead><tbody>
-        ${ind.top.map(r => `<tr class="${r.level === "績優股" ? "pick" : ""}"><td class="num">${r.rank}</td>
+        ${ind.top.map(r => `<tr data-s="${esc(r.symbol)}" class="${r.level === "績優股" ? "pick" : ""}"><td class="num">${r.rank}</td>
           <td class="l pin"><a href="#diag=${encodeURIComponent(r.symbol.replace(/\.TWO?$/, ""))}">${esc(r.name)}</a><span class="sym">${esc(r.symbol)}</span>${r.pick ? ' <span class="why" title="今日精選">精選</span>' : ""}${r.sub ? `<span class="subname">${esc(r.sub)}</span>` : ""}</td>
           <td class="l">${lv(r)}</td><td class="num">${sbar(r.score)}${num(r.score)}</td><td class="num">${num(r.technical, 0)}</td><td class="num">${num(r.fundamental, 0)}</td>
           <td class="num ${cls(r.ret_6m)}">${pct(r.ret_6m)}</td><td class="num">${pct(r.roe, 1, false)}</td><td class="num">${num(r.pe)}</td>
           <td class="num">${pct(r.dividend_yield, 1, false)}</td><td class="num ${cls(r.revenue_growth)}">${pct(r.revenue_growth)}</td><td class="num">${cap(r.market_cap)}</td></tr>`).join("")}
       </tbody></table></div>
-      <p class="foot-note">產業內共 ${ind.count} 檔,${ind.scored} 檔有完整分數;滑鼠移到「判定」可看未通過的條件。</p>` : '<p class="empty">這個市場還沒有產業排名資料。</p>'}
-    </section>`;
+      <p class="foot-note">產業內共 ${ind.count} 檔,${ind.scored} 檔有完整分數;滑鼠移到「判定」可看未通過的條件。</p></section>` : '<section><p class="empty">這個市場還沒有產業排名資料。</p></section>'}`;
+  const pick = (name, scroll) => {
+    history.replaceState(null, "", link(name)); renderSectors(`${mk.key}/${name}`);
+    if (scroll) { const d = document.getElementById("secd"), r = d?.getBoundingClientRect(); if (r && (r.top < 0 || r.top > innerHeight * 0.6)) d.scrollIntoView({behavior: CALM ? "auto" : "smooth", block: "start"}); }
+  };
   document.querySelectorAll(".seg button[data-m]").forEach(b => b.onclick = () => { location.hash = `sector=${b.dataset.m}`; });
   document.querySelectorAll(".seg button[data-o]").forEach(b => b.onclick = () => { SECT_SORT = b.dataset.o; renderSectors(`${mk.key}/${ind?.name || ""}`); });
-  document.querySelectorAll(".inds button").forEach(b => b.onclick = () => { history.replaceState(null, "", link(b.dataset.g)); renderSectors(`${mk.key}/${b.dataset.g}`); });
+  document.querySelectorAll(".inds button").forEach(b => b.onclick = () => pick(b.dataset.g, true));
+  // 產業地圖
+  const mbox = document.getElementById("imap");
+  const M = indMapSvg(mk.industries, Math.max(320, mbox.clientWidth - 32), ind);
+  mbox.insertAdjacentHTML("beforeend", M.svg);
+  const msvg = mbox.querySelector("svg"), mtip = mbox.querySelector(".tip"), mvw = msvg.viewBox.baseVal.width;
+  const near = e => { const b = msvg.getBoundingClientRect(), s = mvw / b.width, sx = (e.clientX - b.left) * s, sy = (e.clientY - b.top) * s;
+    let best = null, bd = Infinity;
+    for (const p of M.pts) { if (msvg.querySelector(`.ind[data-g="${CSS.escape(p.g.name)}"]`)?.classList.contains("dim")) continue;
+      const d = Math.hypot(p.cx - sx, p.cy - sy) - p.r; if (d < bd && d < 14 * s) { bd = d; best = p; } }
+    return best; };
+  msvg.addEventListener("pointermove", e => {
+    const p = near(e);
+    msvg.querySelectorAll(".ind.hl").forEach(c => c.classList.remove("hl"));
+    msvg.style.cursor = p ? "pointer" : "default";
+    if (!p) { mtip.hidden = true; return; }
+    msvg.querySelector(`.ind[data-g="${CSS.escape(p.g.name)}"]`).classList.add("hl");
+    const g = p.g, b = msvg.getBoundingClientRect(), o = mbox.getBoundingClientRect();
+    mtip.innerHTML = `<b>${esc(g.name)}</b><div><span>平均分數</span><b class="m">${num(g.avg)}</b></div><div><span>績優股</span><b class="m">${g.good} / ${g.count} 檔</b></div>
+      <div><span>績優比例</span><b class="m">${g.count ? Math.round(g.good / g.count * 100) : 0}%</b></div>${g.top?.[0] ? `<span class="k">第 1 名:${esc(g.top[0].name)}(${num(g.top[0].score)})</span>` : ""}<span class="k">點一下看這個產業</span>`;
+    placeTip(mbox, mtip, p.cx / mvw * b.width + b.left - o.left, p.cy / mvw * b.width + b.top - o.top);
+  });
+  msvg.addEventListener("pointerleave", () => { mtip.hidden = true; msvg.querySelectorAll(".ind.hl").forEach(c => c.classList.remove("hl")); });
+  msvg.addEventListener("click", e => { const p = near(e); if (p) pick(p.g.name, true); });
+  // 搜尋:產業名稱或產業內前幾名的股票名稱 / 代號
+  const sq = document.getElementById("sq");
+  const filt = () => {
+    SECT_Q = sq.value.trim(); const t = SECT_Q.toLowerCase(); let n = 0;
+    const hit = g => !t || g.name.toLowerCase().includes(t) || g.top.some(r => (r.name + r.symbol).toLowerCase().includes(t));
+    document.querySelectorAll(".inds button").forEach(b => { const g = mk.industries.find(x => x.name === b.dataset.g), ok = hit(g); b.hidden = !ok; n += ok; });
+    msvg.querySelectorAll(".ind").forEach(c => c.classList.toggle("dim", !hit(mk.industries.find(x => x.name === c.dataset.g))));
+    document.getElementById("sqn").textContent = t ? `符合 ${n} 個產業` : "";
+  };
+  sq.oninput = filt; filt();
+  // 所選產業的分數散布圖,和表格連動
+  const ibox = document.getElementById("iscat");
+  if (ibox && ind) {
+    const pts = ind.top.filter(r => r.technical != null && r.fundamental != null).map(r => ({symbol: r.symbol, name: r.name, score: r.score, pick: r.level === "績優股",
+      excluded: r.level === "績優股" || r.level === "觀察" ? [] : (r.excluded.length ? r.excluded : [r.level]), technical: {score: r.technical, metrics: {ret_6m: r.ret_6m}}, fundamental: {score: r.fundamental}}));
+    if (pts.length > 1) {
+      ibox.insertAdjacentHTML("beforeend", scatterSvg(pts, Math.max(300, ibox.clientWidth - 32)));
+      const plot = bindScatter(ibox, pts), tb = document.querySelector("#itb tbody");
+      tb.onpointerover = e => plot.hl(e.target.closest("tr")?.dataset.s);
+      tb.onpointerleave = () => plot.hl(null);
+    } else ibox.remove();
+  }
   enliven("sector/" + mk.key);
 }
 
