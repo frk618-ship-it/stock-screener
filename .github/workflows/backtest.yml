@@ -1,0 +1,82 @@
+name: 績優股回測
+# 每月重新回測一次「照本站規則每月買進績優股」的績效,結果顯示在網頁「績優股回測」分頁:
+# 1. 權重回測(python -m stock_screener backtest):每月底用當時已公開的 FinMind 季報、Yahoo 日 K 與籌碼資料評分,
+#    記下各權重組合每月選出的持股 → reports/backtest/result.json、README.md
+# 2. Vibe-Trading 台股引擎(python -m stock_screener vibe-backtest):把每月持股照台股交易規則模擬實際買賣
+#    (隔日開盤成交、整張、漲跌停、手續費、證交稅、滑價)→ reports/backtest/vibe.json
+# 只用 Vibe-Trading 的回測引擎,不需要 LLM 或 API 金鑰。
+# 手動執行:Actions 頁面選「績優股回測」→ Run workflow;「只重跑 Vibe-Trading」沿用已 commit 的每月持股,幾分鐘就跑完。
+
+on:
+  schedule:
+    - cron: "23 1 2 * *"     # 每月 2 日台灣時間 09:23(上個月底的收盤資料已齊全)
+  workflow_dispatch:
+    inputs:
+      vibe_only:
+        description: "只重跑 Vibe-Trading(沿用已 commit 的每月持股,不重新抓 FinMind)"
+        type: boolean
+        required: false
+        default: false
+
+# 權限只給需要的工作:run 只能寫 repo 內容;發布網頁的 pages: write / id-token: write 只給 publish
+permissions:
+  contents: read
+
+concurrency:
+  group: backtest
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    timeout-minutes: 240      # FinMind 免費額度用完時會等待後繼續(最多 3 小時)
+    outputs:
+      sha: ${{ steps.commit.outputs.sha }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements-backtest.txt
+      - name: Weight backtest (point-in-time scores, monthly holdings)
+        if: ${{ !inputs.vibe_only }}
+        env:
+          FINMIND_TOKEN: ${{ secrets.FINMIND_TOKEN }}   # 選填:提高 FinMind 請求上限
+        run: python -m stock_screener -v backtest --cache "$RUNNER_TEMP/finmind"   # 每次重新抓,才拿得到新公布的季報
+      - name: Vibe-Trading backtest
+        run: |
+          python -m stock_screener -v vibe-backtest --work "$RUNNER_TEMP/vibe_runs" | tee vibe.txt
+          { echo '## 績優股回測(Vibe-Trading 台股引擎)'; echo; echo '```'; cat vibe.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - name: Commit results
+        id: commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add reports/backtest/result.json reports/backtest/README.md reports/backtest/vibe.json
+          git diff --cached --quiet || git commit -m "backtest: 績優股回測 $(TZ=Asia/Taipei date +%F)"
+          pushed=false
+          for i in 1 2 3 4; do
+            git pull --rebase origin "${GITHUB_REF_NAME}" && git push && pushed=true && break   # 其他排程可能剛推送過
+            git rebase --abort 2>/dev/null || true
+            sleep $((i * 5))
+          done
+          if [ "$pushed" != true ]; then
+            echo "::error::回測結果推送失敗(重試 4 次)"
+            exit 1
+          fi
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+  publish:
+    needs: run
+    if: needs.run.outputs.sha != ''
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/pages.yml
+    with:
+      ref: ${{ needs.run.outputs.sha }}
+    secrets: inherit

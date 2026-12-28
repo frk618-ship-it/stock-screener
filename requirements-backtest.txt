@@ -1,0 +1,3 @@
+-r requirements.txt
+# 績優股回測(vibe-backtest):Vibe-Trading 的台股回測引擎。只有回測 workflow 需要,每日選股不用裝
+vibe-trading-ai==0.1.21

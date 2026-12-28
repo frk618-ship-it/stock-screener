@@ -412,6 +412,28 @@ tr.co { cursor: pointer; } tr.co td:first-child::before { content: "▸ "; color
 tr.cod td { background: var(--color-paper-3); white-space: normal; text-align: left; }
 tr.cod .cl { display: flex; flex-wrap: wrap; gap: var(--space-2xs) var(--space-lg); animation: pop 300ms var(--ease-out) both; }
 tr.cod .cl span { display: inline-flex; gap: var(--space-xs); align-items: baseline; }
+/* 績優股回測 */
+.bts { flex-wrap: wrap; } .bw { margin: calc(-1 * var(--space-xs)) 0 var(--space-md); }
+.bt-f { display: flex; flex-wrap: wrap; gap: var(--space-2xs) var(--space-lg); margin: 0; color: var(--color-muted); font-size: var(--text-sm); }
+.bt-f b { color: var(--color-ink); font-weight: 500; }
+.ddc { margin-top: var(--space-2xs); } .ddc svg { display: block; }
+.ddc .dda { fill: var(--color-down); fill-opacity: 0.22; stroke: var(--color-down); stroke-width: 1.5; }
+.ddc .ddd { fill: var(--color-down); } .ddc .lab { fill: var(--color-muted); font-size: 11px; }
+.mgrid { display: grid; grid-template-columns: 3.2em repeat(12, minmax(30px, 1fr)) 3.6em; gap: 3px; align-items: center; overflow-x: auto; padding-bottom: var(--space-xs); font-size: var(--text-sm); }
+.mgrid .hd { color: var(--color-muted); font-size: var(--text-xs); text-align: center; } .mgrid .yr { text-align: left; font-family: var(--font-outlier); }
+.mgrid .mc { position: relative; height: 34px; min-width: 30px; padding: 0; border: 0; border-radius: 4px; background: var(--color-track); color: var(--color-ink); font: inherit; font-size: var(--text-xs); cursor: pointer; overflow: hidden; transition: transform var(--dur-micro) var(--ease-out); }
+.mgrid .mc::before { content: ""; position: absolute; inset: 0; background: currentColor; opacity: var(--a, 0.3); }
+.mgrid .mc.up { color: var(--color-up); } .mgrid .mc.down { color: var(--color-down); }
+.mgrid .mc b { position: relative; color: var(--color-ink); font-weight: 500; mix-blend-mode: normal; }
+.mgrid .mc[style*="--a:0.8"] b, .mgrid .mc[style*="--a:0.9"] b, .mgrid .mc[style*="--a:1"] b { color: var(--color-paper); }
+.mgrid .mc:hover { transform: scale(1.08); z-index: 1; } .mgrid .mc[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--color-focus); }
+.mgrid .mc.na { background: none; cursor: default; } .mgrid .mc.na::before { content: none; } .mgrid .yt { text-align: right; padding-left: var(--space-2xs); }
+.btmd { margin-top: var(--space-md); animation: pop 300ms var(--ease-out) both; }
+.btmd .sbars { max-height: none; }
+.sbr { display: grid; grid-template-columns: minmax(0, 7em) minmax(4rem, 1fr) 4.6em 3.6em; align-items: center; gap: var(--space-xs); min-height: 30px; padding: 0 var(--space-xs); border-radius: var(--radius-chip); color: var(--color-ink); font-size: var(--text-sm); text-decoration: none; }
+.sbr:hover { background: var(--color-paper-3); color: var(--color-ink); } .sbr > span:first-child { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.sbr .ib { width: 100%; margin: 0; } .sbr b { font-weight: 400; text-align: right; } .sbr .k { text-align: right; font-size: var(--text-xs); }
+#btt tr.co { cursor: pointer; } #btt tr.co td:first-child::before { content: none; } #btt tr.sel td { background: var(--color-accent-soft); } #btt tr.bm td { color: var(--color-muted); }
 /* 產業排名:產業地圖、面向對照 */
 .ind-map .ind { fill: var(--color-cool); fill-opacity: 0.55; stroke: var(--color-cool); stroke-width: 1.5; transition: opacity var(--dur-short) var(--ease-out), fill-opacity var(--dur-micro) var(--ease-out); }
 .ind-map .ind.none { fill: var(--color-paper-2); fill-opacity: 1; stroke: var(--color-muted); }
@@ -511,6 +533,7 @@ const CFG = /*__CONFIG__*/{};        // 評分設定(與每日選股相同)
 const SECTORS = /*__SECTORS__*/null;  // 產業排名(sectors.json)
 const VIDEOS = /*__VIDEOS__*/{};      // 精選股影片 {市場: {src, poster, captions, script, seconds, date, picks, voice}}
 const TRACK = /*__TRACK__*/null;      // 歷史精選績效追蹤(track.json)
+const VIBE = /*__VIBE__*/null;        // 績優股回測(Vibe-Trading 台股引擎,reports/backtest/vibe.json)
 const app = document.getElementById("app");
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const pct = (v, d = 1, sign = true) => v == null ? "—" : (sign && v > 0 ? "+" : "") + (v * 100).toFixed(d) + "%";
@@ -545,6 +568,7 @@ function init() {
   TABS = [...DATA.markets.map(m => ({key: m.key, label: `${esc(m.name)}<span class="m">${m.picks.length}</span>`, show: q => render(m, q)})),
           ...(SECTORS ? [{key: "sector", label: "產業排名", show: () => renderSectors()}] : []),
           ...(TRACK ? [{key: "track", label: "績效追蹤", show: () => renderTrack()}] : []),
+          ...(VIBE ? [{key: "backtest", label: "績優股回測", show: () => renderBacktest()}] : []),
           {key: "diag", label: "個股診斷", show: () => renderDiag()}];
   app.innerHTML = `<div class="tabs" role="tablist">${TABS.map((t, i) => `<button type="button" role="tab" data-i="${i}">${t.label}</button>`).join("")}</div><div id="market"></div>`;
   app.querySelectorAll(".tabs button").forEach(b => b.onclick = () => show(+b.dataset.i));
@@ -557,6 +581,7 @@ function show(i, q) {
   if (TABS[i].key === "diag") renderDiag(q);
   else if (TABS[i].key === "sector") renderSectors(q);
   else if (TABS[i].key === "track") renderTrack(q);
+  else if (TABS[i].key === "backtest") renderBacktest(q);
   else TABS[i].show(q);
 }
 
@@ -564,6 +589,7 @@ function route() {
   const h = decodeURIComponent(location.hash.slice(1));
   if (h.startsWith("diag")) return show(TABS.length - 1, h.slice(5));
   if (h.startsWith("track")) { const i = TABS.findIndex(t => t.key === "track"); if (i >= 0) return show(i, h.slice(6)); }
+  if (h.startsWith("backtest")) { const i = TABS.findIndex(t => t.key === "backtest"); if (i >= 0) return show(i, h.slice(9)); }
   if (h.startsWith("sector")) { const i = TABS.findIndex(t => t.key === "sector"); if (i >= 0) return show(i, h.slice(7)); }
   const [k, pref] = h.split("/");
   show(Math.max(0, TABS.findIndex(t => t.key === k)), pref || "");
@@ -993,7 +1019,7 @@ function render(m, pref = "") {
 
 /* ------------------------------------------------------------ 歷史精選績效追蹤 */
 
-function curveSvg(pts, w) {
+function curveSvg(pts, w, nm = {port: "精選", bench: "大盤"}) {
   const h = 260, L = 52, R = 112, T = 12, B = 28, iw = Math.max(80, w - L - R), ih = h - T - B;
   const ys = pts.flatMap(p => [p.port, p.bench, 0]);
   let lo = Math.min(...ys), hi = Math.max(...ys); const pad = Math.max(0.005, (hi - lo) * 0.12); lo -= pad; hi += pad;
@@ -1006,17 +1032,18 @@ function curveSvg(pts, w) {
   if (Math.abs(ly.port - ly.bench) < 16) { const mid = (ly.port + ly.bench) / 2, up = ly.port <= ly.bench ? -8 : 8; ly = {port: mid + up, bench: mid - up}; }
   return `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" role="img" aria-label="精選組合與大盤的累積報酬,最新 ${pct(last.port)} 對 ${pct(last.bench)}">
     ${ticks.map(v => `<line class="${Math.abs(v) < 1e-9 ? "zero" : "grid"}" x1="${L}" x2="${L + iw}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}"/><text class="ax" x="${L - 8}" y="${(y(v) + 4).toFixed(1)}" text-anchor="end">${pct(v, step < 0.01 ? 1 : 0)}</text>`).join("")}
-    <text class="ax" x="${L}" y="${h - 6}">${esc(pts[0].date.slice(5))}</text>${n ? `<text class="ax" x="${L + iw}" y="${h - 6}" text-anchor="end">${esc(last.date.slice(5))}</text>` : ""}
+    ${(() => { const yr = pts[0].date.slice(0, 4) !== last.date.slice(0, 4), f = d => esc(yr ? d.slice(0, 7) : d.slice(5));
+      return `<text class="ax" x="${L}" y="${h - 6}">${f(pts[0].date)}</text>${n ? `<text class="ax" x="${L + iw}" y="${h - 6}" text-anchor="end">${f(last.date)}</text>` : ""}`; })()}
     <path class="bench" d="${line("bench")}"/><path class="port draw" pathLength="1" d="${line("port")}"/>
     <circle class="dot bench" cx="${x(n)}" cy="${y(last.bench)}" r="4"/><circle class="dot port" cx="${x(n)}" cy="${y(last.port)}" r="4"/>
-    <text class="lab lp" x="${x(n) + 10}" y="${(ly.port + 4).toFixed(1)}">精選 ${pct(last.port)}</text>
-    <text class="lab lb" x="${x(n) + 10}" y="${(ly.bench + 4).toFixed(1)}">大盤 ${pct(last.bench)}</text>
+    <text class="lab lp" x="${x(n) + 10}" y="${(ly.port + 4).toFixed(1)}">${esc(nm.port)} ${pct(last.port, Math.abs(last.port) >= 10 ? 0 : 1)}</text>
+    <text class="lab lb" x="${x(n) + 10}" y="${(ly.bench + 4).toFixed(1)}">${esc(nm.bench)} ${pct(last.bench, Math.abs(last.bench) >= 10 ? 0 : 1)}</text>
     <line class="xh" y1="${T}" y2="${T + ih}" x1="0" x2="0" visibility="hidden"/>
     <circle class="dot bench hd hb" r="4" cx="0" cy="0" visibility="hidden"/><circle class="dot port hd hp" r="4.5" cx="0" cy="0" visibility="hidden"/>
     <rect x="${L}" y="${T}" width="${iw}" height="${ih}" fill="transparent" data-l="${L}" data-iw="${iw}" data-lo="${lo}" data-hi="${hi}" data-t="${T}" data-ih="${ih}"/></svg>`;
 }
 
-function hoverCurve(box, pts) {
+function hoverCurve(box, pts, nm = {port: "精選組合", bench: "大盤"}) {
   const svg = box.querySelector("svg"), rect = svg.querySelector("rect"), xh = svg.querySelector(".xh"), tip = box.querySelector(".tip");
   const L = +rect.dataset.l, iw = +rect.dataset.iw;
   const move = e => {
@@ -1026,8 +1053,8 @@ function hoverCurve(box, pts) {
     xh.setAttribute("x1", px); xh.setAttribute("x2", px); xh.setAttribute("visibility", "visible");
     const lo = +rect.dataset.lo, hi = +rect.dataset.hi, T = +rect.dataset.t, ih = +rect.dataset.ih, yv = v => T + (hi - v) / (hi - lo) * ih;
     for (const [c, k] of [[".hp", "port"], [".hb", "bench"]]) { const d = svg.querySelector(c); d.setAttribute("cx", px); d.setAttribute("cy", yv(p[k])); d.setAttribute("visibility", "visible"); }
-    tip.innerHTML = `<span class="k m">${esc(p.date)}</span><div><span>精選組合</span><b class="m ${cls(p.port)}">${pct(p.port, 2)}</b></div>
-      <div><span>大盤</span><b class="m ${cls(p.bench)}">${pct(p.bench, 2)}</b></div><div><span>差距</span><b class="m">${pct(p.port - p.bench, 2)}</b></div>`;
+    tip.innerHTML = `<span class="k m">${esc(p.date)}</span><div><span>${esc(nm.port)}</span><b class="m ${cls(p.port)}">${pct(p.port, 2)}</b></div>
+      <div><span>${esc(nm.bench)}</span><b class="m ${cls(p.bench)}">${pct(p.bench, 2)}</b></div><div><span>差距</span><b class="m">${pct(p.port - p.bench, 2)}</b></div>`;
     tip.hidden = false;
     const left = px / svg.viewBox.baseVal.width * b.width + b.left - box.getBoundingClientRect().left;
     tip.style.left = Math.min(box.clientWidth - tip.offsetWidth - 8, Math.max(8, left + 12)) + "px"; tip.style.top = "12px";
@@ -1189,6 +1216,124 @@ function renderTrack(q = "") {
     tr.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } };
   });
   enliven("track/" + mk.key);
+}
+
+/* ------------------------------------------------------------ 績優股回測(Vibe-Trading) */
+
+/* 回撤:累積報酬從前高回落的幅度 */
+function ddSvg(pts, w) {
+  const h = 96, L = 52, R = 112, T = 8, B = 8, iw = Math.max(80, w - L - R), ih = h - T - B;
+  let peak = 1; const dd = pts.map(p => { const v = 1 + p.port; peak = Math.max(peak, v); return v / peak - 1; });
+  const lo = Math.min(-0.01, ...dd), x = i => L + i / Math.max(1, pts.length - 1) * iw, y = v => T + v / lo * ih;
+  const k = dd.indexOf(Math.min(...dd));
+  return `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" role="img" aria-label="回撤,最大 ${pct(lo)}">
+    <line class="zero" x1="${L}" x2="${L + iw}" y1="${T}" y2="${T}"/><text class="ax" x="${L - 8}" y="${T + 4}" text-anchor="end">0%</text>
+    <text class="ax" x="${L - 8}" y="${T + ih}" text-anchor="end">${pct(lo, 0)}</text>
+    <path class="dda" d="M${L},${T}${dd.map((v, i) => `L${x(i).toFixed(1)},${y(v).toFixed(1)}`).join("")}L${L + iw},${T}Z"/>
+    <circle class="dot ddd" cx="${x(k).toFixed(1)}" cy="${y(dd[k]).toFixed(1)}" r="3.5"/>
+    <text class="lab" x="${Math.min(L + iw - 4, x(k) + 8).toFixed(1)}" y="${Math.min(T + ih - 2, y(dd[k]) + 4).toFixed(1)}">${esc(pts[k].date)} 最深 ${pct(dd[k])}</text></svg>`;
+}
+
+/* 每月報酬:年 × 月的色塊,紅漲綠跌,深淺代表幅度;點一下看當月持股 */
+function monthGrid(st) {
+  const by = {}; st.months.forEach((m, i) => { (by[m.end.slice(0, 4)] ||= {})[+m.end.slice(5, 7)] = i; });   // 依「持有的月份」排(1/31 選出 → 2 月)
+  const p0 = v => v != null && Math.abs(v) < 0.005 ? "0%" : pct(v, 0);
+  const mx = absMax(st.months.map(m => m.ret)) || 0.01;
+  const yr = Object.keys(by).sort();
+  const yret = y => Object.values(by[y]).reduce((a, i) => a * (1 + (st.months[i].ret || 0)), 1) - 1;
+  return `<div class="mgrid" role="grid" aria-label="每月報酬">
+    <span></span>${Array.from({length: 12}, (_, i) => `<span class="hd">${i + 1}月</span>`).join("")}<span class="hd">全年</span>
+    ${yr.map(y => `<span class="hd yr">${y}</span>${Array.from({length: 12}, (_, j) => { const i = by[y][j + 1];
+      if (i == null) return '<span class="mc na"></span>';
+      const m = st.months[i], a = Math.min(1, Math.abs(m.ret || 0) / mx);
+      return `<button type="button" class="mc ${cls(m.ret)}" data-i="${i}" style="--a:${(0.18 + 0.82 * a).toFixed(2)}" title="${esc(m.date)} 選股 · 持有到 ${esc(m.end)}:${pct(m.ret, 1)},0050 ${pct(m.bench, 1)}"><b class="m">${p0(m.ret)}</b></button>`; }).join("")}
+      <span class="m yt ${cls(yret(y))}">${pct(yret(y), 0)}</span>`).join("")}</div>`;
+}
+
+let BT_SEL = "";
+function renderBacktest(q = "") {
+  const V = VIBE, sts = V.strategies, R = V.rules;
+  const st = sts.find(s => s.name === (q || BT_SEL)) || sts[0]; BT_SEL = st.name;
+  const M = st.metrics, B = st.months, nmP = st.name.replace(/\(.*$/, "");
+  const wt = w => w ? ["technical", "fundamental", "chip"].map(k => w[k] != null ? `${{technical: "技術", fundamental: "財務", chip: "籌碼"}[k]} ${Math.round(w[k] / Object.values(w).reduce((a, b) => a + b, 0) * 100)}%` : "").filter(Boolean).join(" · ") : "";
+  const rate = v => v == null ? "—" : Math.round(v * 100) + "%";
+  const pts = V.dates.map((d, i) => ({date: d, port: st.port[i], bench: V.bench[i]})).filter(p => p.port != null && p.bench != null);
+  const years = (new Date(V.end) - new Date(V.start)) / 3.15576e10;
+  document.getElementById("market").innerHTML = `
+    <section>
+      <p class="hint">用開源回測框架 <a href="https://github.com/HKUDS/Vibe-Trading" rel="noopener">Vibe-Trading</a> 的台股引擎,模擬「照本站規則每月買進績優股」的實際交易:
+        每月底用<b>當時已公開</b>的技術、財務、籌碼資料評分(不偷看未來的財報),通過必要條件且分數 ≥ <span class="m">${V.min_score}</span> 的前 <span class="m">${V.top_n}</span> 檔,
+        下一個交易日開盤等權買進,持有到下個月換股。整張交易、漲跌停買不到、滑價 <span class="m">${pct(R.slippage, 1, false)}</span>、手續費 <span class="m">${pct(R.fee, 4, false)}</span> 與證交稅 <span class="m">${pct(R.tax, 1, false)}</span> 都照實計算。
+        期間 <span class="m">${esc(V.start)}</span> ~ <span class="m">${esc(V.end)}</span>(<span class="m">${V.months}</span> 個月),比較基準為買進持有元大台灣50(<span class="m">0050</span>)。</p>
+      <div class="seg rng bts" role="group" aria-label="權重組合">${sts.map(s => `<button type="button" data-s="${esc(s.name)}" aria-pressed="${s === st}" title="${esc(wt(s.weights))}">${esc(s.name.replace(/\(.*$/, ""))}</button>`).join("")}</div>
+      <p class="k bw">權重:${esc(wt(st.weights))}</p>
+      <div class="panels">
+        <div><span class="k">總報酬</span><span class="reading ${cls(M.total_return)}">${pct(M.total_return, 1)}</span><span class="k">同期 0050 <span class="m ${cls(M.benchmark_return)}">${pct(M.benchmark_return, 1)}</span>,超額 <span class="m ${cls(M.excess_return)}">${pct(M.excess_return, 1)}</span></span></div>
+        <div><span class="k">年化報酬</span><span class="reading ${cls(M.annual_return)}">${pct(M.annual_return, 1)}</span><span class="k">夏普值 <span class="m">${num(M.sharpe, 2)}</span> · 年化波動 <span class="m">${pct(M.vol, 1, false)}</span></span></div>
+        <div><span class="k">最大回撤</span><span class="reading down">${pct(M.max_drawdown, 1)}</span><span class="k">交易成本合計 <span class="m">${pct(M.costs, 1, false)}</span>(占初始資金)</span></div>
+      </div>
+      <div class="facts bt-f"><span>月勝率 <b class="m">${rate(M.month_win)}</b></span><span>贏過 0050 的月份 <b class="m">${rate(M.beat)}</b></span>
+        <span>交易 <b class="m">${M.trade_count ?? "—"}</b> 筆</span><span>平均持有 <b class="m">${num(M.avg_holding_days, 0)}</b> 天</span>
+        <span title="每月全部股票的綜合分數與下月報酬的等級相關係數平均,大於 0 代表分數越高的股票下個月傾向表現越好">排名能力 IC <b class="m">${st.ic == null ? "—" : (st.ic > 0 ? "+" : "") + st.ic.toFixed(3)}</b></span>
+        <span title="權重回測用月底收盤價直接計算、按換手比例估算成本的結果">簡化估算年化 <b class="m">${pct(st.simple?.cagr, 1)}</b></span></div>
+    </section>
+    <section><div class="sechd"><h2>累積報酬:${esc(nmP)}與 0050</h2><span class="k">已扣手續費、證交稅與滑價</span></div>
+      <div class="seg rng" role="group" aria-label="期間">${[[0, "全部"], [3, "近 3 年"], [1, "近 1 年"], [0.5, "近半年"]].filter(([y]) => !y || y < years).map(([y, l]) => `<button type="button" data-y="${y}" aria-pressed="${!y}">${l}</button>`).join("")}</div>
+      <div class="legend"><button type="button" data-v="port" aria-pressed="true"><i></i>${esc(nmP)}</button><button type="button" data-v="bench" aria-pressed="true"><i class="b"></i>0050</button><span class="k">點圖例可隱藏該線</span></div>
+      <div class="chart" id="btc"><div class="tip" hidden></div></div>
+      <div class="chart ddc" id="btd"></div>
+    </section>
+    <section><div class="sechd"><h2>每月報酬</h2><span class="k">依持有的月份排列,紅漲綠跌,顏色越深幅度越大;點一下看當月持股</span></div>
+      ${monthGrid(st)}
+      <div id="btm"></div>
+    </section>
+    <section><div class="sechd"><h2>權重組合比較</h2><span class="k">同一套規則、不同的技術 / 財務 / 籌碼權重;點一列切換</span></div>
+      <div class="tbl"><table id="btt"><thead><tr><th class="l">權重組合</th><th>總報酬</th><th>年化</th><th>夏普值</th><th>最大回撤</th><th>月勝率</th><th>交易成本</th><th>簡化估算年化</th></tr></thead><tbody>
+      ${sts.map(s => { const m = s.metrics; return `<tr class="co${s === st ? " sel" : ""}" tabindex="0" data-s="${esc(s.name)}"><td class="l">${esc(s.name)}</td><td class="num ${cls(m.total_return)}">${pct(m.total_return, 0)}</td>
+        <td class="num ${cls(m.annual_return)}">${pct(m.annual_return, 1)}</td><td class="num">${num(m.sharpe, 2)}</td><td class="num">${pct(m.max_drawdown, 1)}</td>
+        <td class="num">${rate(m.month_win)}</td><td class="num">${pct(m.costs, 1, false)}</td><td class="num">${pct(s.simple?.cagr, 1)}</td></tr>`; }).join("")}
+      <tr class="bm"><td class="l"><i>買進持有 0050(比較基準)</i></td><td class="num ${cls(sts[0].metrics.benchmark_return)}">${pct(sts[0].metrics.benchmark_return, 0)}</td>
+        <td class="num">${pct(Math.pow(1 + sts[0].metrics.benchmark_return, 1 / years) - 1, 1)}</td><td colspan="5" class="l k">—</td></tr>
+      </tbody></table></div>
+      <p class="foot-note">限制:選股範圍是設定檔目前的 <span class="m">${V.universe}</span> 檔大型股(今天的大型股,有存活者偏差);期間只有約 ${Math.round(years)} 年、每月最多 ${V.top_n} 檔,結果受少數月份影響大。
+        整張交易需要較多資金,模擬資金為新台幣 ${(R.cash / 1e8).toFixed(0)} 億元;實際資金較少時零股價差與最低手續費會讓成本偏高。回測結果不代表未來績效。
+        引擎:${esc(V.engine)},更新於 <span class="m">${esc(V.generated_at.slice(0, 10))}</span>。</p>
+    </section>`;
+  document.querySelectorAll(".bts button").forEach(b => b.onclick = () => { location.hash = "backtest=" + encodeURIComponent(b.dataset.s); });
+  document.querySelectorAll("#btt tr.co").forEach(tr => {
+    const go = () => { location.hash = "backtest=" + encodeURIComponent(tr.dataset.s); };
+    tr.onclick = go; tr.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } };
+  });
+  const box = document.getElementById("btc"), dbox = document.getElementById("btd"), nm = {port: nmP, bench: "0050"};
+  const draw = y => {
+    let ps = pts;
+    if (y) { const cut = new Date(new Date(V.end) - y * 3.15576e10).toISOString().slice(0, 10); ps = pts.filter(p => p.date >= cut); const b = ps[0];
+      ps = ps.map(p => ({...p, port: (1 + p.port) / (1 + b.port) - 1, bench: (1 + p.bench) / (1 + b.bench) - 1})); }
+    const w = Math.max(320, box.clientWidth - 32);
+    box.querySelector("svg")?.remove(); box.insertAdjacentHTML("beforeend", curveSvg(ps, w, nm)); hoverCurve(box, ps, nm);
+    dbox.innerHTML = ddSvg(ps, w);
+  };
+  draw(0);
+  document.querySelectorAll("section .seg.rng button[data-y]").forEach(b => b.onclick = () => {
+    document.querySelectorAll("section .seg.rng button[data-y]").forEach(x => x.setAttribute("aria-pressed", x === b)); draw(+b.dataset.y);
+  });
+  document.querySelectorAll(".legend button[data-v]").forEach(b => b.onclick = () => {
+    const on = b.getAttribute("aria-pressed") !== "true";
+    if (!on && [...document.querySelectorAll(".legend button[data-v]")].filter(x => x.getAttribute("aria-pressed") === "true").length < 2) return;
+    b.setAttribute("aria-pressed", on); box.classList.toggle("no-" + b.dataset.v, !on);
+  });
+  const det = document.getElementById("btm");
+  const month = i => {
+    document.querySelectorAll(".mgrid .mc").forEach(c => c.setAttribute("aria-pressed", +c.dataset.i === i));
+    const m = B[i], mx = absMax(m.picks.map(p => p.r));
+    det.innerHTML = `<div class="btmd"><div class="sechd"><h3 class="subh">${esc(m.date)} 選出 · ${m.exec ? esc(m.exec) + " 開盤買進" : "換股"} · 持有到 ${esc(m.end)}</h3>
+      <span class="k">組合 <b class="m ${cls(m.ret)}">${pct(m.ret, 2)}</b> · 0050 <b class="m ${cls(m.bench)}">${pct(m.bench, 2)}</b></span></div>
+      ${m.picks.length ? `<div class="sbars">${m.picks.map(p => `<a class="sbr" href="#diag=${encodeURIComponent(p.s.replace(/\.TWO?$/, ""))}" title="${esc(p.n)}:看診斷"><span>${esc(p.n)}</span>${ibar(p.r, mx)}<b class="m ${cls(p.r)}">${pct(p.r, 1)}</b><span class="k">${esc(p.s.replace(/\.TWO?$/, ""))}</span></a>`).join("")}</div>`
+        : '<p class="hint">這個月沒有股票通過門檻,持有現金。</p>'}</div>`;
+  };
+  document.querySelectorAll(".mgrid .mc[data-i]").forEach(c => c.onclick = () => month(+c.dataset.i));
+  month(B.length - 1);
+  enliven("backtest/" + st.name);
 }
 
 /* ------------------------------------------------------------ 產業排名 */

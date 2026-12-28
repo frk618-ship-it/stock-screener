@@ -203,6 +203,14 @@ def main(argv: list[str] | None = None) -> int:
     b.add_argument("-o", "--out", default="reports/backtest")
     b.add_argument("--data-dir", default="data/stock_screener")
 
+    b.add_argument("--vibe", action="store_true", help="完成後接著用 Vibe-Trading 台股引擎模擬實際交易(vibe-backtest)")
+
+    vb = sub.add_parser("vibe-backtest", help="績優股回測:把權重回測的每月持股交給 Vibe-Trading 台股引擎模擬實際買賣")
+    vb.add_argument("--result", default="reports/backtest/result.json", help="權重回測的結果(backtest 產生)")
+    vb.add_argument("-o", "--out", default="reports/backtest/vibe.json")
+    vb.add_argument("--sets", nargs="+", help="只跑這些權重組合(預設全部)")
+    vb.add_argument("--work", default="data/vibe_runs", help="Vibe-Trading run 資料夾(暫存)")
+
     lb = sub.add_parser("levels-backtest", help="台股進出場點位回測:同一份選股名單,比較照點位進出與月底直接買進")
     lb.add_argument("--start", default="2023-01-01", help="第一次評分的月份")
     lb.add_argument("--end", default="", help="最後一個月底(預設今天)")
@@ -245,7 +253,13 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "sectors":
         return _sectors(args)
     if args.command in ("backtest", "levels-backtest"):
-        return _backtest(args)
+        code = _backtest(args)
+        if code or not getattr(args, "vibe", False):
+            return code
+        args.result, args.out, args.sets, args.work = str(Path(args.out) / "result.json"), str(Path(args.out) / "vibe.json"), None, "data/vibe_runs"
+        return _vibe(args)
+    if args.command == "vibe-backtest":
+        return _vibe(args)
     if args.command == "track":
         data = _track(Path(args.input))
         if not data:
@@ -479,6 +493,33 @@ def _backtest(args) -> int:
     (out / "README.md").write_text(md, encoding="utf-8")
     print(md)
     return 0
+
+
+def _vibe(args) -> int:
+    import json
+    import shutil
+
+    from . import vibe
+
+    result = json.loads(Path(args.result).read_text(encoding="utf-8"))
+    if "rebalance_dates" not in result or not all("holdings" in s for s in result["sets"].values()):
+        print(f"{args.result} 沒有每月持股,請先重新執行 python -m stock_screener backtest")
+        return 1
+    cfg = load_config(args.config)
+    names = {**cfg.markets["tw"].stocks}
+    work = Path(args.work)
+    shutil.rmtree(work, ignore_errors=True)
+    res = vibe.run_all(result, work, args.sets, names)
+    out = Path(args.out)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(res, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    for s in res["strategies"]:
+        m = s["metrics"]
+        print(f"{s['name']}: 總報酬 {m['total_return']:+.1%}  年化 {m['annual_return']:+.1%}  夏普 {m['sharpe']:.2f}  "
+              f"最大回撤 {m['max_drawdown']:.1%}  0050 {m['benchmark_return']:+.1%}")
+    for k, e in res["errors"].items():
+        print(f"{k}: 失敗 {e}")
+    return 0 if res["strategies"] else 1
 
 
 def _diagnose(args) -> int:
