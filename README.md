@@ -18,6 +18,19 @@
 - **手機版**:單欄的聯絡人清單、可左右滑動的分組與標籤列,底部有大顆的「掃描名片」按鈕,直接開啟相機取景;編輯畫面是全螢幕,儲存鈕固定在下方,輸入框用 16 px 字避免 iOS 自動放大。
 - **相機取景**(需要 HTTPS 或 localhost,GitHub Pages 即可):畫面上有名片框,按快門只裁下框內的高解析影像;可切換直式名片、開補光燈(支援的手機)、「連拍」一次拍多張後按「完成」批次建檔。沒有相機權限或不支援時,可改從相簿選照片。
 
+## Android App
+
+`android/` 把同一份網頁包成 APK(Android 8 以上),辨識引擎與模型都在 App 裡,**不需要網路**。比網頁版多了:開啟手機的「新增聯絡人」並填好資料、系統存檔視窗、返回鍵、相機權限。
+
+```bash
+apt install aapt apksigner zipalign dalvik-exchange      # 另需 JDK 11+、python3、curl;不需要 Android Studio
+KEYSTORE=金鑰.jks KEYSTORE_PASS=密碼 ./android/build.sh    # → android/build/card-library-<版本>.apk
+./android/test/run.sh                                    # 原生程式測試(Robolectric,需要 Maven)
+```
+
+- **簽章金鑰要自己保管,不要 commit**:新版必須用同一把金鑰簽,手機才能直接更新;換金鑰就得先解除安裝,名片會一起刪除。發新版時把 `build.sh` 的 `VERSION_CODE` 加 1。
+- App 與瀏覽器版的資料各自獨立,用「完整備份 / 匯入」搬移。App 關閉了系統雲端備份(名片是個人資料),換手機前請先匯出。
+
 ## 功能
 
 - **掃描**:手機用相機拍或從相簿選(可一次多張),電腦也可拖放或貼上照片。單張辨識完直接進核對畫面;多張先全部存入,再用「儲存,看下一張」逐張核對。

@@ -50,8 +50,15 @@
       d.showModal();
     });
   }
+  const Native = self.CardAndroid || null; // Android App 提供的功能(android/ 的 MainActivity.Bridge)
+  async function nativeSave(blob, name) {
+    if (!Native.saveBegin(name, (blob.type || 'application/octet-stream').split(';')[0])) { toast('無法存檔'); return; }
+    for (let i = 0; i < blob.size; i += 768 * 1024) if (!Native.saveChunk(await OCR.blobToBase64(blob.slice(i, i + 768 * 1024)))) { toast('無法存檔,空間可能不足'); return; }
+    Native.saveEnd(); // 接著由系統詢問要存在哪裡,結果回到 CardApp.saved
+  }
   function download(content, name, type) {
     const blob = content instanceof Blob ? content : new Blob([content], { type });
+    if (Native) { nativeSave(blob, name); return; }
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob); a.download = name;
     document.body.appendChild(a); a.click(); a.remove();
@@ -509,10 +516,16 @@
     if (append === null) return;
     putField(k, clean, append);
   }
-  async function copy(t) { try { await navigator.clipboard.writeText(t); toast('已複製'); } catch (e) { toast('這個瀏覽器不能自動複製'); } }
+  async function copy(t) { if (Native) { Native.copy(t); toast('已複製'); return; } try { await navigator.clipboard.writeText(t); toast('已複製'); } catch (e) { toast('這個瀏覽器不能自動複製'); } }
 
   /** 加入手機通訊錄:能分享檔案就用系統分享,否則下載 vCard */
   async function addContact(c) {
+    if (Native) {
+      const phones = ['mobile', 'tel', 'fax'].flatMap(type => splitMulti(c[type]).map(p => ({ type, number: p.replace(/\s*#\s*/, ',') }))); // 逗號 = 撥通後暫停再按分機
+      Native.addContact(JSON.stringify({ name: c.name || c.nameEn || '', company: c.company || '', title: [c.department, c.title].filter(Boolean).join(' '), phones, emails: splitMulti(c.email), address: c.address || '', website: c.website || '',
+        notes: [c.nameEn && c.nameEn !== c.name ? c.nameEn : '', c.notes, c.taxId && '統一編號 ' + c.taxId, c.lineId && 'LINE ' + c.lineId].filter(Boolean).join('\n') }));
+      return;
+    }
     const name = `${c.name || c.company || 'card'}.vcf`, f = new File([toVcard(c)], name, { type: 'text/vcard' });
     if (!isDesktop() && navigator.canShare && navigator.canShare({ files: [f] })) { try { await navigator.share({ files: [f] }); return; } catch (e) { if (e.name === 'AbortError') return; } }
     download(f, name); toast('已下載聯絡人檔案,開啟即可加入通訊錄', 3500);
@@ -942,16 +955,29 @@
       if (a === 'export-csv') download(toCsv(list), `名片庫-${today()}.csv`, 'text/csv;charset=utf-8');
       else if (a === 'export-vcf') download(list.map(toVcard).join('\r\n'), `名片庫-${today()}.vcf`, 'text/vcard;charset=utf-8');
       else exportJson();
-      toast(a === 'export-json' ? '已產生完整備份' : `已匯出${scope}`);
+      if (!Native) toast(a === 'export-json' ? '已產生完整備份' : `已匯出${scope}`);
     }
   }
 
   // 給測試與除錯用
-  self.CardApp = { toCsv, toVcard, csvToCards, vcfToCards, mergeInto, findDuplicate: c => findDuplicate(c), refresh };
+  /** Android 返回鍵:關掉最上層的東西;都沒有就回傳 false(離開 App) */
+  function back() {
+    const menu = $('#menu'), open = $$('dialog[open]').filter(d => d.matches(':modal')).pop();
+    if ($('#zoom').classList.contains('on')) $('#zoom').classList.remove('on');
+    else if (menu.classList.contains('open')) menu.classList.remove('open');
+    else if (open && open.id === 'dlg-cam') $('#cam-close').click();
+    else if (open && open.id !== 'dlg-edit') open.close();
+    else if ($('#dlg-edit').open) { if (ed.mode === 'edit' && !ed.isNew && !ed.card.needsReview) $('#edit-cancel').click(); else closeEditor(); }
+    else if ($('#q').value || filters.review || filters.fav || filters.tags.size) { $('#q').value = ''; filters.review = filters.fav = false; filters.tags.clear(); render(); }
+    else return false;
+    return true;
+  }
+  const saved = r => { if (r !== 'cancel') toast(r === 'ok' ? '已存檔' : '存檔失敗,請換個位置再試', 3500); };
+  self.CardApp = { back, saved, toCsv, toVcard, csvToCards, vcfToCards, mergeInto, findDuplicate: c => findDuplicate(c), refresh };
 
   // 由 `card_scanner serve --ocr-backend` 開啟時,同源的 /minicpm 代理可用:沒設定過就自動改用 MiniCPM-OCR
   async function detectProxy() {
-    if (settings.mcServer || settings.mcProbed || !/^https?:$/.test(location.protocol) || /github\.io$/.test(location.hostname)) return;
+    if (Native || settings.mcServer || settings.mcProbed || !/^https?:$/.test(location.protocol) || /github\.io$/.test(location.hostname)) return;
     try {
       const r = await fetch('/minicpm/v1/models', { cache: 'no-store' });
       if (!r.ok || !/json/.test(r.headers.get('content-type') || '')) return; // 有些主機對任何網址都回傳網頁
@@ -962,6 +988,7 @@
     } catch (e) { /* 沒有代理 */ }
   }
 
+  if (Native) { const h = $('[name=engine][value=paddle] + span small'); if (h) h.textContent = '免費,照片不離開這台裝置,不需要網路。支援繁中、簡中、英文、日文。'; }
   applyLayout(); bind(); setupRail(); setupKeys(); detectProxy();
   refresh();
 })();

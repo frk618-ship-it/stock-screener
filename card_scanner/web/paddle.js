@@ -12,6 +12,9 @@
     det: { url: HF + 'PP-OCRv5_mobile_det_onnx/resolve/e6f4fa85f00e168c862bc462aebca69eef9b3d3d/inference.onnx', bytes: 4826518 },
     rec: { url: HF + 'PP-OCRv5_mobile_rec_onnx/resolve/ed152b8b495f84de93cda5709d768548a9127622/inference.onnx', bytes: 16534782 },
   };
+  // Android App:引擎與模型包在 App 裡,不需要網路
+  const BUNDLED = !!root.CardAndroid;
+  if (BUNDLED) { ASSETS.ort = new URL('engine/', root.location.href).href; ASSETS.det.url = ASSETS.ort + 'det.onnx'; ASSETS.rec.url = ASSETS.ort + 'rec.onnx'; }
   const CACHE = 'card-ocr-models-v1';
 
   /* ---------- 純函式 ---------- */
@@ -150,7 +153,7 @@
   /** 下載並快取(Cache API):第二次起不需要網路 */
   async function fetchCached(url, bytes, onBytes) {
     let cache = null;
-    try { cache = await caches.open(CACHE); const hit = await cache.match(url); if (hit) { const b = await hit.arrayBuffer(); if (!bytes || b.byteLength === bytes) { onBytes(b.byteLength); return b; } await cache.delete(url); } } catch (e) { cache = null; }
+    if (!BUNDLED) try { cache = await caches.open(CACHE); const hit = await cache.match(url); if (hit) { const b = await hit.arrayBuffer(); if (!bytes || b.byteLength === bytes) { onBytes(b.byteLength); return b; } await cache.delete(url); } } catch (e) { cache = null; }
     const res = await fetch(url).catch(() => null);
     if (!res || !res.ok) throw new Error('無法下載辨識模型,請確認網路連線');
     const chunks = []; let got = 0;
@@ -167,7 +170,7 @@
     ready = (async () => {
       const wasmUrl = ASSETS.ort + 'ort-wasm-simd-threaded.wasm', wasmBytes = 11905541;
       const total = ASSETS.det.bytes + ASSETS.rec.bytes + wasmBytes, got = [0, 0, 0];
-      const tick = i => n => { got[i] = n; const g = got[0] + got[1] + got[2]; onProgress && onProgress('download', Math.min(1, g / total), g, total); };
+      const tick = i => n => { got[i] = n; const g = got[0] + got[1] + got[2]; onProgress && (BUNDLED ? onProgress('init', Math.min(1, g / total) * 0.9) : onProgress('download', Math.min(1, g / total), g, total)); };
       const [, wasm, det, rec] = await Promise.all([
         root.ort ? null : script(ASSETS.ort + 'ort.wasm.min.js'),
         fetchCached(wasmUrl, wasmBytes, tick(0)),
