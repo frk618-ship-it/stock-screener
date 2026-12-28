@@ -292,7 +292,8 @@ def run(cfg: Config, raw: dict[str, dict], prices: dict[str, pd.DataFrame], indu
     labels = [d.date().isoformat() for d in dates[1:]]
     half = len(labels) // 2
     out = {"start": dates[0].date().isoformat(), "end": dates[-1].date().isoformat(), "months": len(labels),
-           "stocks": len(syms), "top_n": cfg.top_n, "min_score": cfg.min_score, "dates": labels, "sets": {}}
+           "stocks": len(syms), "top_n": cfg.top_n, "min_score": cfg.min_score, "dates": labels,
+           "rebalance_dates": [d.date().isoformat() for d in dates[:-1]], "sets": {}}
     for name, w in weight_sets.items():
         sim = simulate(snaps, closes[syms], dates, w, cfg.min_score, cfg.top_n)
         out["sets"][name] = {"weights": w, "returns": sim["returns"], "stats": stats(sim["returns"]),
@@ -300,7 +301,8 @@ def run(cfg: Config, raw: dict[str, dict], prices: dict[str, pd.DataFrame], indu
                              "ic": sim["ic"], "ic_pos": sim["ic_pos"],
                              "avg_hold": float(np.mean([len(h) for h in sim["holdings"]])),
                              "cash_months": int(sum(1 for h in sim["holdings"] if not h)),
-                             "last_holdings": sim["holdings"][-1] if sim["holdings"] else []}
+                             "last_holdings": sim["holdings"][-1] if sim["holdings"] else [],
+                             "holdings": sim["holdings"]}   # holdings[i]:rebalance_dates[i] 收盤選出,持有到 dates[i]
     ew = [float((closes[syms].iloc[i + 1] / closes[syms].iloc[i] - 1).mean()) for i in range(len(dates) - 1)]
     out["benchmarks"] = {f"{len(syms)} 檔等權持有": {"returns": ew, "stats": stats(ew), "first": stats(ew[:half]), "second": stats(ew[half:])}}
     if benchmark_etf in closes:

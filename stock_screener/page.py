@@ -30,10 +30,27 @@ def page_config(cfg) -> dict:
                             "chip": m.chip, "min_avg_turnover": m.min_avg_turnover} for k, m in cfg.markets.items()}}
 
 
+def compact_vibe(v: dict | None) -> dict | None:
+    """績優股回測(vibe.json)→ 網頁用的精簡版:所有策略共用一條日期軸與 0050 曲線,每個策略只留累積報酬數列。"""
+    if not v or not v.get("strategies"):
+        return None
+    base = v["strategies"][0]["curve"]
+    dates = [c[0] for c in base]
+    out = {k: v.get(k) for k in ("engine", "generated_at", "start", "end", "months", "universe", "top_n", "min_score", "rules")}
+    out["dates"], out["bench"], out["strategies"] = dates, [c[2] for c in base], []
+    for s in v["strategies"]:
+        got, last, port = {c[0]: c[1] for c in s["curve"]}, 0.0, []
+        for d in dates:
+            last = got.get(d, last)
+            port.append(last)
+        out["strategies"].append({k: s.get(k) for k in ("name", "weights", "metrics", "simple", "ic", "months")} | {"port": port})
+    return out
+
+
 def render_page(snapshot: dict | None, past: list[dict] | None = None, diagnoses: dict | None = None,
                 tw_list: list | None = None, aliases: dict | None = None, repo: str = "",
                 us_list: list | None = None, config: dict | None = None, sectors: dict | None = None,
-                track: dict | None = None, videos: dict | None = None) -> str:
+                track: dict | None = None, videos: dict | None = None, vibe: dict | None = None) -> str:
     html = TEMPLATE.read_text(encoding="utf-8")
     for key, val in (("/*__DATA__*/null", snapshot), ("/*__HISTORY__*/[]", past or []),
                      ("/*__DIAG__*/{}", diagnoses or {}), ("/*__TWLIST__*/[]", tw_list or []),
@@ -41,7 +58,7 @@ def render_page(snapshot: dict | None, past: list[dict] | None = None, diagnoses
                      ("/*__USLIST__*/[]", us_list or []), ("/*__CONFIG__*/{}", config or {}),
                      ("/*__SECTORS__*/null", sectors if sectors and sectors.get("markets") else None),
                      ("/*__TRACK__*/null", track if track and track.get("markets") else None),
-                     ("/*__VIDEOS__*/{}", videos or {})):
+                     ("/*__VIDEOS__*/{}", videos or {}), ("/*__VIBE__*/null", compact_vibe(vibe))):
         html = html.replace(key, _js(val), 1)
     return html.replace("/*__LIVE__*/", LIVE_JS.read_text(encoding="utf-8").replace("</", "<\\/"), 1)
 
@@ -67,6 +84,9 @@ def write_site(snapshot: dict | None, out_dir: Path, reports_dir: Path | None = 
     if sectors:                                      # 個股的產業名稱 → 產業排名的名稱(找同業平均用)
         sectors = {**sectors, "alias": {**TW_MERGE, **US_SECTORS}}
     track = load_track(reports_dir / FILE) if reports_dir else None
+    from .vibe import FILE as VIBE_FILE, load as load_vibe
+
+    vibe = load_vibe(reports_dir.parent / "backtest" / VIBE_FILE) if reports_dir else None   # 績優股回測(vibe-backtest)
     videos = {}
     if video:                                        # 精選股影片(需要 ffmpeg 與中文字型;沒有時略過)
         from .video import make_videos
@@ -74,7 +94,7 @@ def write_site(snapshot: dict | None, out_dir: Path, reports_dir: Path | None = 
         owner, _, name = (repo or "").partition("/")
         videos = make_videos(snapshot, out_dir, f"{owner}.github.io/{name}" if owner and name else "")
     page.write_text(render_page(snapshot, past, diagnoses, tw, aliases, repo, page_list(us_store), page_config(cfg),
-                                sectors, track, videos), encoding="utf-8")
+                                sectors, track, videos, vibe), encoding="utf-8")
     (out_dir / "us_fundamentals.json").write_text(_js(us_store.get("stocks", {})), encoding="utf-8")
     for f in STATIC.iterdir():
         (out_dir / f.name).write_bytes(f.read_bytes())
