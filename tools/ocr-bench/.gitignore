@@ -1,4 +1,5 @@
 node_modules/
+models/
 out/
 package.json
 package-lock.json

@@ -1,22 +1,26 @@
 # 辨識率基準測試
 
-用 4 張合成名片 × 6 種拍攝狀況(乾淨、放在桌上傾斜 5°、陰影與低對比、轉 90°、小又模糊、倒置再傾斜)跑 App 實際的前處理 + Tesseract 流程,計算欄位(姓名、公司、職稱、電話、Email、地址)正確率。調整 `imaging.js` / `ocr.js` / `parser.js` 後用來比較前後差異。
+24 張虛構名片(`cards.cjs`:黑體、明體、楷體、細字、深色底、色塊、中英日文)× 8 種拍攝狀況(正放、桌上歪斜、透視斜拍、陰影、轉 90°、倒置、又小又糊、昏暗有雜訊),走 App 實際的前處理、辨識與欄位判斷,計算欄位正確率(整個欄位完全一致才算對)。
 
 ```bash
 cd tools/ocr-bench
-npm i playwright tesseract.js@7.0.0 @tesseract.js-data/chi_tra@1.0.0   # 需要 Chromium 與 CJK 字型(例如 fonts-wqy-zenhei)
-npx playwright install chromium                                       # 已有 Chromium 可略過
-python -m card_scanner build                                          # 在 repo 根目錄先產生 dist/index.html
-node bench.cjs                     # 全部 24 組;node bench.cjs '' B 只跑名片 B
+npm i playwright onnxruntime-web@1.23.2 tesseract.js@7.0.0 @tesseract.js-data/chi_tra@1.0.0
+npx playwright install chromium          # 另需字型:fonts-noto-cjk fonts-noto-cjk-extra fonts-arphic-ukai fonts-arphic-uming
+for m in PP-OCRv5_mobile_det PP-OCRv5_mobile_rec; do
+  mkdir -p models/$m && curl -L -o models/$m/inference.onnx https://huggingface.co/PaddlePaddle/${m}_onnx/resolve/main/inference.onnx
+done
+(cd ../.. && python -m card_scanner build)
+node bench.cjs --engine paddle --set final -v     # --engine paddle,tesseract  --set dev|holdout|final|all  --conds clean,tilt
 ```
 
-引擎與語言檔從本機 `node_modules` 提供(攔截 jsdelivr 請求),不需要連網。合成圖與未命中欄位寫在 `out/`。
+## 2026-12 結果
 
-2026-11 的結果(chi_tra):
+| 名片組 | PaddleOCR | Tesseract(舊) |
+|---|---|---|
+| dev(調整用) | 92.8% | 52.3% |
+| **final 首次執行(規則定案後才出題)** | **83.8%** | **48.1%** |
 
-| 版本 | 乾淨 | 桌面傾斜 | 陰影低對比 | 轉 90° | 小又模糊 | 倒置傾斜 | 合計 |
-|---|---|---|---|---|---|---|---|
-| 只有對比拉伸 | 24/26 | 12/26 | 21/26 | 0/26 | 1/26 | 0/26 | 37.2% |
-| 自動裁切、拉正、方向判斷、去陰影/反相、多次辨識互補、錯字修正 | 25/26 | 22–24/26 | 21–22/26 | 25/26 | 6–9/26 | 23–24/26 | 約 80% |
-
-合成圖不等於真實照片,數字只用來比較版本之間的差異。
+- `final` 首次執行後,依錯誤補了通則(更多網域、「廠址」、「分機」、姓氏「姜」),之後除「又小又糊」以外的狀況約 95%;這個數字已看過答案,**不能當作驗收結果**。要再驗收請新增一組名片。
+- 「又小又糊」約 4 成,是原圖資訊不足;App 會偵測並提醒重拍。
+- 合成名片不等於真實照片,數字用來比較版本之間的差異。
+- PP-OCRv5 server 辨識模型(81 MB)在瀏覽器分頁會記憶體不足,未採用。

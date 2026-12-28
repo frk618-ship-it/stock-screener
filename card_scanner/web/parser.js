@@ -25,11 +25,11 @@
     '會計師', '律師', '醫師', '教授', '助理', '店長', '負責人', '創辦人', '合夥人', '部長', '董事', '監事', '代表', '設計師', '採購'];
   const TITLE_RE = new RegExp('(' + TITLE_WORDS.join('|') + ')|\\b(ceo|cto|cfo|coo|cio|vp|svp|evp|president|vice president|director|manager|engineer|' +
     'sales|specialist|consultant|assistant|founder|co-founder|partner|owner|officer|representative|executive|supervisor|lead|head of|analyst|designer|buyer)\\b', 'i');
-  const DEPT_RE = /([^\s]{1,12}(部|處|課|室|組|中心|事業群|事業部|實驗室))|\b(dept\.?|department|division|r&d|sales dept)\b/i;
+  const DEPT_RE = /([^\s]{1,12}(部|處|課|室|組|中心|事業群|事業部|實驗室)(?!長))|\b(dept\.?|department|division|r&d|sales dept)\b/i;
   const ADDR_RE = /(縣|市|區|鄉|鎮|路|街|大道|巷|弄|段|號|樓|省)/;
   const ADDR_EN_RE = /\b(rd|road|st|street|ave|avenue|blvd|boulevard|lane|ln|alley|sec\.?|section|no\.|floor|fl\.?|suite|ste|bldg|building|dist\.?|district|city|county|taiwan|r\.o\.c|china|japan|usa)\b/i;
   const EMAIL_RE = /[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}/;
-  const URL_RE = /((https?:\/\/)?(www\.)?[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.(com|net|org|tw|cn|jp|kr|io|co|biz|info|edu|gov|hk|sg|de|uk|us)(\.[a-z]{2})?(\/[^\s]*)?)/i;
+  const URL_RE = /((https?:\/\/)?(www\.)?[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.(com|net|org|tw|cn|jp|kr|io|co|biz|info|edu|gov|hk|sg|de|uk|us|fr|it|es|nl|ch|at|se|eu|ca|au|in|my|vn|th|ph|id|ai|app|dev|design|tech|cloud|shop|store|online|studio|asia|me|tv|cc)(\.[a-z]{2})?(?![a-z0-9])(\/[^\s]*)?|(https?:\/\/|www\.)[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+(\/[^\s]*)?)/i;
   const PHONE_RE = /(\+?\(?\d[\d\s\-().\/]{5,}\d)(\s*(#|ext\.?|轉|分機|x)\s*\d{1,6})?/i;
 
   // 長標籤冒號可省略;單一字母標籤(T、F、M、A…)必須接冒號,避免把「ACME」的 A 當成地址標籤
@@ -46,7 +46,7 @@
     name: label('姓\\s*名|name'),
     email: label('e-?mail|電子郵件|信箱|郵件', 'e'),
     website: label('網址|網站|website|web|url', 'w'),
-    address: label('地址|公司地址|住址|address|addr|add', 'a'),
+    address: label('地\\s*址|(?:公司|工廠|總公司|分公司|通訊|聯絡|營業)地址|[廠厂]\\s*址|住址|總公司(?=\\s*[:])|工廠(?=\\s*[:])|address|addr|add', 'a'),
     taxId: label('統一編號|統編|tax\\s*id|vat'),
     lineId: label('line\\s*id|line'),
   };
@@ -84,7 +84,7 @@
 
   // 一行裡可能同時有「T: 02-1234 F: 02-5678」:依標籤切段
   function splitLabeled(line) {
-    const re = new RegExp('(?:(?:' + [MOBILE_L, FAX_L, TEL_L, '分機|統一編號|統編|e-?mail'].join('|') + ')\\s*[:.]?(?=\\s*[+(\\d])|(?:\\b[tfmoh]\\b|e-?mail)\\s*[:.])', 'gi');
+    const re = new RegExp('(?:(?:' + [MOBILE_L, FAX_L, TEL_L, '統一編號|統編|e-?mail'].join('|') + ')\\s*[:.]?(?=\\s*[+(\\d])|(?:\\b[tfmoh]\\b|e-?mail)\\s*[:.])', 'gi');
     const idx = [];
     let m;
     while ((m = re.exec(line))) idx.push(m.index);
@@ -149,7 +149,7 @@
     return fixDigits(t);
   }
   function fixEmail(s) {
-    return s.replace(/[©®]|\(at\)|\[at\]/gi, '@').replace(/\s*@\s*/g, '@').replace(/\s*\.\s*(?=[a-z]{2,}\b)/gi, '.')
+    return s.replace(/^(e-?mail|信箱|電子郵件)[\s:.]*(?=[\w.+-]+\s*@)/i, '').replace(/[©®]|\(at\)|\[at\]/gi, '@').replace(/\s*@\s*/g, '@').replace(/\s*\.\s*(?=[a-z]{2,}\b)/gi, '.')
       .replace(/\.(conm|corn|c0m|cotn|comn|cam|con)(?=\.|\b|$)/gi, '.com').replace(/\.c0(?=\.)/gi, '.co');
   }
   // 「@」常被誤認成「e@」:若去掉 e 後正好是英文姓名的結尾,就去掉
@@ -171,8 +171,29 @@
     return cand.length === 1 ? t.slice(0, -2) + cand[0] : s;
   }
 
-  /** 解析名片文字。回傳 {fields, unmatched}:fields 是各欄位字串,unmatched 是沒歸類的行。 */
-  function parseCardText(text) {
+  // 「T 03-578…」「E mail@…」「W www…」:單一字母標籤省略冒號,後面的內容符合該類型時補上;「公司 02-…」是電話
+  function normalizeLabels(l) {
+    return l.replace(/(^|\s)([TMFH](?=\d)|[TMFOHD]\s+)(?=[+(]?\d[\d\-() ]{6})/g, (m, a, b) => a + b.trim() + ': ')
+      .replace(/^公\s*司\s*:?\s*(?=[+(]?\d)/, '電話: ')
+      .replace(/^E\s+(?=\S+@)/, 'E: ').replace(/^W(?:[\s:.]+(?=w{3}\.|https?:)|(?=w{3}\.))/i, 'W: ').replace(/^A\s+(?=[\u3400-\u9fff]{2,})/, 'A: ');
+  }
+  // 以縣市開頭且帶門牌的一定是地址(「…工業區一路」不是公司)
+  const isAddress = l => /^(〒?\s*[\d\-]{3,8})?\s*((台灣|臺灣)省?)?\s*[\u3400-\u9fff]{2,3}[市縣][\u3400-\u9fff]/.test(l) && /\d/.test(l) && (l.match(new RegExp(ADDR_RE.source, 'g')) || []).length >= 3
+    || /^(〒?\s*[\d\-]{3,8})?\s*(東京都|北海道|(大阪|京都)府|[\u3400-\u9fff]{2,3}県)/.test(l);
+  const COMPANY_END = /(公司|事務所|企業社|商行|工作室|株式会社|銀行|醫院|大學|研究院|研究所)$/;
+
+  /** 解析名片文字。input 是純文字,或 [{text, h}](h = 字高,用來找姓名:名片上姓名通常字最大)。回傳 {fields, unmatched}:fields 是各欄位字串,unmatched 是沒歸類的行。 */
+  function parseCardText(input) {
+    const rows = Array.isArray(input) ? input : null, text = rows ? rows.map(r => r.text).join('\n') : input;
+    const compactKey = s => toHalfWidth(s).replace(/[\s|¦]+/g, '');
+    // 這一段文字印得多大(相對於整張名片的中位數)
+    const hs = rows ? rows.map(r => r.h).filter(Boolean).sort((a, b) => a - b) : [], medH = hs[hs.length >> 1] || 0;
+    const sizeOf = seg => {
+      if (!medH) return 1;
+      const k = compactKey(seg), r = rows.filter(x => compactKey(x.text).includes(k)).sort((a, b) => b.h - a.h)[0];
+      return r ? r.h / medH : 1;
+    };
+    const sizeBonus = seg => Math.max(0, Math.min(3, (sizeOf(seg) - 1.15) * 3));
     const fields = {};
     const unmatched = [];
     // OCR 常在中文字之間插入空白(「股 份 有 限 公 司」):整行多半是單字時才去掉中文字之間的空白,
@@ -192,7 +213,10 @@
     const lines = toHalfWidth(text).split(/\r?\n|[ \t]{3,}/)
       .map(l => l.replace(/[|¦]/g, ' ').replace(/\s+/g, ' ').trim())
       .map(l => (spacedOut(l) ? joinSingles(l) : l))
+      .map(normalizeLabels)
       .map(cleanNoise)
+      // 「Ivy Liu 業務專員」:英文姓名與中文職稱拆開
+      .flatMap(l => { const m = l.match(/^([A-Za-z][A-Za-z.'\-]*(?: [A-Za-z][A-Za-z.'\-]*){0,3})\s+([\u3400-\u9fff].*)$/); return m && looksLikeEnglishName(m[1]) && TITLE_RE.test(m[2]) ? [m[1], m[2]] : [l]; })
       .filter(l => (l.length > 1 || /^(號|樓|室)$/.test(l)) && !/^[^\w\u3400-\u9fff]+$/.test(l));
     const pending = []; // 先處理有明確格式的,剩下的再判斷姓名/公司/職稱
     let pendingPhone = null; // 只有電話標籤、號碼在下一行時記住標籤
@@ -235,6 +259,7 @@
           if (u) { addTo(fields, 'website', u[0].replace(/[),;]+$/, '')); continue; }
         }
 
+        if (isAddress(seg.replace(LABELS.address, ''))) { addTo(fields, 'address', seg.replace(LABELS.address, '')); continue; }
         if (LABELS.address.test(seg)) { addTo(fields, 'address', seg.replace(LABELS.address, '')); continue; }
         const hasDigit = /\d/.test(seg);
         if (hasDigit && reCJK.test(seg) && (seg.match(new RegExp(ADDR_RE.source, 'g')) || []).length >= 2 && !COMPANY_RE.test(seg.replace(/\d.*$/, ''))) { addTo(fields, 'address', seg); continue; }
@@ -253,12 +278,19 @@
       else {
         const compact = seg.replace(/\s+/g, '');
         sc = nameScore(compact);
-        if (sc) cand = compact;
+        if (sc) { cand = compact; sc += sizeBonus(seg); }
+        // 「總經理 黃俊傑」:職稱在前
+        const tm = seg.match(new RegExp('^(.{2,16})\\s+([' + CJK + '·・]{2,5}|(?:[' + CJK + '] ){1,3}[' + CJK + '])$'));
+        if (tm && TITLE_RE.test(tm[1]) && !COMPANY_RE.test(tm[1])) {
+          const nm = tm[2].replace(/\s+/g, ''), ns = nameScore(nm);
+          if (ns > 2) { cand = nm; extra = { title: tm[1].trim() }; sc = ns + 0.5 + sizeBonus(seg); }
+        }
         const m = seg.match(nameRe);
         if (m) {
           const head = m[1].replace(/\s+/g, ''), rest = m[2].trim(), hs = nameScore(head);
           const restIsTitle = TITLE_RE.test(rest) && rest.length <= 30, restIsEn = /^[A-Za-z][A-Za-z.'\- ]{2,40}$/.test(rest) && !COMPANY_RE.test(rest);
-          if (hs && (restIsTitle || restIsEn) && hs + 0.5 > sc) { cand = head; extra = restIsTitle ? { title: rest } : { nameEn: rest }; sc = hs + 0.5; }
+          const hb = hs + 0.5 + sizeBonus(seg);
+          if (hs && (restIsTitle || restIsEn) && hb > sc) { cand = head; extra = restIsTitle ? { title: rest } : { nameEn: rest }; sc = hb; }
         }
       }
       if (cand && (!bestName || sc > bestName.sc)) bestName = { i, name: cand, extra, sc };
@@ -268,7 +300,10 @@
       const compact = seg.replace(/\s+/g, '');
       if (bestName && i === bestName.i) {
         fields.name = bestName.name;
-        if (bestName.extra && bestName.extra.title) addTo(fields, 'title', bestName.extra.title);
+        if (bestName.extra && bestName.extra.title) {
+          const tt = bestName.extra.title, dm = tt.match(DEPT_RE);
+          if (dm && !fields.department && dm[0].length < tt.length) { fields.department = dm[0].trim(); addTo(fields, 'title', tt.replace(dm[0], '').trim()); } else addTo(fields, 'title', tt);
+        }
         if (bestName.extra && bestName.extra.nameEn) fields.nameEn = bestName.extra.nameEn;
         continue;
       }
@@ -280,7 +315,7 @@
       if (!fields.address && /^[\u3400-\u9fff]{2,4}(市|縣)/.test(compact) && (compact.match(new RegExp(ADDR_RE.source, 'g')) || []).length >= 3 && !COMPANY_RE.test(compact)) {
         fields.address = seg; continue;
       }
-      if (COMPANY_RE.test(seg) && !(TITLE_RE.test(seg) && seg.length <= 8)) {
+      if (COMPANY_RE.test(seg) && (COMPANY_END.test(compact) || !(TITLE_RE.test(seg) && seg.length <= 8))) {
         // 公司名常帶英文名,中文優先
         if (!fields.company || (!reCJK.test(fields.company) && reCJK.test(seg))) fields.company = fields.company && !reCJK.test(seg) ? fields.company : seg;
         else if (!fields.companyEn && !reCJK.test(seg)) fields.companyEn = seg;
@@ -302,6 +337,7 @@
       unmatched.push(seg);
     }
 
+    if (fields.name) fields.name = fields.name.replace(/^(范?)薑/, '$1姜'); // 「薑」不是姓氏
     if (fields.company) fields.company = fixCompany(fields.company);
     if (fields.title) fields.title = fixTitle(fields.title);
     if (fields.email) fields.email = fields.email.split(' / ').map(e => fixEmailName(e, fields.nameEn || (/^[a-z ]+$/i.test(fields.name || '') ? fields.name : ''))).join(' / ');
@@ -315,7 +351,22 @@
     return { fields, unmatched };
   }
 
-  const api = { parseCardText, toHalfWidth, phoneDigits, isMobile, FIELDS };
+  /** 每個欄位值出現在哪幾行:{欄位: [行號]},供「在照片上標出來」與可信度提示使用 */
+  function locate(fields, texts) {
+    const key = s => toHalfWidth(s).toLowerCase().replace(/[\s\-()#.,:|/]/g, ''), T = texts.map(key), out = {};
+    for (const [k, v] of Object.entries(fields)) {
+      const hit = new Set();
+      for (const part of String(v).split(' / ')) {
+        const p = key(part); if (!p) continue;
+        let i = T.findIndex(t => t === p); if (i < 0) i = T.findIndex(t => t.includes(p));
+        if (i >= 0) hit.add(i); else T.forEach((t, j) => { if (t.length > 3 && p.includes(t)) hit.add(j); });
+      }
+      if (hit.size) out[k] = [...hit];
+    }
+    return out;
+  }
+
+  const api = { parseCardText, locate, toHalfWidth, phoneDigits, isMobile, FIELDS };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.CardParser = api;
 })(typeof self !== 'undefined' ? self : this);

@@ -33,13 +33,17 @@
   <symbol id="i-stack" viewBox="0 0 24 24"><rect x="4" y="8" width="13" height="12" rx="2"/><path d="M8 4h10a2 2 0 0 1 2 2v10"/></symbol>
   <symbol id="i-portrait" viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M4 9l-2 3 2 3M20 9l2 3-2 3"/></symbol>
   <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="10" cy="8" r="4"/><path d="M3 20c.8-4 3.500-6 7-6s6.200 2 7 6M19 8v6M16 11h6"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></symbol>
 </svg>
 
 <header class="top" id="top">
   <div class="top-in">
     <div class="brand-row">
       <div class="brand"><h1>名片庫</h1><span class="count" id="count"></span></div>
-      <button class="btn primary desk-only" id="btn-scan" type="button" title="選擇名片照片(可多選),或直接把照片拖進視窗"><svg class="i"><use href="#i-image"/></svg><span class="lbl">匯入名片照片</span></button>
+      <button class="btn primary desk-only" id="btn-scan" type="button" title="選擇名片照片(可多選),或直接把照片拖進視窗"><svg class="i"><use href="#i-image"/></svg><span class="lbl">掃描名片</span></button>
       <button class="btn desk-only" id="btn-cam" type="button" title="用電腦或手機的相機拍名片" hidden><svg class="i"><use href="#i-camera"/></svg><span class="lbl">相機</span></button>
       <button class="btn" id="btn-new" type="button" title="手動新增"><svg class="i"><use href="#i-plus"/></svg><span class="lbl">手動新增</span></button>
       <div class="menu" id="menu">
@@ -81,8 +85,8 @@
   <aside class="pane" id="pane" aria-label="名片內容">
     <div class="pane-empty" id="pane-empty">
       <svg class="i big"><use href="#i-card"/></svg>
-      <p>選擇左側的名片查看與編輯</p>
-      <p class="hint">或把名片照片拖曳到視窗中、按 Ctrl+V 貼上,即可辨識建檔</p>
+      <p>點左側的名片查看內容</p>
+      <p class="hint">把名片照片拖進視窗,或按 Ctrl+V 貼上,就會開始辨識</p>
     </div>
   </aside>
 </div>
@@ -100,7 +104,7 @@
 <input type="file" id="file-import" accept=".json,.csv,.vcf,application/json,text/csv,text/vcard" hidden>
 
 <dialog id="dlg-edit" aria-labelledby="edit-title">
-  <form method="dialog" id="edit-form">
+  <form method="dialog" id="edit-form" novalidate>
     <div class="dlg-head">
       <button type="button" class="btn ghost icon-btn mob-only" data-close aria-label="返回"><svg class="i"><use href="#i-back"/></svg></button>
       <h2 id="edit-title" tabindex="-1" autofocus>名片</h2>
@@ -108,46 +112,50 @@
       <button type="button" class="btn ghost icon-btn desk-only" data-close aria-label="關閉"><svg class="i"><use href="#i-x"/></svg></button>
     </div>
     <div class="dlg-body">
+      <div class="on-view" id="card-view"></div>
       <div id="edit-notice"></div>
-      <div class="editor">
+      <div class="editor on-edit">
         <div class="shot-col">
-          <div class="shot" id="edit-shot"><div class="none">沒有名片圖片</div></div>
+          <div class="shot" id="edit-shot"></div>
           <div class="shot-tools">
-            <button type="button" class="btn" id="edit-rotate"><svg class="i"><use href="#i-rotate"/></svg>旋轉</button>
-            <button type="button" class="btn" id="edit-reocr"><svg class="i"><use href="#i-scan"/></svg>重新辨識</button>
-            <button type="button" class="btn" id="edit-photo"><svg class="i"><use href="#i-camera"/></svg>換照片</button>
+            <button type="button" class="btn small" id="edit-rotate"><svg class="i"><use href="#i-rotate"/></svg>旋轉</button>
+            <button type="button" class="btn small" id="edit-reocr"><svg class="i"><use href="#i-scan"/></svg>重新辨識</button>
+            <button type="button" class="btn small" id="edit-photo"><svg class="i"><use href="#i-camera"/></svg>換照片</button>
           </div>
-          <div class="quick" id="edit-quick"></div>
-          <details class="raw" id="edit-raw-wrap"><summary>辨識原文</summary><pre id="edit-raw"></pre></details>
         </div>
-        <div class="form" id="edit-fields">
-          <label>姓名<input name="name" autocomplete="off"></label>
-          <label>英文姓名<input name="nameEn" autocomplete="off"></label>
-          <label class="wide">公司<input name="company" autocomplete="off" list="dl-company"></label>
-          <label class="wide">公司英文名<input name="companyEn" autocomplete="off"></label>
-          <label>部門<input name="department" autocomplete="off"></label>
-          <label>職稱<input name="title" autocomplete="off"></label>
-          <label>手機<input name="mobile" type="tel" autocomplete="off"></label>
-          <label>電話<input name="tel" type="tel" autocomplete="off"></label>
-          <label>傳真<input name="fax" type="tel" autocomplete="off"></label>
-          <label>Email<input name="email" type="email" autocomplete="off" autocapitalize="off"></label>
-          <label>網站<input name="website" inputmode="url" autocomplete="off" autocapitalize="off"></label>
-          <label>統一編號<input name="taxId" inputmode="numeric" autocomplete="off"></label>
-          <label>LINE ID<input name="lineId" autocomplete="off" autocapitalize="off"></label>
-          <label class="wide">地址<input name="address" autocomplete="off"></label>
-          <label class="wide">標籤(以逗號分隔,例如:客戶, 供應商, 2026 展覽)<input name="tags" autocomplete="off" list="dl-tags"></label>
-          <label class="wide">備註(認識場合、簡稱、待辦…)<textarea name="notes"></textarea></label>
+        <div class="form-col">
+          <div class="form" id="edit-fields">
+          <label data-f="name"><span>姓名</span><input name="name" autocomplete="off" ></label>
+          <label data-f="title"><span>職稱</span><input name="title" autocomplete="off" ></label>
+          <label data-f="company" class=wide><span>公司</span><input name="company" autocomplete="off" list="dl-company"></label>
+          <label data-f="department"><span>部門</span><input name="department" autocomplete="off" ></label>
+          <label data-f="nameEn"><span>英文姓名</span><input name="nameEn" autocomplete="off" ></label>
+          <label data-f="companyEn" class=wide><span>公司英文名</span><input name="companyEn" autocomplete="off" ></label>
+          <label data-f="mobile"><span>手機</span><input name="mobile" autocomplete="off" type="tel"></label>
+          <label data-f="tel"><span>電話</span><input name="tel" autocomplete="off" type="tel"></label>
+          <label data-f="fax"><span>傳真</span><input name="fax" autocomplete="off" type="tel"></label>
+          <label data-f="email"><span>Email</span><input name="email" autocomplete="off" type="text" inputmode="email" autocapitalize="off"></label>
+          <label data-f="website"><span>網站</span><input name="website" autocomplete="off" inputmode="url" autocapitalize="off"></label>
+          <label data-f="taxId"><span>統一編號</span><input name="taxId" autocomplete="off" inputmode="numeric"></label>
+          <label data-f="lineId"><span>LINE ID</span><input name="lineId" autocomplete="off" autocapitalize="off"></label>
+          <label data-f="address" class=wide><span>地址</span><input name="address" autocomplete="off" ></label>
+          <label data-f="tags" class=wide><span>標籤<small>用逗號分隔,例如 客戶, 供應商</small></span><input name="tags" autocomplete="off" list="dl-tags"></label>
+          <label data-f="notes" class=wide><span>備註<small>在哪裡認識、要跟進的事</small></span><textarea name="notes"></textarea></label>
+          </div>
+          <div class="more-fields" id="more-fields"></div>
+          <div class="leftover" id="leftover"></div>
         </div>
       </div>
     </div>
     <div class="dlg-foot">
-      <div class="left"><button type="button" class="btn danger" id="edit-delete"><svg class="i"><use href="#i-trash"/></svg><span class="lbl">刪除</span></button>
-        <button type="button" class="btn" id="edit-vcf"><svg class="i"><use href="#i-down"/></svg><span class="lbl">vCard</span></button></div>
-      <button type="button" class="btn desk-only" data-close>取消</button>
-      <button type="submit" class="btn primary" id="edit-save" value="save">儲存</button>
+      <div class="left on-view"><button type="button" class="btn danger" id="edit-delete"><svg class="i"><use href="#i-trash"/></svg>刪除</button></div>
+      <button type="button" class="btn primary on-view" id="edit-start"><svg class="i"><use href="#i-edit"/></svg>編輯</button>
+      <button type="button" class="btn on-edit" id="edit-cancel">取消</button>
+      <button type="submit" class="btn primary on-edit" id="edit-save" value="save">儲存</button>
     </div>
   </form>
 </dialog>
+<dialog id="dlg-ask" class="ask"><form method="dialog"><h2 id="ask-title"></h2><div id="ask-body"></div><div class="ask-btns" id="ask-btns"></div></form></dialog>
 <datalist id="dl-company"></datalist><datalist id="dl-tags"></datalist>
 
 <dialog id="dlg-cam" class="cam" aria-label="拍攝名片">
@@ -172,23 +180,42 @@
   <form method="dialog" class="set-form">
     <div class="dlg-head"><h2 id="set-title" tabindex="-1" autofocus>設定</h2><button type="button" class="btn ghost icon-btn" data-close aria-label="關閉"><svg class="i"><use href="#i-x"/></svg></button></div>
     <div class="dlg-body set">
-      <fieldset><legend>畫面</legend>
+      <fieldset><legend>辨識方式</legend>
+        <label class="radio"><input type="radio" name="engine" value="paddle"><span>內建辨識(建議)<small>免費,照片不離開這台裝置。支援繁中、簡中、英文、日文。第一次使用會下載約 33 MB。</small></span></label>
+        <label class="radio"><input type="radio" name="engine" value="claude"><span>Claude 視覺辨識<small>適合手寫、藝術字。照片會傳到 Anthropic,依用量計費,需要自己的 API 金鑰。</small></span></label>
+        <div data-for="claude">      <div class="sub-set">
+        <label class="f">Anthropic API 金鑰<input name="apiKey" type="password" autocomplete="off" placeholder="sk-ant-…"></label>
+        <label class="f">模型<select name="model">
+          <option value="claude-opus-5-5">Claude Opus 5.5(最準確,預設)</option>
+          <option value="claude-sonnet-5-5">Claude Sonnet 5.5(較快、較省)</option>
+          <option value="claude-haiku-5-5">Claude Haiku 5.5(最省,大量建檔)</option>
+        </select></label>
+        <div class="hint">金鑰只存在這台裝置的瀏覽器,呼叫時直接傳給 api.anthropic.com。建議在 Anthropic Console 為這個用途建立專用金鑰並設定花費上限;共用電腦請勿儲存。</div>
+      </div>
+</div>
+        <label class="radio"><input type="checkbox" name="autoCrop"><span>自動裁切與拉正<small>找出名片、裁掉桌面背景並轉正。</small></span></label>
+      </fieldset>
+      <fieldset><legend>資料</legend>
+        <div class="hint" id="set-storage"></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button type="button" class="btn" id="set-persist">要求永久保存</button>
+          <button type="button" class="btn" id="set-demo">載入示範名片</button>
+          <button type="button" class="btn danger" id="set-clear">清除全部名片</button>
+        </div>
+      </fieldset>
+      <details class="adv"><summary>進階設定</summary><div class="set">
+      <fieldset><legend>版面</legend>
         <label class="f">版面<select name="layout">
-          <option value="auto">自動(依螢幕寬度切換)</option><option value="desktop">電腦版(清單 + 右側編輯)</option><option value="mobile">手機版(單欄、底部掃描鈕)</option>
+          <option value="auto">自動(依螢幕寬度切換)</option><option value="desktop">電腦版(清單 + 右側內容)</option><option value="mobile">手機版(單欄、底部掃描鈕)</option>
         </select></label>
       </fieldset>
-      <fieldset><legend>OCR 引擎</legend>
-        <label class="radio"><input type="radio" name="engine" value="tesseract"><span>本機辨識(Tesseract)<small>免費、照片不離開裝置。會自動裁切名片、拉正傾斜、判斷方向、去除陰影。第一次使用需下載約 20 MB 語言檔;對手寫、藝術字較弱。</small></span></label>
-        <label class="radio"><input type="radio" name="engine" value="minicpm"><span>MiniCPM-OCR(自架伺服器)<small>OpenBMB 開源的 1.3B OCR 模型,在自己的電腦或伺服器上用 llama.cpp / Ollama / vLLM 執行,照片只送到你的伺服器、免費。中英文辨識比本機 Tesseract 強很多;需要先架好伺服器(說明見 README)。失敗時自動改用本機辨識。</small></span></label>
-        <label class="radio"><input type="radio" name="engine" value="claude"><span>Claude 視覺辨識<small>準確度最高,直接判斷欄位;照片會傳送到 Anthropic API,依用量計費,需要自己的 API 金鑰。失敗時自動改用本機辨識。</small></span></label>
-      </fieldset>
-      <fieldset><legend>本機辨識</legend>
-        <label class="f">語言<select name="langs" aria-label="辨識語言">
-          <option value="chi_tra">繁體中文(含英數字,建議)</option><option value="chi_tra+eng">繁體中文 + 英文模型(英文為主的名片)</option>
-          <option value="chi_sim">簡體中文(含英數字)</option>
+      <fieldset><legend>其他辨識引擎</legend>
+        <label class="radio"><input type="radio" name="engine" value="minicpm"><span>MiniCPM-OCR(自架伺服器)<small>需要先在自己的電腦架好伺服器,說明見 README。</small></span></label>
+        <label class="radio"><input type="radio" name="engine" value="tesseract"><span>Tesseract(舊版引擎)<small>準確度較低;韓文名片可用它。內建辨識無法載入時也會自動改用。</small></span></label>
+        <label class="f">Tesseract 語言<select name="langs">
+          <option value="chi_tra">繁體中文</option><option value="chi_tra+eng">繁體中文 + 英文</option><option value="chi_sim">簡體中文</option>
           <option value="jpn+eng">日文 + 英文</option><option value="kor+eng">韓文 + 英文</option><option value="eng">英文</option>
         </select></label>
-        <label class="radio"><input type="checkbox" name="autoCrop"><span>自動裁切與拉正<small>從照片中找出名片、裁掉桌面背景並修正傾斜。名片占滿整張照片時可關閉。</small></span></label>
       </fieldset>
       <fieldset><legend>MiniCPM-OCR 伺服器</legend>
         <label class="f">伺服器網址<input name="mcServer" autocomplete="off" autocapitalize="off" placeholder="http://127.0.0.1:18499"></label>
@@ -203,23 +230,7 @@
         <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button type="button" class="btn" id="set-mc-test">測試連線</button><span class="hint" id="set-mc-result"></span></div>
         <div class="hint">用 <code>python -m card_scanner serve --ocr-backend http://127.0.0.1:18499</code> 開啟時,網址填 <code>/minicpm</code> 即可(同源代理,不必設定跨來源,金鑰也留在伺服器)。直接連線時伺服器須允許跨來源(CORS);從 https 網頁連 http://127.0.0.1 在 Chrome / Edge 可行,Safari 會擋。</div>
       </fieldset>
-      <fieldset><legend>Claude</legend>
-        <label class="f">Anthropic API 金鑰<input name="apiKey" type="password" autocomplete="off" placeholder="sk-ant-…"></label>
-        <label class="f">模型<select name="model">
-          <option value="claude-opus-5-5">Claude Opus 5.5(最準確,預設)</option>
-          <option value="claude-sonnet-5-5">Claude Sonnet 5.5(較快、較省)</option>
-          <option value="claude-haiku-5-5">Claude Haiku 5.5(最省,大量建檔)</option>
-        </select></label>
-        <div class="hint">金鑰只存在這台裝置的瀏覽器,呼叫時直接傳給 api.anthropic.com。建議在 Anthropic Console 為這個用途建立專用金鑰並設定花費上限;共用電腦請勿儲存。</div>
-      </fieldset>
-      <fieldset><legend>資料</legend>
-        <div class="hint" id="set-storage"></div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap">
-          <button type="button" class="btn" id="set-persist">要求永久保存</button>
-          <button type="button" class="btn" id="set-demo">載入示範名片</button>
-          <button type="button" class="btn danger" id="set-clear">清除全部名片</button>
-        </div>
-      </fieldset>
+      </div></details>
     </div>
     <div class="dlg-foot"><button type="button" class="btn" data-close>取消</button><button type="submit" class="btn primary" value="save">儲存設定</button></div>
   </form>

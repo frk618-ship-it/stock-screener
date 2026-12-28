@@ -186,8 +186,8 @@ details.raw pre{white-space:pre-wrap;font:12.5px/1.5 var(--mono);background:var(
   padding:14px 28px;box-shadow:0 6px 20px rgba(23,60,102,.35);cursor:pointer;min-height:54px}
 .fab svg.i{width:22px;height:22px}
 .fab:active{transform:scale(.97)}
-.lay-mobile dialog:not(.cam){width:100vw;max-width:100vw;height:100%;max-height:100%;margin:0;border-radius:0}
-.lay-mobile dialog:not(.cam)>form{height:100%;max-height:100%}
+.lay-mobile dialog:not(.cam,.ask){width:100vw;max-width:100vw;height:100%;max-height:100%;margin:0;border-radius:0}
+.lay-mobile dialog:not(.cam,.ask)>form{height:100%;max-height:100%}
 .lay-mobile .dlg-head{padding:max(8px,env(safe-area-inset-top)) 8px 8px 4px}
 .lay-mobile .dlg-body{padding:12px}
 .lay-mobile .dlg-foot{padding:8px 12px calc(8px + var(--safe-b))}
@@ -197,6 +197,44 @@ details.raw pre{white-space:pre-wrap;font:12.5px/1.5 var(--mono);background:var(
 .lay-mobile .shot img{max-height:30vh}
 .lay-mobile .queue{bottom:calc(84px + var(--safe-b))}
 @media (max-width:420px){.lay-mobile .form{grid-template-columns:1fr}}
+
+/* ---------- 檢視 / 編輯 ---------- */
+#dlg-edit.is-view .on-edit,#dlg-edit.is-edit .on-view{display:none!important}
+#dlg-edit.is-busy .form-col,#dlg-edit.is-busy .shot-tools{opacity:.35;pointer-events:none}
+#dlg-edit.is-busy #edit-save{visibility:hidden}
+.btn.small{min-height:36px;padding:5px 10px;font-size:13px}
+.who h3{margin:0;font-size:1.7rem;line-height:1.25;letter-spacing:.02em}.who p{margin:2px 0 0;color:var(--muted)}.who .co{color:var(--fg);font-weight:600}
+.acts{display:grid;grid-template-columns:repeat(auto-fit,minmax(64px,1fr));gap:8px;margin:18px 0}
+.acts>*{display:grid;justify-items:center;gap:4px;padding:11px 4px;border:0;border-radius:12px;background:var(--accent-soft);color:var(--accent);font-size:12.5px;font-weight:600;text-decoration:none;cursor:pointer;text-align:center}
+.acts svg.i{width:22px;height:22px}.acts>*:first-child{background:var(--accent);color:var(--on-accent)}.acts>*:active{transform:scale(.97)}
+.view-shot{display:block;width:100%;border:0;padding:0;background:none;cursor:zoom-in;margin-bottom:14px}.view-shot img{display:block;max-width:100%;max-height:260px;margin:0 auto;border-radius:10px;border:1px solid var(--line)}
+.rows{list-style:none;margin:0;padding:0}.rows li{display:flex;align-items:stretch;border-bottom:1px solid var(--line)}
+.rows button{flex:1;min-width:0;display:grid;grid-template-columns:1fr auto;gap:0 10px;align-items:center;text-align:left;border:0;background:none;padding:10px 2px;cursor:pointer}
+.rows small{grid-column:1;color:var(--faint);font-size:12px}.rows span{grid-column:1;overflow-wrap:anywhere;font-size:15.5px}.rows button .i{grid-column:2;grid-row:1/3;color:var(--faint);opacity:.55}
+.rows a{display:grid;place-items:center;width:48px;color:var(--accent)}
+#card-view .tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:14px}#card-view .tag{font-size:13px;padding:2px 10px;border-radius:999px}
+#card-view .note{white-space:pre-wrap;background:var(--bg);border-radius:10px;padding:10px 12px;margin:14px 0 0}
+.shot-in{position:relative;display:inline-block;line-height:0;max-width:100%}.shot-in img{max-height:44vh}
+.boxes{position:absolute;inset:0;width:100%;height:100%}
+.boxes polygon{fill:transparent;stroke:color-mix(in srgb,var(--accent-2) 55%,transparent);stroke-width:1.5;vector-effect:non-scaling-stroke;cursor:pointer;pointer-events:all;transition:fill .12s}
+.boxes polygon:hover{fill:rgba(0,120,170,.18)}.boxes polygon.unused{stroke:rgba(120,120,120,.7);stroke-dasharray:4 3}
+.boxes polygon.check{stroke:#e08a00;stroke-width:2.5;fill:rgba(243,144,67,.16)}.boxes polygon.active{stroke:#0a7bd6;stroke-width:3;fill:rgba(10,123,214,.2)}
+.shot .none{border:0;background:none;display:grid;justify-items:center;gap:6px;cursor:pointer;color:var(--accent);font-weight:600;width:100%;padding:26px}
+.form label>span small{font-weight:400;color:var(--faint);margin-left:8px}
+.form .crop{display:block;max-width:100%;max-height:64px;width:auto;height:auto;border-radius:6px;border:1px solid var(--line);justify-self:start}
+.form label.check input{border-color:#e08a00;background:var(--warn-soft)}.check-tip{font-style:normal;font-weight:600;color:var(--warn);font-size:12px}
+.more-fields{display:flex;gap:6px;flex-wrap:wrap;margin-top:14px}.more-fields .chip,.leftover .chip{padding:7px 12px}
+.leftover p{margin:18px 0 8px;font-size:13px;color:var(--muted)}.leftover .chip{white-space:normal;text-align:left;border-style:dashed}
+.notice-act{margin-top:8px}.busybar{font-size:14px;color:var(--muted);margin-bottom:12px}.bar{height:5px;border-radius:3px;background:var(--line);margin-top:6px;overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .2s}
+.bar.busy i{width:35%!important;animation:busy 1.1s ease-in-out infinite}
+.lay-mobile .on-edit .shot-col{position:sticky;top:-12px;z-index:3;background:var(--surface);padding:0 0 8px}.lay-mobile .shot-in img{max-height:26vh}
+.lay-mobile #edit-start{flex:1;max-width:220px;font-size:16px}
+dialog.ask{width:min(440px,calc(100vw - 32px));border-radius:16px}dialog.ask>form{display:block;padding:20px;overflow:auto}
+.ask h2{margin:0 0 8px;font-size:1.1rem}.ask p{margin:6px 0}.ask ul{margin:6px 0;padding-left:18px}.ask .pick{background:var(--bg);border-radius:8px;padding:8px 12px;font-weight:600;overflow-wrap:anywhere}
+.ask-btns{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;margin-top:16px}.ask-btns:has(>:nth-child(6)){display:grid;grid-template-columns:repeat(3,1fr)}.ask-btns .btn{min-height:44px}.btn.soft{background:var(--accent-soft);border-color:transparent;color:var(--accent)}
+.steps{list-style:none;counter-reset:s;padding:0;margin:20px auto 0;display:grid;gap:12px;max-width:340px;text-align:left}.steps li{counter-increment:s;display:grid;grid-template-columns:34px 1fr;gap:0 12px;color:var(--muted);font-size:14px}
+.steps li::before{content:counter(s);grid-row:1/3;width:34px;height:34px;border-radius:50%;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-weight:700}.steps b{color:var(--fg);font-size:15px}
+.sub-set{display:grid;gap:10px;padding:4px 0 8px 26px}.adv summary{cursor:pointer;color:var(--muted);font-weight:600;padding:6px 2px}.adv .set{margin-top:8px}
 
 /* ---------- camera ---------- */
 dialog.cam{width:100vw;max-width:100vw;height:100%;max-height:100%;margin:0;border-radius:0;background:#000;color:#fff;flex-direction:column}
@@ -231,9 +269,10 @@ dialog.cam[open]{display:flex}
 .job .bar.busy i{width:35%!important;animation:busy 1.1s ease-in-out infinite}
 @keyframes busy{0%{transform:translateX(-100%)}100%{transform:translateX(290%)}}
 .job.err{border-color:var(--danger);color:var(--danger)}
-.toast{position:fixed;left:50%;bottom:calc(24px + var(--safe-b));transform:translate(-50%,20px);z-index:50;background:var(--fg);color:var(--bg);padding:9px 16px;border-radius:8px;font-size:14px;opacity:0;transition:.2s;pointer-events:none;max-width:calc(100vw - 32px)}
+.toast{width:max-content;position:fixed;left:50%;bottom:calc(24px + var(--safe-b));transform:translate(-50%,20px);z-index:50;background:var(--fg);color:var(--bg);padding:9px 16px;border-radius:8px;font-size:14px;opacity:0;transition:.2s;pointer-events:none;max-width:calc(100vw - 32px)}
 .lay-mobile .toast{bottom:calc(92px + var(--safe-b))}
-.toast.on{opacity:1;transform:translate(-50%,0)}
+.toast.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+.toast button{margin-left:14px;border:0;background:none;color:var(--orange);font-weight:700;cursor:pointer;padding:4px 6px}
 .drop{position:fixed;inset:0;z-index:60;background:color-mix(in srgb,var(--accent) 30%,transparent);border:4px dashed var(--accent);display:none;place-items:center;font-size:1.4rem;font-weight:700;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.4)}
 body.dragging .drop{display:grid}
 .zoom{position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.85);display:none;place-items:center;cursor:zoom-out}
@@ -265,13 +304,17 @@ body.dragging .drop{display:grid}
   <symbol id="i-stack" viewBox="0 0 24 24"><rect x="4" y="8" width="13" height="12" rx="2"/><path d="M8 4h10a2 2 0 0 1 2 2v10"/></symbol>
   <symbol id="i-portrait" viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M4 9l-2 3 2 3M20 9l2 3-2 3"/></symbol>
   <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="10" cy="8" r="4"/><path d="M3 20c.8-4 3.500-6 7-6s6.200 2 7 6M19 8v6M16 11h6"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></symbol>
 </svg>
 
 <header class="top" id="top">
   <div class="top-in">
     <div class="brand-row">
       <div class="brand"><h1>名片庫</h1><span class="count" id="count"></span></div>
-      <button class="btn primary desk-only" id="btn-scan" type="button" title="選擇名片照片(可多選),或直接把照片拖進視窗"><svg class="i"><use href="#i-image"/></svg><span class="lbl">匯入名片照片</span></button>
+      <button class="btn primary desk-only" id="btn-scan" type="button" title="選擇名片照片(可多選),或直接把照片拖進視窗"><svg class="i"><use href="#i-image"/></svg><span class="lbl">掃描名片</span></button>
       <button class="btn desk-only" id="btn-cam" type="button" title="用電腦或手機的相機拍名片" hidden><svg class="i"><use href="#i-camera"/></svg><span class="lbl">相機</span></button>
       <button class="btn" id="btn-new" type="button" title="手動新增"><svg class="i"><use href="#i-plus"/></svg><span class="lbl">手動新增</span></button>
       <div class="menu" id="menu">
@@ -313,8 +356,8 @@ body.dragging .drop{display:grid}
   <aside class="pane" id="pane" aria-label="名片內容">
     <div class="pane-empty" id="pane-empty">
       <svg class="i big"><use href="#i-card"/></svg>
-      <p>選擇左側的名片查看與編輯</p>
-      <p class="hint">或把名片照片拖曳到視窗中、按 Ctrl+V 貼上,即可辨識建檔</p>
+      <p>點左側的名片查看內容</p>
+      <p class="hint">把名片照片拖進視窗,或按 Ctrl+V 貼上,就會開始辨識</p>
     </div>
   </aside>
 </div>
@@ -332,7 +375,7 @@ body.dragging .drop{display:grid}
 <input type="file" id="file-import" accept=".json,.csv,.vcf,application/json,text/csv,text/vcard" hidden>
 
 <dialog id="dlg-edit" aria-labelledby="edit-title">
-  <form method="dialog" id="edit-form">
+  <form method="dialog" id="edit-form" novalidate>
     <div class="dlg-head">
       <button type="button" class="btn ghost icon-btn mob-only" data-close aria-label="返回"><svg class="i"><use href="#i-back"/></svg></button>
       <h2 id="edit-title" tabindex="-1" autofocus>名片</h2>
@@ -340,46 +383,50 @@ body.dragging .drop{display:grid}
       <button type="button" class="btn ghost icon-btn desk-only" data-close aria-label="關閉"><svg class="i"><use href="#i-x"/></svg></button>
     </div>
     <div class="dlg-body">
+      <div class="on-view" id="card-view"></div>
       <div id="edit-notice"></div>
-      <div class="editor">
+      <div class="editor on-edit">
         <div class="shot-col">
-          <div class="shot" id="edit-shot"><div class="none">沒有名片圖片</div></div>
+          <div class="shot" id="edit-shot"></div>
           <div class="shot-tools">
-            <button type="button" class="btn" id="edit-rotate"><svg class="i"><use href="#i-rotate"/></svg>旋轉</button>
-            <button type="button" class="btn" id="edit-reocr"><svg class="i"><use href="#i-scan"/></svg>重新辨識</button>
-            <button type="button" class="btn" id="edit-photo"><svg class="i"><use href="#i-camera"/></svg>換照片</button>
+            <button type="button" class="btn small" id="edit-rotate"><svg class="i"><use href="#i-rotate"/></svg>旋轉</button>
+            <button type="button" class="btn small" id="edit-reocr"><svg class="i"><use href="#i-scan"/></svg>重新辨識</button>
+            <button type="button" class="btn small" id="edit-photo"><svg class="i"><use href="#i-camera"/></svg>換照片</button>
           </div>
-          <div class="quick" id="edit-quick"></div>
-          <details class="raw" id="edit-raw-wrap"><summary>辨識原文</summary><pre id="edit-raw"></pre></details>
         </div>
-        <div class="form" id="edit-fields">
-          <label>姓名<input name="name" autocomplete="off"></label>
-          <label>英文姓名<input name="nameEn" autocomplete="off"></label>
-          <label class="wide">公司<input name="company" autocomplete="off" list="dl-company"></label>
-          <label class="wide">公司英文名<input name="companyEn" autocomplete="off"></label>
-          <label>部門<input name="department" autocomplete="off"></label>
-          <label>職稱<input name="title" autocomplete="off"></label>
-          <label>手機<input name="mobile" type="tel" autocomplete="off"></label>
-          <label>電話<input name="tel" type="tel" autocomplete="off"></label>
-          <label>傳真<input name="fax" type="tel" autocomplete="off"></label>
-          <label>Email<input name="email" type="email" autocomplete="off" autocapitalize="off"></label>
-          <label>網站<input name="website" inputmode="url" autocomplete="off" autocapitalize="off"></label>
-          <label>統一編號<input name="taxId" inputmode="numeric" autocomplete="off"></label>
-          <label>LINE ID<input name="lineId" autocomplete="off" autocapitalize="off"></label>
-          <label class="wide">地址<input name="address" autocomplete="off"></label>
-          <label class="wide">標籤(以逗號分隔,例如:客戶, 供應商, 2026 展覽)<input name="tags" autocomplete="off" list="dl-tags"></label>
-          <label class="wide">備註(認識場合、簡稱、待辦…)<textarea name="notes"></textarea></label>
+        <div class="form-col">
+          <div class="form" id="edit-fields">
+          <label data-f="name"><span>姓名</span><input name="name" autocomplete="off" ></label>
+          <label data-f="title"><span>職稱</span><input name="title" autocomplete="off" ></label>
+          <label data-f="company" class=wide><span>公司</span><input name="company" autocomplete="off" list="dl-company"></label>
+          <label data-f="department"><span>部門</span><input name="department" autocomplete="off" ></label>
+          <label data-f="nameEn"><span>英文姓名</span><input name="nameEn" autocomplete="off" ></label>
+          <label data-f="companyEn" class=wide><span>公司英文名</span><input name="companyEn" autocomplete="off" ></label>
+          <label data-f="mobile"><span>手機</span><input name="mobile" autocomplete="off" type="tel"></label>
+          <label data-f="tel"><span>電話</span><input name="tel" autocomplete="off" type="tel"></label>
+          <label data-f="fax"><span>傳真</span><input name="fax" autocomplete="off" type="tel"></label>
+          <label data-f="email"><span>Email</span><input name="email" autocomplete="off" type="text" inputmode="email" autocapitalize="off"></label>
+          <label data-f="website"><span>網站</span><input name="website" autocomplete="off" inputmode="url" autocapitalize="off"></label>
+          <label data-f="taxId"><span>統一編號</span><input name="taxId" autocomplete="off" inputmode="numeric"></label>
+          <label data-f="lineId"><span>LINE ID</span><input name="lineId" autocomplete="off" autocapitalize="off"></label>
+          <label data-f="address" class=wide><span>地址</span><input name="address" autocomplete="off" ></label>
+          <label data-f="tags" class=wide><span>標籤<small>用逗號分隔,例如 客戶, 供應商</small></span><input name="tags" autocomplete="off" list="dl-tags"></label>
+          <label data-f="notes" class=wide><span>備註<small>在哪裡認識、要跟進的事</small></span><textarea name="notes"></textarea></label>
+          </div>
+          <div class="more-fields" id="more-fields"></div>
+          <div class="leftover" id="leftover"></div>
         </div>
       </div>
     </div>
     <div class="dlg-foot">
-      <div class="left"><button type="button" class="btn danger" id="edit-delete"><svg class="i"><use href="#i-trash"/></svg><span class="lbl">刪除</span></button>
-        <button type="button" class="btn" id="edit-vcf"><svg class="i"><use href="#i-down"/></svg><span class="lbl">vCard</span></button></div>
-      <button type="button" class="btn desk-only" data-close>取消</button>
-      <button type="submit" class="btn primary" id="edit-save" value="save">儲存</button>
+      <div class="left on-view"><button type="button" class="btn danger" id="edit-delete"><svg class="i"><use href="#i-trash"/></svg>刪除</button></div>
+      <button type="button" class="btn primary on-view" id="edit-start"><svg class="i"><use href="#i-edit"/></svg>編輯</button>
+      <button type="button" class="btn on-edit" id="edit-cancel">取消</button>
+      <button type="submit" class="btn primary on-edit" id="edit-save" value="save">儲存</button>
     </div>
   </form>
 </dialog>
+<dialog id="dlg-ask" class="ask"><form method="dialog"><h2 id="ask-title"></h2><div id="ask-body"></div><div class="ask-btns" id="ask-btns"></div></form></dialog>
 <datalist id="dl-company"></datalist><datalist id="dl-tags"></datalist>
 
 <dialog id="dlg-cam" class="cam" aria-label="拍攝名片">
@@ -404,23 +451,42 @@ body.dragging .drop{display:grid}
   <form method="dialog" class="set-form">
     <div class="dlg-head"><h2 id="set-title" tabindex="-1" autofocus>設定</h2><button type="button" class="btn ghost icon-btn" data-close aria-label="關閉"><svg class="i"><use href="#i-x"/></svg></button></div>
     <div class="dlg-body set">
-      <fieldset><legend>畫面</legend>
+      <fieldset><legend>辨識方式</legend>
+        <label class="radio"><input type="radio" name="engine" value="paddle"><span>內建辨識(建議)<small>免費,照片不離開這台裝置。支援繁中、簡中、英文、日文。第一次使用會下載約 33 MB。</small></span></label>
+        <label class="radio"><input type="radio" name="engine" value="claude"><span>Claude 視覺辨識<small>適合手寫、藝術字。照片會傳到 Anthropic,依用量計費,需要自己的 API 金鑰。</small></span></label>
+        <div data-for="claude">      <div class="sub-set">
+        <label class="f">Anthropic API 金鑰<input name="apiKey" type="password" autocomplete="off" placeholder="sk-ant-…"></label>
+        <label class="f">模型<select name="model">
+          <option value="claude-opus-5-5">Claude Opus 5.5(最準確,預設)</option>
+          <option value="claude-sonnet-5-5">Claude Sonnet 5.5(較快、較省)</option>
+          <option value="claude-haiku-5-5">Claude Haiku 5.5(最省,大量建檔)</option>
+        </select></label>
+        <div class="hint">金鑰只存在這台裝置的瀏覽器,呼叫時直接傳給 api.anthropic.com。建議在 Anthropic Console 為這個用途建立專用金鑰並設定花費上限;共用電腦請勿儲存。</div>
+      </div>
+</div>
+        <label class="radio"><input type="checkbox" name="autoCrop"><span>自動裁切與拉正<small>找出名片、裁掉桌面背景並轉正。</small></span></label>
+      </fieldset>
+      <fieldset><legend>資料</legend>
+        <div class="hint" id="set-storage"></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button type="button" class="btn" id="set-persist">要求永久保存</button>
+          <button type="button" class="btn" id="set-demo">載入示範名片</button>
+          <button type="button" class="btn danger" id="set-clear">清除全部名片</button>
+        </div>
+      </fieldset>
+      <details class="adv"><summary>進階設定</summary><div class="set">
+      <fieldset><legend>版面</legend>
         <label class="f">版面<select name="layout">
-          <option value="auto">自動(依螢幕寬度切換)</option><option value="desktop">電腦版(清單 + 右側編輯)</option><option value="mobile">手機版(單欄、底部掃描鈕)</option>
+          <option value="auto">自動(依螢幕寬度切換)</option><option value="desktop">電腦版(清單 + 右側內容)</option><option value="mobile">手機版(單欄、底部掃描鈕)</option>
         </select></label>
       </fieldset>
-      <fieldset><legend>OCR 引擎</legend>
-        <label class="radio"><input type="radio" name="engine" value="tesseract"><span>本機辨識(Tesseract)<small>免費、照片不離開裝置。會自動裁切名片、拉正傾斜、判斷方向、去除陰影。第一次使用需下載約 20 MB 語言檔;對手寫、藝術字較弱。</small></span></label>
-        <label class="radio"><input type="radio" name="engine" value="minicpm"><span>MiniCPM-OCR(自架伺服器)<small>OpenBMB 開源的 1.3B OCR 模型,在自己的電腦或伺服器上用 llama.cpp / Ollama / vLLM 執行,照片只送到你的伺服器、免費。中英文辨識比本機 Tesseract 強很多;需要先架好伺服器(說明見 README)。失敗時自動改用本機辨識。</small></span></label>
-        <label class="radio"><input type="radio" name="engine" value="claude"><span>Claude 視覺辨識<small>準確度最高,直接判斷欄位;照片會傳送到 Anthropic API,依用量計費,需要自己的 API 金鑰。失敗時自動改用本機辨識。</small></span></label>
-      </fieldset>
-      <fieldset><legend>本機辨識</legend>
-        <label class="f">語言<select name="langs" aria-label="辨識語言">
-          <option value="chi_tra">繁體中文(含英數字,建議)</option><option value="chi_tra+eng">繁體中文 + 英文模型(英文為主的名片)</option>
-          <option value="chi_sim">簡體中文(含英數字)</option>
+      <fieldset><legend>其他辨識引擎</legend>
+        <label class="radio"><input type="radio" name="engine" value="minicpm"><span>MiniCPM-OCR(自架伺服器)<small>需要先在自己的電腦架好伺服器,說明見 README。</small></span></label>
+        <label class="radio"><input type="radio" name="engine" value="tesseract"><span>Tesseract(舊版引擎)<small>準確度較低;韓文名片可用它。內建辨識無法載入時也會自動改用。</small></span></label>
+        <label class="f">Tesseract 語言<select name="langs">
+          <option value="chi_tra">繁體中文</option><option value="chi_tra+eng">繁體中文 + 英文</option><option value="chi_sim">簡體中文</option>
           <option value="jpn+eng">日文 + 英文</option><option value="kor+eng">韓文 + 英文</option><option value="eng">英文</option>
         </select></label>
-        <label class="radio"><input type="checkbox" name="autoCrop"><span>自動裁切與拉正<small>從照片中找出名片、裁掉桌面背景並修正傾斜。名片占滿整張照片時可關閉。</small></span></label>
       </fieldset>
       <fieldset><legend>MiniCPM-OCR 伺服器</legend>
         <label class="f">伺服器網址<input name="mcServer" autocomplete="off" autocapitalize="off" placeholder="http://127.0.0.1:18499"></label>
@@ -435,23 +501,7 @@ body.dragging .drop{display:grid}
         <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button type="button" class="btn" id="set-mc-test">測試連線</button><span class="hint" id="set-mc-result"></span></div>
         <div class="hint">用 <code>python -m card_scanner serve --ocr-backend http://127.0.0.1:18499</code> 開啟時,網址填 <code>/minicpm</code> 即可(同源代理,不必設定跨來源,金鑰也留在伺服器)。直接連線時伺服器須允許跨來源(CORS);從 https 網頁連 http://127.0.0.1 在 Chrome / Edge 可行,Safari 會擋。</div>
       </fieldset>
-      <fieldset><legend>Claude</legend>
-        <label class="f">Anthropic API 金鑰<input name="apiKey" type="password" autocomplete="off" placeholder="sk-ant-…"></label>
-        <label class="f">模型<select name="model">
-          <option value="claude-opus-5-5">Claude Opus 5.5(最準確,預設)</option>
-          <option value="claude-sonnet-5-5">Claude Sonnet 5.5(較快、較省)</option>
-          <option value="claude-haiku-5-5">Claude Haiku 5.5(最省,大量建檔)</option>
-        </select></label>
-        <div class="hint">金鑰只存在這台裝置的瀏覽器,呼叫時直接傳給 api.anthropic.com。建議在 Anthropic Console 為這個用途建立專用金鑰並設定花費上限;共用電腦請勿儲存。</div>
-      </fieldset>
-      <fieldset><legend>資料</legend>
-        <div class="hint" id="set-storage"></div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap">
-          <button type="button" class="btn" id="set-persist">要求永久保存</button>
-          <button type="button" class="btn" id="set-demo">載入示範名片</button>
-          <button type="button" class="btn danger" id="set-clear">清除全部名片</button>
-        </div>
-      </fieldset>
+      </div></details>
     </div>
     <div class="dlg-foot"><button type="button" class="btn" data-close>取消</button><button type="submit" class="btn primary" value="save">儲存設定</button></div>
   </form>
@@ -485,11 +535,11 @@ body.dragging .drop{display:grid}
     '會計師', '律師', '醫師', '教授', '助理', '店長', '負責人', '創辦人', '合夥人', '部長', '董事', '監事', '代表', '設計師', '採購'];
   const TITLE_RE = new RegExp('(' + TITLE_WORDS.join('|') + ')|\\b(ceo|cto|cfo|coo|cio|vp|svp|evp|president|vice president|director|manager|engineer|' +
     'sales|specialist|consultant|assistant|founder|co-founder|partner|owner|officer|representative|executive|supervisor|lead|head of|analyst|designer|buyer)\\b', 'i');
-  const DEPT_RE = /([^\s]{1,12}(部|處|課|室|組|中心|事業群|事業部|實驗室))|\b(dept\.?|department|division|r&d|sales dept)\b/i;
+  const DEPT_RE = /([^\s]{1,12}(部|處|課|室|組|中心|事業群|事業部|實驗室)(?!長))|\b(dept\.?|department|division|r&d|sales dept)\b/i;
   const ADDR_RE = /(縣|市|區|鄉|鎮|路|街|大道|巷|弄|段|號|樓|省)/;
   const ADDR_EN_RE = /\b(rd|road|st|street|ave|avenue|blvd|boulevard|lane|ln|alley|sec\.?|section|no\.|floor|fl\.?|suite|ste|bldg|building|dist\.?|district|city|county|taiwan|r\.o\.c|china|japan|usa)\b/i;
   const EMAIL_RE = /[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}/;
-  const URL_RE = /((https?:\/\/)?(www\.)?[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.(com|net|org|tw|cn|jp|kr|io|co|biz|info|edu|gov|hk|sg|de|uk|us)(\.[a-z]{2})?(\/[^\s]*)?)/i;
+  const URL_RE = /((https?:\/\/)?(www\.)?[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.(com|net|org|tw|cn|jp|kr|io|co|biz|info|edu|gov|hk|sg|de|uk|us|fr|it|es|nl|ch|at|se|eu|ca|au|in|my|vn|th|ph|id|ai|app|dev|design|tech|cloud|shop|store|online|studio|asia|me|tv|cc)(\.[a-z]{2})?(?![a-z0-9])(\/[^\s]*)?|(https?:\/\/|www\.)[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+(\/[^\s]*)?)/i;
   const PHONE_RE = /(\+?\(?\d[\d\s\-().\/]{5,}\d)(\s*(#|ext\.?|轉|分機|x)\s*\d{1,6})?/i;
 
   // 長標籤冒號可省略;單一字母標籤(T、F、M、A…)必須接冒號,避免把「ACME」的 A 當成地址標籤
@@ -506,7 +556,7 @@ body.dragging .drop{display:grid}
     name: label('姓\\s*名|name'),
     email: label('e-?mail|電子郵件|信箱|郵件', 'e'),
     website: label('網址|網站|website|web|url', 'w'),
-    address: label('地址|公司地址|住址|address|addr|add', 'a'),
+    address: label('地\\s*址|(?:公司|工廠|總公司|分公司|通訊|聯絡|營業)地址|[廠厂]\\s*址|住址|總公司(?=\\s*[:])|工廠(?=\\s*[:])|address|addr|add', 'a'),
     taxId: label('統一編號|統編|tax\\s*id|vat'),
     lineId: label('line\\s*id|line'),
   };
@@ -544,7 +594,7 @@ body.dragging .drop{display:grid}
 
   // 一行裡可能同時有「T: 02-1234 F: 02-5678」:依標籤切段
   function splitLabeled(line) {
-    const re = new RegExp('(?:(?:' + [MOBILE_L, FAX_L, TEL_L, '分機|統一編號|統編|e-?mail'].join('|') + ')\\s*[:.]?(?=\\s*[+(\\d])|(?:\\b[tfmoh]\\b|e-?mail)\\s*[:.])', 'gi');
+    const re = new RegExp('(?:(?:' + [MOBILE_L, FAX_L, TEL_L, '統一編號|統編|e-?mail'].join('|') + ')\\s*[:.]?(?=\\s*[+(\\d])|(?:\\b[tfmoh]\\b|e-?mail)\\s*[:.])', 'gi');
     const idx = [];
     let m;
     while ((m = re.exec(line))) idx.push(m.index);
@@ -609,7 +659,7 @@ body.dragging .drop{display:grid}
     return fixDigits(t);
   }
   function fixEmail(s) {
-    return s.replace(/[©®]|\(at\)|\[at\]/gi, '@').replace(/\s*@\s*/g, '@').replace(/\s*\.\s*(?=[a-z]{2,}\b)/gi, '.')
+    return s.replace(/^(e-?mail|信箱|電子郵件)[\s:.]*(?=[\w.+-]+\s*@)/i, '').replace(/[©®]|\(at\)|\[at\]/gi, '@').replace(/\s*@\s*/g, '@').replace(/\s*\.\s*(?=[a-z]{2,}\b)/gi, '.')
       .replace(/\.(conm|corn|c0m|cotn|comn|cam|con)(?=\.|\b|$)/gi, '.com').replace(/\.c0(?=\.)/gi, '.co');
   }
   // 「@」常被誤認成「e@」:若去掉 e 後正好是英文姓名的結尾,就去掉
@@ -631,8 +681,29 @@ body.dragging .drop{display:grid}
     return cand.length === 1 ? t.slice(0, -2) + cand[0] : s;
   }
 
-  /** 解析名片文字。回傳 {fields, unmatched}:fields 是各欄位字串,unmatched 是沒歸類的行。 */
-  function parseCardText(text) {
+  // 「T 03-578…」「E mail@…」「W www…」:單一字母標籤省略冒號,後面的內容符合該類型時補上;「公司 02-…」是電話
+  function normalizeLabels(l) {
+    return l.replace(/(^|\s)([TMFH](?=\d)|[TMFOHD]\s+)(?=[+(]?\d[\d\-() ]{6})/g, (m, a, b) => a + b.trim() + ': ')
+      .replace(/^公\s*司\s*:?\s*(?=[+(]?\d)/, '電話: ')
+      .replace(/^E\s+(?=\S+@)/, 'E: ').replace(/^W(?:[\s:.]+(?=w{3}\.|https?:)|(?=w{3}\.))/i, 'W: ').replace(/^A\s+(?=[\u3400-\u9fff]{2,})/, 'A: ');
+  }
+  // 以縣市開頭且帶門牌的一定是地址(「…工業區一路」不是公司)
+  const isAddress = l => /^(〒?\s*[\d\-]{3,8})?\s*((台灣|臺灣)省?)?\s*[\u3400-\u9fff]{2,3}[市縣][\u3400-\u9fff]/.test(l) && /\d/.test(l) && (l.match(new RegExp(ADDR_RE.source, 'g')) || []).length >= 3
+    || /^(〒?\s*[\d\-]{3,8})?\s*(東京都|北海道|(大阪|京都)府|[\u3400-\u9fff]{2,3}県)/.test(l);
+  const COMPANY_END = /(公司|事務所|企業社|商行|工作室|株式会社|銀行|醫院|大學|研究院|研究所)$/;
+
+  /** 解析名片文字。input 是純文字,或 [{text, h}](h = 字高,用來找姓名:名片上姓名通常字最大)。回傳 {fields, unmatched}:fields 是各欄位字串,unmatched 是沒歸類的行。 */
+  function parseCardText(input) {
+    const rows = Array.isArray(input) ? input : null, text = rows ? rows.map(r => r.text).join('\n') : input;
+    const compactKey = s => toHalfWidth(s).replace(/[\s|¦]+/g, '');
+    // 這一段文字印得多大(相對於整張名片的中位數)
+    const hs = rows ? rows.map(r => r.h).filter(Boolean).sort((a, b) => a - b) : [], medH = hs[hs.length >> 1] || 0;
+    const sizeOf = seg => {
+      if (!medH) return 1;
+      const k = compactKey(seg), r = rows.filter(x => compactKey(x.text).includes(k)).sort((a, b) => b.h - a.h)[0];
+      return r ? r.h / medH : 1;
+    };
+    const sizeBonus = seg => Math.max(0, Math.min(3, (sizeOf(seg) - 1.15) * 3));
     const fields = {};
     const unmatched = [];
     // OCR 常在中文字之間插入空白(「股 份 有 限 公 司」):整行多半是單字時才去掉中文字之間的空白,
@@ -652,7 +723,10 @@ body.dragging .drop{display:grid}
     const lines = toHalfWidth(text).split(/\r?\n|[ \t]{3,}/)
       .map(l => l.replace(/[|¦]/g, ' ').replace(/\s+/g, ' ').trim())
       .map(l => (spacedOut(l) ? joinSingles(l) : l))
+      .map(normalizeLabels)
       .map(cleanNoise)
+      // 「Ivy Liu 業務專員」:英文姓名與中文職稱拆開
+      .flatMap(l => { const m = l.match(/^([A-Za-z][A-Za-z.'\-]*(?: [A-Za-z][A-Za-z.'\-]*){0,3})\s+([\u3400-\u9fff].*)$/); return m && looksLikeEnglishName(m[1]) && TITLE_RE.test(m[2]) ? [m[1], m[2]] : [l]; })
       .filter(l => (l.length > 1 || /^(號|樓|室)$/.test(l)) && !/^[^\w\u3400-\u9fff]+$/.test(l));
     const pending = []; // 先處理有明確格式的,剩下的再判斷姓名/公司/職稱
     let pendingPhone = null; // 只有電話標籤、號碼在下一行時記住標籤
@@ -695,6 +769,7 @@ body.dragging .drop{display:grid}
           if (u) { addTo(fields, 'website', u[0].replace(/[),;]+$/, '')); continue; }
         }
 
+        if (isAddress(seg.replace(LABELS.address, ''))) { addTo(fields, 'address', seg.replace(LABELS.address, '')); continue; }
         if (LABELS.address.test(seg)) { addTo(fields, 'address', seg.replace(LABELS.address, '')); continue; }
         const hasDigit = /\d/.test(seg);
         if (hasDigit && reCJK.test(seg) && (seg.match(new RegExp(ADDR_RE.source, 'g')) || []).length >= 2 && !COMPANY_RE.test(seg.replace(/\d.*$/, ''))) { addTo(fields, 'address', seg); continue; }
@@ -713,12 +788,19 @@ body.dragging .drop{display:grid}
       else {
         const compact = seg.replace(/\s+/g, '');
         sc = nameScore(compact);
-        if (sc) cand = compact;
+        if (sc) { cand = compact; sc += sizeBonus(seg); }
+        // 「總經理 黃俊傑」:職稱在前
+        const tm = seg.match(new RegExp('^(.{2,16})\\s+([' + CJK + '·・]{2,5}|(?:[' + CJK + '] ){1,3}[' + CJK + '])$'));
+        if (tm && TITLE_RE.test(tm[1]) && !COMPANY_RE.test(tm[1])) {
+          const nm = tm[2].replace(/\s+/g, ''), ns = nameScore(nm);
+          if (ns > 2) { cand = nm; extra = { title: tm[1].trim() }; sc = ns + 0.5 + sizeBonus(seg); }
+        }
         const m = seg.match(nameRe);
         if (m) {
           const head = m[1].replace(/\s+/g, ''), rest = m[2].trim(), hs = nameScore(head);
           const restIsTitle = TITLE_RE.test(rest) && rest.length <= 30, restIsEn = /^[A-Za-z][A-Za-z.'\- ]{2,40}$/.test(rest) && !COMPANY_RE.test(rest);
-          if (hs && (restIsTitle || restIsEn) && hs + 0.5 > sc) { cand = head; extra = restIsTitle ? { title: rest } : { nameEn: rest }; sc = hs + 0.5; }
+          const hb = hs + 0.5 + sizeBonus(seg);
+          if (hs && (restIsTitle || restIsEn) && hb > sc) { cand = head; extra = restIsTitle ? { title: rest } : { nameEn: rest }; sc = hb; }
         }
       }
       if (cand && (!bestName || sc > bestName.sc)) bestName = { i, name: cand, extra, sc };
@@ -728,7 +810,10 @@ body.dragging .drop{display:grid}
       const compact = seg.replace(/\s+/g, '');
       if (bestName && i === bestName.i) {
         fields.name = bestName.name;
-        if (bestName.extra && bestName.extra.title) addTo(fields, 'title', bestName.extra.title);
+        if (bestName.extra && bestName.extra.title) {
+          const tt = bestName.extra.title, dm = tt.match(DEPT_RE);
+          if (dm && !fields.department && dm[0].length < tt.length) { fields.department = dm[0].trim(); addTo(fields, 'title', tt.replace(dm[0], '').trim()); } else addTo(fields, 'title', tt);
+        }
         if (bestName.extra && bestName.extra.nameEn) fields.nameEn = bestName.extra.nameEn;
         continue;
       }
@@ -740,7 +825,7 @@ body.dragging .drop{display:grid}
       if (!fields.address && /^[\u3400-\u9fff]{2,4}(市|縣)/.test(compact) && (compact.match(new RegExp(ADDR_RE.source, 'g')) || []).length >= 3 && !COMPANY_RE.test(compact)) {
         fields.address = seg; continue;
       }
-      if (COMPANY_RE.test(seg) && !(TITLE_RE.test(seg) && seg.length <= 8)) {
+      if (COMPANY_RE.test(seg) && (COMPANY_END.test(compact) || !(TITLE_RE.test(seg) && seg.length <= 8))) {
         // 公司名常帶英文名,中文優先
         if (!fields.company || (!reCJK.test(fields.company) && reCJK.test(seg))) fields.company = fields.company && !reCJK.test(seg) ? fields.company : seg;
         else if (!fields.companyEn && !reCJK.test(seg)) fields.companyEn = seg;
@@ -762,6 +847,7 @@ body.dragging .drop{display:grid}
       unmatched.push(seg);
     }
 
+    if (fields.name) fields.name = fields.name.replace(/^(范?)薑/, '$1姜'); // 「薑」不是姓氏
     if (fields.company) fields.company = fixCompany(fields.company);
     if (fields.title) fields.title = fixTitle(fields.title);
     if (fields.email) fields.email = fields.email.split(' / ').map(e => fixEmailName(e, fields.nameEn || (/^[a-z ]+$/i.test(fields.name || '') ? fields.name : ''))).join(' / ');
@@ -775,7 +861,22 @@ body.dragging .drop{display:grid}
     return { fields, unmatched };
   }
 
-  const api = { parseCardText, toHalfWidth, phoneDigits, isMobile, FIELDS };
+  /** 每個欄位值出現在哪幾行:{欄位: [行號]},供「在照片上標出來」與可信度提示使用 */
+  function locate(fields, texts) {
+    const key = s => toHalfWidth(s).toLowerCase().replace(/[\s\-()#.,:|/]/g, ''), T = texts.map(key), out = {};
+    for (const [k, v] of Object.entries(fields)) {
+      const hit = new Set();
+      for (const part of String(v).split(' / ')) {
+        const p = key(part); if (!p) continue;
+        let i = T.findIndex(t => t === p); if (i < 0) i = T.findIndex(t => t.includes(p));
+        if (i >= 0) hit.add(i); else T.forEach((t, j) => { if (t.length > 3 && p.includes(t)) hit.add(j); });
+      }
+      if (hit.size) out[k] = [...hit];
+    }
+    return out;
+  }
+
+  const api = { parseCardText, locate, toHalfWidth, phoneDigits, isMobile, FIELDS };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.CardParser = api;
 })(typeof self !== 'undefined' ? self : this);
@@ -1403,6 +1504,364 @@ body.dragging .drop{display:grid}
   else root.CardImaging = api;
 })(typeof self !== 'undefined' ? self : this);
 
+/* ---- hant.js ---- */
+/* 繁簡字形統一:辨識模型同時認得繁簡,小字偶爾把「國」讀成「国」。
+ * 名片以繁體為主時,把「簡體專用字」換回繁體;Big5 常用字(后、里、范、云、余…)本身就是正確的繁體,不動。
+ * 日文名片(有假名,或「株式会社」)與簡體名片不轉。對照表取自 OpenCC(Apache-2.0)。 */
+(function (root) {
+  'use strict';
+  const S = '䜣万与专业丛东丝丢两严丧个临为丽举义乌乐乔习乡书买乱争亏亘亚产亩亲亵亿仅从仑仓仪们价众优会伞伟传伤伥伦伧伪伫体侠侣侥侦侧侨侩侪侬俦俨俩俪俭债倾偬偿傥傧储兑兖党兰关兴兹养兽内冈册写军农冯冲决况冻净凄凉减凑凛凤凭凯击凿刍刘则刚创删别刹刽剀剂剑剥剧劝办务动励劲劳势勋匀匮区医华协单卖卢卤卧卫却厂厅历厉压厌厕厘厢厦厨厩厮县参双发变叙叠叶号叹叽吓吕吗吨启吴呐呓呕员呛呜咏咙咛咤响哑哔哗哝哟唠唤啧啬啭啮啰啸喷喽嗫嗳嘘嘤嘱噜嚣团园囱围国图圆圣圹场块坚坛坜坝坞坟坠垄垒垦垩垫埘埙埚堑堕墙壮声壳壶处备复够头夹夺奁奂奋奖奥妆妇妈妩妪姗娄娆娇娱娲娴婴婵婶媪嫔嬷孙学孪宁宝实宠审宪宫宽宾寝对寻导寿将尔尘尝尧尴尽层屉届属屡屦屿岁岂岖岗岘岚岛岭峡峥峦崭嵘嵚巅巩币帅师帏帐帜带帧帮帼幂广庄庆庐库应庙庞废开异弃弑张弥弯弹强归当录彦彻径徕忆忏忧忾怀态怂怃怅怆怜总恋恒恳恶恸恺恻恼悦悬悯惊惧惨惩惫惬惭惮惯愠愤慑懑懒懔戏战户执扩扪扫扬扰抚抛抡抢护报担拟拢拣拥拦拧拨择挚挛挝挞挟挠挡挣挤挥捞损捡换捣据掳掴掷掺揽揿搀搁搂搅携摄摆摇摊撑撵撷擞敌敛数斋斓斩断无旧时旷旸昙昵昼显晋晓晔晕晖暂暧术机杀杂权条来杨极构枞枢枣枪枫枭柜柠栀栅标栈栉栋栏树栖样桡桢档桥桦桧桨桩梦梼检椁椟椭楼榄榇榈槛槟横樯樱橱橹欢欤欧歼殁殇残殓殡殴毁毂毕毙毡气氢氩氲汇汉汤汹沟没沥沦沧沪泞泪泸泻泼泽泾洁洒洼浃浅浆浇浊测济浏浑浓浔涂涛涟涡涣涤润涧涨涩淀渊渍渎渐渑渔渗温湾湿溃溅滚滞满滤滥滦滨滩滪潇潋潍潜澜濑濒灭灯灵灾灿炀炉炖点炼炽烁烂烛烟烦烧烩烫烬热焕焖焘熏爱爷牍牦牵牺犊状犷犹狈狞独狭狮狰狱猎猡猪猫献獭玑玛环现玺珐珑珲琐琼瑶瑷璎瓒瓮瓯电画畅畴疗疟疠疡疮疯疱痉痒痨痪瘪瘫瘾癞癣癫皑皱盏盐监盖盗盘眬睁睐睑瞒瞩矫矶矾矿码砖砚砺砾础硕确碍碛碱礼祯祷祸禀禄禅离秃秆种积称秽秾税稣稳穑穷窃窍窑窜窝窥窦竖竞笃笋笔笕笺笼筛筝筹签简箩箪箫篑篓篮篱籁类籼粤粪粮糁紧纠纡红纣纤纥约级纪纫纬纭纯纰纱纲纳纵纶纷纸纹纺纽线绁绂练组绅细织终绉绊绋绌绍绎经绑绒结绕绖绘给绚绛络绝绞统绢绣绥绦继绩绪绫续绮绰绳维绵绶绷绸综绽绾绿缀缁缂缄缅缆缇缈缉缎缐缓缔缕编缘缙缚缜缝缟缠缢缣缤缥缦缧缨缩缪缫缭缮缯缰缴罂网罗罚罢羁羡翘耸耻聂聋职联聪肃肠肤肮肾肿胀胁胆胜胧胪胶脉脍脏脐脑脓脚脱脸腊腭腻腼腾膑膻臜舆舰舱艰艳艺节芈芜芦苇苋苌苍苎苏苹茎茔茧荆荚荠荡荣荤荦荧荪荫药莅莱莲莴获莹莺萝萤营萦萧萨葱蒋蓝蓟蓦蔷蔺蔼蕴薮藓藴虏虑虚虽虾蚀蚁蚂蚕蚝蚬蛊蛎蛮蛲蜕蜗蜡蝇蝈蝉蝎蝼衅衔补衬衮袄袜袭装裆裤褛褴见观规觅视览觉觊觎觐觞触誉誊计订讣认讥讦讧讨让讪讫训议讯记讲讳讶讷许讹论讼讽设访诀证诂诃评诅识诈诉诊诋词诏诐译试诗诘诙诚诛话诞诟诠诡询诣诤该详诧诫诬语诮误诰诱诲诳说诵请诸诺读诽课诿谀谁调谄谅谆谇谈谊谋谌谍谎谏谐谒谓谕谖谗谙谚谛谜谟谠谢谣谤谦谧谨谪谬谭谯谱谲谴谵谶贝贞负贡财责贤败账货质贩贪贫贬购贮贯贰贱贲贴贵贷贸费贺贻贼贾贿赀赁赂赃资赅赈赊赋赌赎赏赐赓赔赖赘赙赚赛赝赞赠赡赢赣赵赶趋趸跃践跶跷跸跻踌踪踬踯蹑蹒躏躯车轧轨轩轫转轭轮软轰轲轴轶轻轼载轾轿较辄辅辆辇辈辉辊辋辍辎辏辐辑输辔辕辖辗辙辚辞辩辫边辽达迁过迈运还这进远违连迟迩迳迹适选逊递逦逻遗遥邓邮邹邺邻郑郦酝酦酱酽酿醖释鉴銮錾针钉钊钋钏钒钓钖钗钙钜钝钞钟钠钡钢钣钤钥钦钧钨钩钮钱钳钴钵钹钻钾钿铀铁铂铃铄铅铆铉铋铍铎铐铙铛铜铝铢铣铨铬铭铮铰铲铵银铸铺链铿销锁锂锄锅锈锉锋锌锐锑错锚锜锟锡锢锣锤锥锦锭键锯锰锱锲锵锷锹锺锻锾镀镁镂镇镉镊镌镍镐镑镒镕镖镗镘镜镝镞镭镯镰镳镶长门闩闪闭问闯闰闱闲闳间闵闷闸闹闺闻闽闾阀阁阂阅阎阐阑阔阕阖阗阙队阳阴阵阶际陆陇陈陉陕陨险随隐隶隽难雏雳雾霁霭静靥鞑鞯韦韧韩韬韵页顶顷项顺须顼顽顾顿颁颂预颅领颇颈颉颊颌颐频颓颔颖颗题颚颛颜额颠颢颤颦风飏飒飓飕飘飞飨餍饥饨饪饬饭饮饯饰饱饲饴饵饶饷饺饼饿馁馄馅馆馊馋馏馑馒马驭驮驯驰驱驳驴驶驷驸驹驻驼驽驾驿骁骂骄骆骇骈骊骋验骏骑骗骚骛骞骠骡骤骥髅髋鬓魇魉鱼鱿鲁鲈鲍鲎鲑鲔鲛鲜鲢鲤鲧鲨鲫鲭鲳鲷鲸鳃鳄鳅鳍鳏鳔鳖鳗鳜鳝鳞鸟鸠鸡鸢鸣鸥鸦鸩鸪鸭鸯鸰鸳鸵鸶鸽鸾鸿鹃鹄鹅鹉鹊鹌鹏鹑鹞鹤鹦鹧鹭鹰鹳麦麸麹麺麽黄黉黩鼹齐齿龃龄龇龈龉龊龋龌龙龚龟';
+  const T = '訢萬與專業叢東絲丟兩嚴喪個臨為麗舉義烏樂喬習鄉書買亂爭虧亙亞產畝親褻億僅從侖倉儀們價眾優會傘偉傳傷倀倫傖偽佇體俠侶僥偵側僑儈儕儂儔儼倆儷儉債傾傯償儻儐儲兌兗黨蘭關興茲養獸內岡冊寫軍農馮衝決況凍淨悽涼減湊凜鳳憑凱擊鑿芻劉則剛創刪別剎劊剴劑劍剝劇勸辦務動勵勁勞勢勳勻匱區醫華協單賣盧滷臥衛卻廠廳歷厲壓厭廁釐廂廈廚廄廝縣參雙發變敘疊葉號嘆嘰嚇呂嗎噸啟吳吶囈嘔員嗆嗚詠嚨嚀吒響啞嗶譁噥喲嘮喚嘖嗇囀齧囉嘯噴嘍囁噯噓嚶囑嚕囂團園囪圍國圖圓聖壙場塊堅壇壢壩塢墳墜壟壘墾堊墊塒壎堝塹墮牆壯聲殼壺處備復夠頭夾奪奩奐奮獎奧妝婦媽嫵嫗姍婁嬈嬌娛媧嫻嬰嬋嬸媼嬪嬤孫學孿寧寶實寵審憲宮寬賓寢對尋導壽將爾塵嘗堯尷盡層屜屆屬屢屨嶼歲豈嶇崗峴嵐島嶺峽崢巒嶄嶸嶔巔鞏幣帥師幃帳幟帶幀幫幗冪廣莊慶廬庫應廟龐廢開異棄弒張彌彎彈強歸當錄彥徹徑徠憶懺憂愾懷態慫憮悵愴憐總戀恆懇惡慟愷惻惱悅懸憫驚懼慘懲憊愜慚憚慣慍憤懾懣懶懍戲戰戶執擴捫掃揚擾撫拋掄搶護報擔擬攏揀擁攔擰撥擇摯攣撾撻挾撓擋掙擠揮撈損撿換搗據擄摑擲摻攬撳攙擱摟攪攜攝擺搖攤撐攆擷擻敵斂數齋斕斬斷無舊時曠暘曇暱晝顯晉曉曄暈暉暫曖術機殺雜權條來楊極構樅樞棗槍楓梟櫃檸梔柵標棧櫛棟欄樹棲樣橈楨檔橋樺檜槳樁夢檮檢槨櫝橢樓欖櫬櫚檻檳橫檣櫻櫥櫓歡歟歐殲歿殤殘殮殯毆毀轂畢斃氈氣氫氬氳匯漢湯洶溝沒瀝淪滄滬濘淚瀘瀉潑澤涇潔灑窪浹淺漿澆濁測濟瀏渾濃潯塗濤漣渦渙滌潤澗漲澀澱淵漬瀆漸澠漁滲溫灣溼潰濺滾滯滿濾濫灤濱灘澦瀟瀲濰潛瀾瀨瀕滅燈靈災燦煬爐燉點煉熾爍爛燭煙煩燒燴燙燼熱煥燜燾燻愛爺牘犛牽犧犢狀獷猶狽獰獨狹獅猙獄獵玀豬貓獻獺璣瑪環現璽琺瓏琿瑣瓊瑤璦瓔瓚甕甌電畫暢疇療瘧癘瘍瘡瘋皰痙癢癆瘓癟癱癮癩癬癲皚皺盞鹽監蓋盜盤矓睜睞瞼瞞矚矯磯礬礦碼磚硯礪礫礎碩確礙磧鹼禮禎禱禍稟祿禪離禿稈種積稱穢穠稅穌穩穡窮竊竅窯竄窩窺竇豎競篤筍筆筧箋籠篩箏籌籤簡籮簞簫簣簍籃籬籟類秈粵糞糧糝緊糾紆紅紂纖紇約級紀紉緯紜純紕紗綱納縱綸紛紙紋紡紐線紲紱練組紳細織終縐絆紼絀紹繹經綁絨結繞絰繪給絢絳絡絕絞統絹繡綏絛繼績緒綾續綺綽繩維綿綬繃綢綜綻綰綠綴緇緙緘緬纜緹緲緝緞線緩締縷編緣縉縛縝縫縞纏縊縑繽縹縵縲纓縮繆繅繚繕繒韁繳罌網羅罰罷羈羨翹聳恥聶聾職聯聰肅腸膚骯腎腫脹脅膽勝朧臚膠脈膾髒臍腦膿腳脫臉臘顎膩靦騰臏羶臢輿艦艙艱豔藝節羋蕪蘆葦莧萇蒼苧蘇蘋莖塋繭荊莢薺蕩榮葷犖熒蓀蔭藥蒞萊蓮萵獲瑩鶯蘿螢營縈蕭薩蔥蔣藍薊驀薔藺藹蘊藪蘚蘊虜慮虛雖蝦蝕蟻螞蠶蠔蜆蠱蠣蠻蟯蛻蝸蠟蠅蟈蟬蠍螻釁銜補襯袞襖襪襲裝襠褲褸襤見觀規覓視覽覺覬覦覲觴觸譽謄計訂訃認譏訐訌討讓訕訖訓議訊記講諱訝訥許訛論訟諷設訪訣證詁訶評詛識詐訴診詆詞詔詖譯試詩詰詼誠誅話誕詬詮詭詢詣諍該詳詫誡誣語誚誤誥誘誨誑說誦請諸諾讀誹課諉諛誰調諂諒諄誶談誼謀諶諜謊諫諧謁謂諭諼讒諳諺諦謎謨讜謝謠謗謙謐謹謫謬譚譙譜譎譴譫讖貝貞負貢財責賢敗賬貨質販貪貧貶購貯貫貳賤賁貼貴貸貿費賀貽賊賈賄貲賃賂贓資賅賑賒賦賭贖賞賜賡賠賴贅賻賺賽贗贊贈贍贏贛趙趕趨躉躍踐躂蹺蹕躋躊蹤躓躑躡蹣躪軀車軋軌軒軔轉軛輪軟轟軻軸軼輕軾載輊轎較輒輔輛輦輩輝輥輞輟輜輳輻輯輸轡轅轄輾轍轔辭辯辮邊遼達遷過邁運還這進遠違連遲邇逕跡適選遜遞邐邏遺遙鄧郵鄒鄴鄰鄭酈醞醱醬釅釀醞釋鑑鑾鏨針釘釗釙釧釩釣鍚釵鈣鉅鈍鈔鍾鈉鋇鋼鈑鈐鑰欽鈞鎢鉤鈕錢鉗鈷缽鈸鑽鉀鈿鈾鐵鉑鈴鑠鉛鉚鉉鉍鈹鐸銬鐃鐺銅鋁銖銑銓鉻銘錚鉸鏟銨銀鑄鋪鏈鏗銷鎖鋰鋤鍋鏽銼鋒鋅銳銻錯錨錡錕錫錮鑼錘錐錦錠鍵鋸錳錙鍥鏘鍔鍬鍾鍛鍰鍍鎂鏤鎮鎘鑷鐫鎳鎬鎊鎰鎔鏢鏜鏝鏡鏑鏃鐳鐲鐮鑣鑲長門閂閃閉問闖閏闈閒閎間閔悶閘鬧閨聞閩閭閥閣閡閱閻闡闌闊闋闔闐闕隊陽陰陣階際陸隴陳陘陝隕險隨隱隸雋難雛靂霧霽靄靜靨韃韉韋韌韓韜韻頁頂頃項順須頊頑顧頓頒頌預顱領頗頸頡頰頜頤頻頹頷穎顆題顎顓顏額顛顥顫顰風颺颯颶颼飄飛饗饜飢飩飪飭飯飲餞飾飽飼飴餌饒餉餃餅餓餒餛餡館餿饞餾饉饅馬馭馱馴馳驅駁驢駛駟駙駒駐駝駑駕驛驍罵驕駱駭駢驪騁驗駿騎騙騷騖騫驃騾驟驥髏髖鬢魘魎魚魷魯鱸鮑鱟鮭鮪鮫鮮鰱鯉鯀鯊鯽鯖鯧鯛鯨鰓鱷鰍鰭鰥鰾鱉鰻鱖鱔鱗鳥鳩雞鳶鳴鷗鴉鴆鴣鴨鴦鴒鴛鴕鷥鴿鸞鴻鵑鵠鵝鵡鵲鵪鵬鶉鷂鶴鸚鷓鷺鷹鸛麥麩麴麵麼黃黌黷鼴齊齒齟齡齜齦齬齪齲齷龍龔龜';
+  const map = new Map([...S].map((c, i) => [c, T[i]]));
+  const tradOnly = new Set(T);
+  /** 名片文字是否以繁體為主 */
+  function isTraditional(text) {
+    if (/[\u3040-\u30ff]|株式会社|有限会社/.test(text)) return false;
+    let s = 0, t = 0;
+    for (const c of text) { if (map.has(c)) s++; else if (tradOnly.has(c)) t++; }
+    return t > 0 && t * 2 >= s; // 簡體名片幾乎不會讀出繁體專用字
+  }
+  const toTrad = text => [...text].map(c => map.get(c) || c).join('').replace(/企划/g, '企劃').replace(/計划/g, '計劃');
+  const unify = text => (isTraditional(text) ? toTrad(text) : text);
+  const api = { isTraditional, toTrad, unify };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  else root.CardHant = api;
+})(typeof self !== 'undefined' ? self : this);
+
+/* ---- paddle_dict.js ---- */
+/* PP-OCRv5 辨識模型的字元表(inference.yml 的 character_dict,依序以換行分隔;Apache-2.0,PaddlePaddle Authors)。由模型檔產生,請勿手動修改。 */
+(function (root) {
+  const d = "　\n一\n乙\n二\n十\n丁\n厂\n七\n卜\n八\n人\n入\n儿\n匕\n几\n九\n刁\n了\n刀\n力\n乃\n又\n三\n干\n于\n亏\n工\n土\n士\n才\n下\n寸\n大\n丈\n与\n万\n上\n小\n口\n山\n巾\n千\n乞\n川\n亿\n个\n夕\n久\n么\n勺\n凡\n丸\n及\n广\n亡\n门\n丫\n义\n之\n尸\n己\n已\n巳\n弓\n子\n卫\n也\n女\n刃\n飞\n习\n叉\n马\n乡\n丰\n王\n开\n井\n天\n夫\n元\n无\n云\n专\n丐\n扎\n艺\n木\n五\n支\n厅\n不\n犬\n太\n区\n历\n歹\n友\n尤\n匹\n车\n巨\n牙\n屯\n戈\n比\n互\n切\n瓦\n止\n少\n曰\n日\n中\n贝\n冈\n内\n水\n见\n午\n牛\n手\n气\n毛\n壬\n升\n夭\n长\n仁\n什\n片\n仆\n化\n仇\n币\n仍\n仅\n斤\n爪\n反\n介\n父\n从\n仑\n今\n凶\n分\n乏\n公\n仓\n月\n氏\n勿\n欠\n风\n丹\n匀\n乌\n勾\n凤\n六\n文\n亢\n方\n火\n为\n斗\n忆\n计\n订\n户\n认\n冗\n讥\n心\n尺\n引\n丑\n巴\n孔\n队\n办\n以\n允\n予\n邓\n劝\n双\n书\n幻\n玉\n刊\n未\n末\n示\n击\n打\n巧\n正\n扑\n卉\n扒\n功\n扔\n去\n甘\n世\n艾\n古\n节\n本\n术\n可\n丙\n左\n厉\n石\n右\n布\n夯\n戊\n龙\n平\n灭\n轧\n东\n卡\n北\n占\n凸\n卢\n业\n旧\n帅\n归\n旦\n目\n且\n叶\n甲\n申\n叮\n电\n号\n田\n由\n只\n叭\n史\n央\n兄\n叽\n叼\n叫\n叩\n叨\n另\n叹\n冉\n皿\n凹\n囚\n四\n生\n矢\n失\n乍\n禾\n丘\n付\n仗\n代\n仙\n们\n仪\n白\n仔\n他\n斥\n瓜\n乎\n丛\n令\n用\n甩\n印\n尔\n乐\n句\n匆\n册\n卯\n犯\n外\n处\n冬\n鸟\n务\n包\n饥\n主\n市\n立\n冯\n玄\n闪\n兰\n半\n汁\n汇\n头\n汉\n宁\n穴\n它\n讨\n写\n让\n礼\n训\n议\n必\n讯\n记\n永\n司\n尼\n民\n弗\n弘\n出\n辽\n奶\n奴\n召\n加\n皮\n边\n孕\n发\n圣\n对\n台\n矛\n纠\n母\n幼\n丝\n邦\n式\n迂\n刑\n戎\n动\n扛\n寺\n吉\n扣\n考\n托\n老\n巩\n圾\n执\n扩\n扫\n地\n场\n扬\n耳\n芋\n共\n芒\n亚\n芝\n朽\n朴\n机\n权\n过\n臣\n吏\n再\n协\n西\n压\n厌\n戌\n在\n百\n有\n存\n而\n页\n匠\n夸\n夺\n灰\n达\n列\n死\n成\n夹\n夷\n轨\n邪\n尧\n划\n迈\n毕\n至\n此\n贞\n师\n尘\n尖\n劣\n光\n当\n早\n吁\n吐\n吓\n虫\n曲\n团\n吕\n同\n吊\n吃\n因\n吸\n吗\n吆\n屿\n屹\n岁\n帆\n回\n岂\n则\n刚\n网\n肉\n年\n朱\n先\n丢\n廷\n舌\n竹\n迁\n乔\n迄\n伟\n传\n乒\n乓\n休\n伍\n伏\n优\n臼\n伐\n延\n仲\n件\n任\n伤\n价\n伦\n份\n华\n仰\n仿\n伙\n伪\n自\n伊\n血\n向\n似\n后\n行\n舟\n全\n会\n杀\n合\n兆\n企\n众\n爷\n伞\n创\n肌\n肋\n朵\n杂\n危\n旬\n旨\n旭\n负\n匈\n名\n各\n多\n争\n色\n壮\n冲\n妆\n冰\n庄\n庆\n亦\n刘\n齐\n交\n衣\n次\n产\n决\n亥\n充\n妄\n闭\n问\n闯\n羊\n并\n关\n米\n灯\n州\n汗\n污\n江\n汛\n池\n汝\n汤\n忙\n兴\n宇\n守\n宅\n字\n安\n讲\n讳\n军\n讶\n许\n讹\n论\n讼\n农\n讽\n设\n访\n诀\n寻\n那\n迅\n尽\n导\n异\n弛\n孙\n阵\n阳\n收\n阶\n阴\n防\n奸\n如\n妇\n妃\n好\n她\n妈\n戏\n羽\n观\n欢\n买\n红\n驮\n纤\n驯\n约\n级\n纪\n驰\n纫\n巡\n寿\n弄\n麦\n玖\n玛\n形\n进\n戒\n吞\n远\n违\n韧\n运\n扶\n抚\n坛\n技\n坏\n抠\n扰\n扼\n拒\n找\n批\n址\n扯\n走\n抄\n贡\n汞\n坝\n攻\n赤\n折\n抓\n扳\n抡\n扮\n抢\n孝\n坎\n均\n抑\n抛\n投\n坟\n坑\n抗\n坊\n抖\n护\n壳\n志\n块\n扭\n声\n把\n报\n拟\n却\n抒\n劫\n芙\n芜\n苇\n芽\n花\n芹\n芥\n芬\n苍\n芳\n严\n芦\n芯\n劳\n克\n芭\n苏\n杆\n杠\n杜\n材\n村\n杖\n杏\n杉\n巫\n极\n李\n杨\n求\n甫\n匣\n更\n束\n吾\n豆\n两\n酉\n丽\n医\n辰\n励\n否\n还\n尬\n歼\n来\n连\n轩\n步\n卤\n坚\n肖\n旱\n盯\n呈\n时\n吴\n助\n县\n里\n呆\n吱\n吠\n呕\n园\n旷\n围\n呀\n吨\n足\n邮\n男\n困\n吵\n串\n员\n呐\n听\n吟\n吩\n呛\n吻\n吹\n呜\n吭\n吧\n邑\n吼\n囤\n别\n吮\n岖\n岗\n帐\n财\n针\n钉\n牡\n告\n我\n乱\n利\n秃\n秀\n私\n每\n兵\n估\n体\n何\n佐\n佑\n但\n伸\n佃\n作\n伯\n伶\n佣\n低\n你\n住\n位\n伴\n身\n皂\n伺\n佛\n囱\n近\n彻\n役\n返\n余\n希\n坐\n谷\n妥\n含\n邻\n岔\n肝\n肛\n肚\n肘\n肠\n龟\n甸\n免\n狂\n犹\n狈\n角\n删\n条\n彤\n卵\n灸\n岛\n刨\n迎\n饭\n饮\n系\n言\n冻\n状\n亩\n况\n床\n库\n庇\n疗\n吝\n应\n这\n冷\n庐\n序\n辛\n弃\n冶\n忘\n闰\n闲\n间\n闷\n判\n兑\n灶\n灿\n灼\n弟\n汪\n沐\n沛\n汰\n沥\n沙\n汽\n沃\n沦\n汹\n泛\n沧\n没\n沟\n沪\n沈\n沉\n沁\n怀\n忧\n忱\n快\n完\n宋\n宏\n牢\n究\n穷\n灾\n良\n证\n启\n评\n补\n初\n社\n祀\n识\n诈\n诉\n罕\n诊\n词\n译\n君\n灵\n即\n层\n屁\n尿\n尾\n迟\n局\n改\n张\n忌\n际\n陆\n阿\n陈\n阻\n附\n坠\n妓\n妙\n妖\n姊\n妨\n妒\n努\n忍\n劲\n矣\n鸡\n纬\n驱\n纯\n纱\n纲\n纳\n驳\n纵\n纷\n纸\n纹\n纺\n驴\n纽\n奉\n玩\n环\n武\n青\n责\n现\n玫\n表\n规\n抹\n卦\n坷\n坯\n拓\n拢\n拔\n坪\n拣\n坦\n担\n坤\n押\n抽\n拐\n拖\n者\n拍\n顶\n拆\n拎\n拥\n抵\n拘\n势\n抱\n拄\n垃\n拉\n拦\n幸\n拌\n拧\n拂\n拙\n招\n坡\n披\n拨\n择\n抬\n拇\n拗\n其\n取\n茉\n苦\n昔\n苛\n若\n茂\n苹\n苗\n英\n苟\n苑\n苞\n范\n直\n茁\n茄\n茎\n苔\n茅\n枉\n林\n枝\n杯\n枢\n柜\n枚\n析\n板\n松\n枪\n枫\n构\n杭\n杰\n述\n枕\n丧\n或\n画\n卧\n事\n刺\n枣\n雨\n卖\n郁\n矾\n矿\n码\n厕\n奈\n奔\n奇\n奋\n态\n欧\n殴\n垄\n妻\n轰\n顷\n转\n斩\n轮\n软\n到\n非\n叔\n歧\n肯\n齿\n些\n卓\n虎\n虏\n肾\n贤\n尚\n旺\n具\n味\n果\n昆\n国\n哎\n咕\n昌\n呵\n畅\n明\n易\n咙\n昂\n迪\n典\n固\n忠\n呻\n咒\n咋\n咐\n呼\n鸣\n咏\n呢\n咄\n咖\n岸\n岩\n帖\n罗\n帜\n帕\n岭\n凯\n败\n账\n贩\n贬\n购\n贮\n图\n钓\n制\n知\n迭\n氛\n垂\n牧\n物\n乖\n刮\n秆\n和\n季\n委\n秉\n佳\n侍\n岳\n供\n使\n例\n侠\n侥\n版\n侄\n侦\n侣\n侧\n凭\n侨\n佩\n货\n侈\n依\n卑\n的\n迫\n质\n欣\n征\n往\n爬\n彼\n径\n所\n舍\n金\n刹\n命\n肴\n斧\n爸\n采\n觅\n受\n乳\n贪\n念\n贫\n忿\n肤\n肺\n肢\n肿\n胀\n朋\n股\n肮\n肪\n肥\n服\n胁\n周\n昏\n鱼\n兔\n狐\n忽\n狗\n狞\n备\n饰\n饱\n饲\n变\n京\n享\n庞\n店\n夜\n庙\n府\n底\n疟\n疙\n疚\n剂\n卒\n郊\n庚\n废\n净\n盲\n放\n刻\n育\n氓\n闸\n闹\n郑\n券\n卷\n单\n炬\n炒\n炊\n炕\n炎\n炉\n沫\n浅\n法\n泄\n沽\n河\n沾\n泪\n沮\n油\n泊\n沿\n泡\n注\n泣\n泞\n泻\n泌\n泳\n泥\n沸\n沼\n波\n泼\n泽\n治\n怔\n怯\n怖\n性\n怕\n怜\n怪\n怡\n学\n宝\n宗\n定\n宠\n宜\n审\n宙\n官\n空\n帘\n宛\n实\n试\n郎\n诗\n肩\n房\n诚\n衬\n衫\n视\n祈\n话\n诞\n诡\n询\n该\n详\n建\n肃\n录\n隶\n帚\n屉\n居\n届\n刷\n屈\n弧\n弥\n弦\n承\n孟\n陋\n陌\n孤\n陕\n降\n函\n限\n妹\n姑\n姐\n姓\n妮\n始\n姆\n迢\n驾\n叁\n参\n艰\n线\n练\n组\n绅\n细\n驶\n织\n驹\n终\n驻\n绊\n驼\n绍\n绎\n经\n贯\n契\n贰\n奏\n春\n帮\n玷\n珍\n玲\n玻\n毒\n型\n拭\n挂\n封\n持\n拷\n拱\n项\n垮\n挎\n城\n挟\n挠\n政\n赴\n赵\n挡\n拽\n哉\n挺\n括\n垢\n拴\n拾\n挑\n垛\n指\n垫\n挣\n挤\n拼\n挖\n按\n挥\n挪\n拯\n某\n甚\n荆\n茸\n革\n茬\n荐\n巷\n带\n草\n茧\n茵\n茶\n荒\n茫\n荡\n荣\n荤\n荧\n故\n胡\n荫\n荔\n南\n药\n标\n栈\n柑\n枯\n柄\n栋\n相\n查\n柏\n栅\n柳\n柱\n柿\n栏\n柠\n树\n勃\n要\n柬\n咸\n威\n歪\n研\n砖\n厘\n厚\n砌\n砂\n泵\n砚\n砍\n面\n耐\n耍\n牵\n鸥\n残\n殃\n轴\n轻\n鸦\n皆\n韭\n背\n战\n点\n虐\n临\n览\n竖\n省\n削\n尝\n昧\n盹\n是\n盼\n眨\n哇\n哄\n哑\n显\n冒\n映\n星\n昨\n咧\n昭\n畏\n趴\n胃\n贵\n界\n虹\n虾\n蚁\n思\n蚂\n虽\n品\n咽\n骂\n勋\n哗\n咱\n响\n哈\n哆\n咬\n咳\n咪\n哪\n哟\n炭\n峡\n罚\n贱\n贴\n贻\n骨\n幽\n钙\n钝\n钞\n钟\n钢\n钠\n钥\n钦\n钧\n钩\n钮\n卸\n缸\n拜\n看\n矩\n毡\n氢\n怎\n牲\n选\n适\n秒\n香\n种\n秋\n科\n重\n复\n竿\n段\n便\n俩\n贷\n顺\n修\n俏\n保\n促\n俄\n俐\n侮\n俭\n俗\n俘\n信\n皇\n泉\n鬼\n侵\n禹\n侯\n追\n俊\n盾\n待\n徊\n衍\n律\n很\n须\n叙\n剑\n逃\n食\n盆\n胚\n胧\n胆\n胜\n胞\n胖\n脉\n胎\n勉\n狭\n狮\n独\n狰\n狡\n狱\n狠\n贸\n怨\n急\n饵\n饶\n蚀\n饺\n饼\n峦\n弯\n将\n奖\n哀\n亭\n亮\n度\n迹\n庭\n疮\n疯\n疫\n疤\n咨\n姿\n亲\n音\n帝\n施\n闺\n闻\n闽\n阀\n阁\n差\n养\n美\n姜\n叛\n送\n类\n迷\n籽\n娄\n前\n首\n逆\n兹\n总\n炼\n炸\n烁\n炮\n炫\n烂\n剃\n洼\n洁\n洪\n洒\n柒\n浇\n浊\n洞\n测\n洗\n活\n派\n洽\n染\n洛\n浏\n济\n洋\n洲\n浑\n浓\n津\n恃\n恒\n恢\n恍\n恬\n恤\n恰\n恼\n恨\n举\n觉\n宣\n宦\n室\n宫\n宪\n突\n穿\n窃\n客\n诫\n冠\n诬\n语\n扁\n袄\n祖\n神\n祝\n祠\n误\n诱\n诲\n说\n诵\n垦\n退\n既\n屋\n昼\n屏\n屎\n费\n陡\n逊\n眉\n孩\n陨\n除\n险\n院\n娃\n姥\n姨\n姻\n娇\n姚\n娜\n怒\n架\n贺\n盈\n勇\n怠\n癸\n蚤\n柔\n垒\n绑\n绒\n结\n绕\n骄\n绘\n给\n绚\n骆\n络\n绝\n绞\n骇\n统\n耕\n耘\n耗\n耙\n艳\n泰\n秦\n珠\n班\n素\n匿\n蚕\n顽\n盏\n匪\n捞\n栽\n捕\n埂\n捂\n振\n载\n赶\n起\n盐\n捎\n捍\n捏\n埋\n捉\n捆\n捐\n损\n袁\n捌\n都\n哲\n逝\n捡\n挫\n换\n挽\n挚\n热\n恐\n捣\n壶\n捅\n埃\n挨\n耻\n耿\n耽\n聂\n恭\n莽\n莱\n莲\n莫\n莉\n荷\n获\n晋\n恶\n莹\n莺\n真\n框\n梆\n桂\n桔\n栖\n档\n桐\n株\n桥\n桦\n栓\n桃\n格\n桩\n校\n核\n样\n根\n索\n哥\n速\n逗\n栗\n贾\n酌\n配\n翅\n辱\n唇\n夏\n砸\n砰\n砾\n础\n破\n原\n套\n逐\n烈\n殊\n殉\n顾\n轿\n较\n顿\n毙\n致\n柴\n桌\n虑\n监\n紧\n党\n逞\n晒\n眠\n晓\n哮\n唠\n鸭\n晃\n哺\n晌\n剔\n晕\n蚌\n畔\n蚣\n蚊\n蚪\n蚓\n哨\n哩\n圃\n哭\n哦\n恩\n鸯\n唤\n唁\n哼\n唧\n啊\n唉\n唆\n罢\n峭\n峨\n峰\n圆\n峻\n贼\n贿\n赂\n赃\n钱\n钳\n钻\n钾\n铁\n铃\n铅\n缺\n氧\n氨\n特\n牺\n造\n乘\n敌\n秤\n租\n积\n秧\n秩\n称\n秘\n透\n笔\n笑\n笋\n债\n借\n值\n倚\n俺\n倾\n倒\n倘\n俱\n倡\n候\n赁\n俯\n倍\n倦\n健\n臭\n射\n躬\n息\n倔\n徒\n徐\n殷\n舰\n舱\n般\n航\n途\n拿\n耸\n爹\n舀\n爱\n豺\n豹\n颁\n颂\n翁\n胰\n脆\n脂\n胸\n胳\n脏\n脐\n胶\n脑\n脓\n逛\n狸\n狼\n卿\n逢\n鸵\n留\n鸳\n皱\n饿\n馁\n凌\n凄\n恋\n桨\n浆\n衰\n衷\n高\n郭\n席\n准\n座\n症\n病\n疾\n斋\n疹\n疼\n疲\n脊\n效\n离\n紊\n唐\n瓷\n资\n凉\n站\n剖\n竞\n部\n旁\n旅\n畜\n阅\n羞\n羔\n瓶\n拳\n粉\n料\n益\n兼\n烤\n烘\n烦\n烧\n烛\n烟\n烙\n递\n涛\n浙\n涝\n浦\n酒\n涉\n消\n涡\n浩\n海\n涂\n浴\n浮\n涣\n涤\n流\n润\n涧\n涕\n浪\n浸\n涨\n烫\n涩\n涌\n悖\n悟\n悄\n悍\n悔\n悯\n悦\n害\n宽\n家\n宵\n宴\n宾\n窍\n窄\n容\n宰\n案\n请\n朗\n诸\n诺\n读\n扇\n诽\n袜\n袖\n袍\n被\n祥\n课\n冥\n谁\n调\n冤\n谅\n谆\n谈\n谊\n剥\n恳\n展\n剧\n屑\n弱\n陵\n祟\n陶\n陷\n陪\n娱\n娟\n恕\n娥\n娘\n通\n能\n难\n预\n桑\n绢\n绣\n验\n继\n骏\n球\n琐\n理\n琉\n琅\n捧\n堵\n措\n描\n域\n捺\n掩\n捷\n排\n焉\n掉\n捶\n赦\n堆\n推\n埠\n掀\n授\n捻\n教\n掏\n掐\n掠\n掂\n培\n接\n掷\n控\n探\n据\n掘\n掺\n职\n基\n聆\n勘\n聊\n娶\n著\n菱\n勒\n黄\n菲\n萌\n萝\n菌\n萎\n菜\n萄\n菊\n菩\n萍\n菠\n萤\n营\n乾\n萧\n萨\n菇\n械\n彬\n梦\n婪\n梗\n梧\n梢\n梅\n检\n梳\n梯\n桶\n梭\n救\n曹\n副\n票\n酝\n酗\n厢\n戚\n硅\n硕\n奢\n盔\n爽\n聋\n袭\n盛\n匾\n雪\n辅\n辆\n颅\n虚\n彪\n雀\n堂\n常\n眶\n匙\n晨\n睁\n眯\n眼\n悬\n野\n啪\n啦\n曼\n晦\n晚\n啄\n啡\n距\n趾\n啃\n跃\n略\n蚯\n蛀\n蛇\n唬\n累\n鄂\n唱\n患\n啰\n唾\n唯\n啤\n啥\n啸\n崖\n崎\n崭\n逻\n崔\n帷\n崩\n崇\n崛\n婴\n圈\n铐\n铛\n铝\n铜\n铭\n铲\n银\n矫\n甜\n秸\n梨\n犁\n秽\n移\n笨\n笼\n笛\n笙\n符\n第\n敏\n做\n袋\n悠\n偿\n偶\n偎\n偷\n您\n售\n停\n偏\n躯\n兜\n假\n衅\n徘\n徙\n得\n衔\n盘\n舶\n船\n舵\n斜\n盒\n鸽\n敛\n悉\n欲\n彩\n领\n脚\n脖\n脯\n豚\n脸\n脱\n象\n够\n逸\n猜\n猪\n猎\n猫\n凰\n猖\n猛\n祭\n馅\n馆\n凑\n减\n毫\n烹\n庶\n麻\n庵\n痊\n痒\n痕\n廊\n康\n庸\n鹿\n盗\n章\n竟\n商\n族\n旋\n望\n率\n阎\n阐\n着\n羚\n盖\n眷\n粘\n粗\n粒\n断\n剪\n兽\n焊\n焕\n清\n添\n鸿\n淋\n涯\n淹\n渠\n渐\n淑\n淌\n混\n淮\n淆\n渊\n淫\n渔\n淘\n淳\n液\n淤\n淡\n淀\n深\n涮\n涵\n婆\n梁\n渗\n情\n惜\n惭\n悼\n惧\n惕\n惟\n惊\n惦\n悴\n惋\n惨\n惯\n寇\n寅\n寄\n寂\n宿\n窒\n窑\n密\n谋\n谍\n谎\n谐\n袱\n祷\n祸\n谓\n谚\n谜\n逮\n敢\n尉\n屠\n弹\n隋\n堕\n随\n蛋\n隅\n隆\n隐\n婚\n婶\n婉\n颇\n颈\n绩\n绪\n续\n骑\n绰\n绳\n维\n绵\n绷\n绸\n综\n绽\n绿\n缀\n巢\n琴\n琳\n琢\n琼\n斑\n替\n揍\n款\n堪\n塔\n搭\n堰\n揩\n越\n趁\n趋\n超\n揽\n堤\n提\n博\n揭\n喜\n彭\n揣\n插\n揪\n搜\n煮\n援\n搀\n裁\n搁\n搓\n搂\n搅\n壹\n握\n搔\n揉\n斯\n期\n欺\n联\n葫\n散\n惹\n葬\n募\n葛\n董\n葡\n敬\n葱\n蒋\n蒂\n落\n韩\n朝\n辜\n葵\n棒\n棱\n棋\n椰\n植\n森\n焚\n椅\n椒\n棵\n棍\n椎\n棉\n棚\n棕\n棺\n榔\n椭\n惠\n惑\n逼\n粟\n棘\n酣\n酥\n厨\n厦\n硬\n硝\n确\n硫\n雁\n殖\n裂\n雄\n颊\n雳\n暂\n雅\n翘\n辈\n悲\n紫\n凿\n辉\n敞\n棠\n赏\n掌\n晴\n睐\n暑\n最\n晰\n量\n鼎\n喷\n喳\n晶\n喇\n遇\n喊\n遏\n晾\n景\n畴\n践\n跋\n跌\n跑\n跛\n遗\n蛙\n蛛\n蜓\n蜒\n蛤\n喝\n鹃\n喂\n喘\n喉\n喻\n啼\n喧\n嵌\n幅\n帽\n赋\n赌\n赎\n赐\n赔\n黑\n铸\n铺\n链\n销\n锁\n锄\n锅\n锈\n锋\n锌\n锐\n甥\n掰\n短\n智\n氮\n毯\n氯\n鹅\n剩\n稍\n程\n稀\n税\n筐\n等\n筑\n策\n筛\n筒\n筏\n答\n筋\n筝\n傲\n傅\n牌\n堡\n集\n焦\n傍\n储\n皓\n皖\n粤\n奥\n街\n惩\n御\n循\n艇\n舒\n逾\n番\n释\n禽\n腊\n脾\n腋\n腔\n腕\n鲁\n猩\n猬\n猾\n猴\n惫\n然\n馈\n馋\n装\n蛮\n就\n敦\n斌\n痘\n痢\n痪\n痛\n童\n竣\n阔\n善\n翔\n羡\n普\n粪\n尊\n奠\n道\n遂\n曾\n焰\n港\n滞\n湖\n湘\n渣\n渤\n渺\n湿\n温\n渴\n溃\n溅\n滑\n湃\n渝\n湾\n渡\n游\n滋\n渲\n溉\n愤\n慌\n惰\n愕\n愣\n惶\n愧\n愉\n慨\n割\n寒\n富\n寓\n窜\n窝\n窖\n窗\n窘\n遍\n雇\n裕\n裤\n裙\n禅\n禄\n谢\n谣\n谤\n谦\n犀\n属\n屡\n强\n粥\n疏\n隔\n隙\n隘\n媒\n絮\n嫂\n媚\n婿\n登\n缅\n缆\n缉\n缎\n缓\n缔\n缕\n骗\n编\n骚\n缘\n瑟\n鹉\n瑞\n瑰\n瑙\n魂\n肆\n摄\n摸\n填\n搏\n塌\n鼓\n摆\n携\n搬\n摇\n搞\n塘\n摊\n聘\n斟\n蒜\n勤\n靴\n靶\n鹊\n蓝\n墓\n幕\n蓬\n蓄\n蒲\n蓉\n蒙\n蒸\n献\n椿\n禁\n楚\n楷\n榄\n想\n槐\n榆\n楼\n概\n赖\n酪\n酬\n感\n碍\n碘\n碑\n碎\n碰\n碗\n碌\n尴\n雷\n零\n雾\n雹\n辐\n辑\n输\n督\n频\n龄\n鉴\n睛\n睹\n睦\n瞄\n睫\n睡\n睬\n嗜\n鄙\n嗦\n愚\n暖\n盟\n歇\n暗\n暇\n照\n畸\n跨\n跷\n跳\n跺\n跪\n路\n跤\n跟\n遣\n蜈\n蜗\n蛾\n蜂\n蜕\n嗅\n嗡\n嗓\n署\n置\n罪\n罩\n蜀\n幌\n错\n锚\n锡\n锣\n锤\n锥\n锦\n键\n锯\n锰\n矮\n辞\n稚\n稠\n颓\n愁\n筹\n签\n简\n筷\n毁\n舅\n鼠\n催\n傻\n像\n躲\n魁\n衙\n微\n愈\n遥\n腻\n腰\n腥\n腮\n腹\n腺\n鹏\n腾\n腿\n鲍\n猿\n颖\n触\n解\n煞\n雏\n馍\n馏\n酱\n禀\n痹\n廓\n痴\n痰\n廉\n靖\n新\n韵\n意\n誊\n粮\n数\n煎\n塑\n慈\n煤\n煌\n满\n漠\n滇\n源\n滤\n滥\n滔\n溪\n溜\n漓\n滚\n溢\n溯\n滨\n溶\n溺\n粱\n滩\n慎\n誉\n塞\n寞\n窥\n窟\n寝\n谨\n褂\n裸\n福\n谬\n群\n殿\n辟\n障\n媳\n嫉\n嫌\n嫁\n叠\n缚\n缝\n缠\n缤\n剿\n静\n碧\n璃\n赘\n熬\n墙\n墟\n嘉\n摧\n赫\n截\n誓\n境\n摘\n摔\n撇\n聚\n慕\n暮\n摹\n蔓\n蔑\n蔡\n蔗\n蔽\n蔼\n熙\n蔚\n兢\n模\n槛\n榴\n榜\n榨\n榕\n歌\n遭\n酵\n酷\n酿\n酸\n碟\n碱\n碳\n磁\n愿\n需\n辖\n辗\n雌\n裳\n颗\n瞅\n墅\n嗽\n踊\n蜻\n蜡\n蝇\n蜘\n蝉\n嘛\n嘀\n赚\n锹\n锻\n镀\n舞\n舔\n稳\n熏\n箕\n算\n箩\n管\n箫\n舆\n僚\n僧\n鼻\n魄\n魅\n貌\n膜\n膊\n膀\n鲜\n疑\n孵\n馒\n裹\n敲\n豪\n膏\n遮\n腐\n瘩\n瘟\n瘦\n辣\n彰\n竭\n端\n旗\n精\n粹\n歉\n弊\n熄\n熔\n煽\n潇\n漆\n漱\n漂\n漫\n滴\n漾\n演\n漏\n慢\n慷\n寨\n赛\n寡\n察\n蜜\n寥\n谭\n肇\n褐\n褪\n谱\n隧\n嫩\n翠\n熊\n凳\n骡\n缩\n慧\n撵\n撕\n撒\n撩\n趣\n趟\n撑\n撮\n撬\n播\n擒\n墩\n撞\n撤\n增\n撰\n聪\n鞋\n鞍\n蕉\n蕊\n蔬\n蕴\n横\n槽\n樱\n橡\n樟\n橄\n敷\n豌\n飘\n醋\n醇\n醉\n磕\n磊\n磅\n碾\n震\n霄\n霉\n瞒\n题\n暴\n瞎\n嘻\n嘶\n嘲\n嘹\n影\n踢\n踏\n踩\n踪\n蝶\n蝴\n蝠\n蝎\n蝌\n蝗\n蝙\n嘿\n嘱\n幢\n墨\n镇\n镐\n镑\n靠\n稽\n稻\n黎\n稿\n稼\n箱\n篓\n箭\n篇\n僵\n躺\n僻\n德\n艘\n膝\n膛\n鲤\n鲫\n熟\n摩\n褒\n瘪\n瘤\n瘫\n凛\n颜\n毅\n糊\n遵\n憋\n潜\n澎\n潮\n潭\n鲨\n澳\n潘\n澈\n澜\n澄\n懂\n憔\n懊\n憎\n额\n翩\n褥\n谴\n鹤\n憨\n慰\n劈\n履\n豫\n缭\n撼\n擂\n操\n擅\n燕\n蕾\n薯\n薛\n薇\n擎\n薪\n薄\n颠\n翰\n噩\n橱\n橙\n橘\n整\n融\n瓢\n醒\n霍\n霎\n辙\n冀\n餐\n嘴\n踱\n蹄\n蹂\n蟆\n螃\n器\n噪\n鹦\n赠\n默\n黔\n镜\n赞\n穆\n篮\n篡\n篷\n篱\n儒\n邀\n衡\n膨\n雕\n鲸\n磨\n瘾\n瘸\n凝\n辨\n辩\n糙\n糖\n糕\n燃\n濒\n澡\n激\n懒\n憾\n懈\n窿\n壁\n避\n缰\n缴\n戴\n擦\n藉\n鞠\n藏\n藐\n檬\n檐\n檀\n礁\n磷\n霜\n霞\n瞭\n瞧\n瞬\n瞳\n瞩\n瞪\n曙\n蹋\n蹈\n螺\n蟋\n蟀\n嚎\n赡\n穗\n魏\n簧\n簇\n繁\n徽\n爵\n朦\n臊\n鳄\n癌\n辫\n赢\n糟\n糠\n燥\n懦\n豁\n臀\n臂\n翼\n骤\n藕\n鞭\n藤\n覆\n瞻\n蹦\n嚣\n镰\n翻\n鳍\n鹰\n瀑\n襟\n璧\n戳\n孽\n警\n蘑\n藻\n攀\n曝\n蹲\n蹭\n蹬\n巅\n簸\n簿\n蟹\n颤\n靡\n癣\n瓣\n羹\n鳖\n爆\n疆\n鬓\n壤\n馨\n耀\n躁\n蠕\n嚼\n嚷\n巍\n籍\n鳞\n魔\n糯\n灌\n譬\n蠢\n霸\n露\n霹\n躏\n黯\n髓\n赣\n囊\n镶\n瓤\n罐\n矗\n乂\n乜\n兀\n弋\n孑\n孓\n幺\n亓\n韦\n廿\n丏\n卅\n仄\n厄\n仃\n仉\n仂\n兮\n刈\n爻\n卞\n闩\n讣\n尹\n夬\n爿\n毋\n邗\n邛\n艽\n艿\n札\n叵\n匝\n丕\n匜\n劢\n卟\n叱\n叻\n仨\n仕\n仟\n仡\n仫\n仞\n卮\n氐\n犰\n刍\n邝\n邙\n汀\n讦\n讧\n讪\n讫\n尻\n阡\n尕\n弁\n驭\n匡\n耒\n玎\n玑\n邢\n圩\n圬\n圭\n扦\n圪\n圳\n圹\n扪\n圮\n圯\n芊\n芍\n芄\n芨\n芑\n芎\n芗\n亘\n厍\n夼\n戍\n尥\n乩\n旯\n曳\n岌\n屺\n凼\n囡\n钇\n缶\n氘\n氖\n牝\n伎\n伛\n伢\n佤\n仵\n伥\n伧\n伉\n伫\n囟\n汆\n刖\n夙\n旮\n刎\n犷\n犸\n舛\n凫\n邬\n饧\n汕\n汔\n汐\n汲\n汜\n汊\n忖\n忏\n讴\n讵\n祁\n讷\n聿\n艮\n厾\n阱\n阮\n阪\n丞\n妁\n牟\n纡\n纣\n纥\n纨\n玕\n玙\n抟\n抔\n圻\n坂\n坍\n坞\n抃\n抉\n㧐\n芫\n邯\n芸\n芾\n苈\n苣\n芷\n芮\n苋\n芼\n苌\n苁\n芩\n芪\n芡\n芟\n苄\n苎\n苡\n杌\n杓\n杞\n杈\n忑\n孛\n邴\n邳\n矶\n奁\n豕\n忒\n欤\n轫\n迓\n邶\n忐\n卣\n邺\n旰\n呋\n呒\n呓\n呔\n呖\n呃\n旸\n吡\n町\n虬\n呗\n吽\n吣\n吲\n帏\n岐\n岈\n岘\n岑\n岚\n兕\n囵\n囫\n钊\n钋\n钌\n迕\n氙\n氚\n牤\n佞\n邱\n攸\n佚\n佝\n佟\n佗\n伽\n彷\n佘\n佥\n孚\n豸\n坌\n肟\n邸\n奂\n劬\n狄\n狁\n鸠\n邹\n饨\n饩\n饪\n饫\n饬\n亨\n庑\n庋\n疔\n疖\n肓\n闱\n闳\n闵\n羌\n炀\n沣\n沅\n沔\n沤\n沌\n沏\n沚\n汩\n汨\n沂\n汾\n沨\n汴\n汶\n沆\n沩\n泐\n怃\n怄\n忡\n忤\n忾\n怅\n忻\n忪\n怆\n忭\n忸\n诂\n诃\n诅\n诋\n诌\n诏\n诒\n孜\n陇\n陀\n陂\n陉\n妍\n妩\n妪\n妣\n妊\n妗\n妫\n妞\n姒\n妤\n邵\n劭\n刭\n甬\n邰\n纭\n纰\n纴\n纶\n纾\n玮\n玡\n玭\n玠\n玢\n玥\n玦\n盂\n忝\n匦\n坩\n抨\n拤\n坫\n拈\n垆\n抻\n劼\n拃\n拊\n坼\n坻\n㧟\n坨\n坭\n抿\n坳\n耶\n苷\n苯\n苤\n茏\n苫\n苜\n苴\n苒\n苘\n茌\n苻\n苓\n茚\n茆\n茑\n茓\n茔\n茕\n茀\n苕\n枥\n枇\n杪\n杳\n枧\n杵\n枨\n枞\n枋\n杻\n杷\n杼\n矸\n砀\n刳\n奄\n瓯\n殁\n郏\n轭\n郅\n鸢\n盱\n昊\n昙\n杲\n昃\n咂\n呸\n昕\n昀\n旻\n昉\n炅\n咔\n畀\n虮\n咀\n呷\n黾\n呱\n呤\n咚\n咆\n咛\n呶\n呣\n呦\n咝\n岢\n岿\n岬\n岫\n帙\n岣\n峁\n刿\n迥\n岷\n剀\n帔\n峄\n沓\n囹\n罔\n钍\n钎\n钏\n钒\n钕\n钗\n邾\n迮\n牦\n竺\n迤\n佶\n佬\n佰\n侑\n侉\n臾\n岱\n侗\n侃\n侏\n侩\n佻\n佾\n侪\n佼\n佯\n侬\n帛\n阜\n侔\n徂\n刽\n郄\n怂\n籴\n瓮\n戗\n肼\n䏝\n肽\n肱\n肫\n剁\n迩\n郇\n狙\n狎\n狍\n狒\n咎\n炙\n枭\n饯\n饴\n冽\n冼\n庖\n疠\n疝\n疡\n兖\n妾\n劾\n炜\n𬉼\n炖\n炘\n炝\n炔\n泔\n沭\n泷\n泸\n泱\n泅\n泗\n泠\n泺\n泖\n泫\n泮\n沱\n泯\n泓\n泾\n怙\n怵\n怦\n怛\n怏\n怍\n㤘\n怩\n怫\n怿\n宕\n穹\n宓\n诓\n诔\n诖\n诘\n戾\n诙\n戽\n郓\n衩\n祆\n祎\n祉\n祇\n诛\n诜\n诟\n诠\n诣\n诤\n诧\n诨\n诩\n戕\n孢\n亟\n陔\n妲\n妯\n姗\n帑\n弩\n孥\n驽\n虱\n迦\n迨\n绀\n绁\n绂\n驷\n驸\n绉\n绌\n驿\n骀\n甾\n珏\n珐\n珂\n珑\n玳\n珀\n顸\n珉\n珈\n拮\n垭\n挝\n垣\n挞\n垤\n赳\n贲\n垱\n垌\n郝\n垧\n垓\n挦\n垠\n茜\n荚\n荑\n贳\n荜\n莒\n茼\n茴\n茱\n莛\n荞\n茯\n荏\n荇\n荃\n荟\n荀\n茗\n荠\n茭\n茨\n垩\n荥\n荦\n荨\n荩\n剋\n荪\n茹\n荬\n荮\n柰\n栉\n柯\n柘\n栊\n柩\n枰\n栌\n柙\n枵\n柚\n枳\n柞\n柝\n栀\n柢\n栎\n枸\n柈\n柁\n枷\n柽\n剌\n酊\n郦\n甭\n砗\n砘\n砒\n斫\n砭\n砜\n奎\n耷\n虺\n殂\n殇\n殄\n殆\n轱\n轲\n轳\n轶\n轸\n虿\n毖\n觇\n尜\n哐\n眄\n眍\n𠳐\n郢\n眇\n眊\n眈\n禺\n哂\n咴\n曷\n昴\n昱\n昵\n咦\n哓\n哔\n畎\n毗\n呲\n胄\n畋\n畈\n虼\n虻\n盅\n咣\n哕\n剐\n郧\n咻\n囿\n咿\n哌\n哙\n哚\n咯\n咩\n咤\n哝\n哏\n哞\n峙\n峣\n罘\n帧\n峒\n峤\n峋\n峥\n贶\n钚\n钛\n钡\n钣\n钤\n钨\n钫\n钯\n氡\n氟\n牯\n郜\n秕\n秭\n竽\n笈\n笃\n俦\n俨\n俅\n俪\n叟\n垡\n牮\n俣\n俚\n皈\n俑\n俟\n逅\n徇\n徉\n舢\n俞\n郗\n俎\n郤\n爰\n郛\n瓴\n胨\n胪\n胛\n胂\n胙\n胍\n胗\n胝\n朐\n胫\n鸨\n匍\n狨\n狯\n飑\n狩\n狲\n訇\n逄\n昝\n饷\n饸\n饹\n胤\n孪\n娈\n弈\n奕\n庥\n疬\n疣\n疥\n疭\n庠\n竑\n彦\n飒\n闼\n闾\n闿\n阂\n羑\n迸\n籼\n酋\n炳\n炻\n炽\n炯\n烀\n炷\n烃\n洱\n洹\n洧\n洌\n浃\n洇\n洄\n洙\n涎\n洎\n洫\n浍\n洮\n洵\n浒\n浔\n浕\n洳\n恸\n恓\n恹\n恫\n恺\n恻\n恂\n恪\n恽\n宥\n扃\n衲\n衽\n衿\n袂\n祛\n祜\n祓\n祚\n诮\n祗\n祢\n诰\n诳\n鸩\n昶\n郡\n咫\n弭\n牁\n胥\n陛\n陟\n娅\n姮\n娆\n姝\n姣\n姘\n姹\n怼\n羿\n炱\n矜\n绔\n骁\n骅\n绗\n绛\n骈\n耖\n挈\n珥\n珙\n顼\n珰\n珩\n珧\n珣\n珞\n琤\n珲\n敖\n恚\n埔\n埕\n埘\n埙\n埚\n挹\n耆\n耄\n埒\n捋\n贽\n垸\n捃\n盍\n荸\n莆\n莳\n莴\n莪\n莠\n莓\n莜\n莅\n荼\n莩\n荽\n莸\n荻\n莘\n莎\n莞\n莨\n渇\n鸪\n莼\n栲\n栳\n郴\n桓\n桡\n桎\n桢\n桤\n梃\n栝\n桕\n桁\n桧\n桅\n栟\n桉\n栩\n逑\n逋\n彧\n鬲\n豇\n酐\n逦\n厝\n孬\n砝\n砹\n砺\n砧\n砷\n砟\n砼\n砥\n砣\n剞\n砻\n轼\n轾\n辂\n鸫\n趸\n龀\n鸬\n虔\n逍\n眬\n唛\n晟\n眩\n眙\n哧\n哽\n唔\n晁\n晏\n鸮\n趵\n趿\n畛\n蚨\n蚜\n蚍\n蚋\n蚬\n蚝\n蚧\n唢\n圄\n唣\n唏\n盎\n唑\n崂\n崃\n罡\n罟\n峪\n觊\n赅\n钰\n钲\n钴\n钵\n钹\n钺\n钽\n钼\n钿\n铀\n铂\n铄\n铆\n铈\n铉\n铊\n铋\n铌\n铍\n䥽\n铎\n氩\n氤\n氦\n毪\n舐\n秣\n秫\n盉\n笄\n笕\n笊\n笏\n笆\n俸\n倩\n俵\n偌\n俳\n俶\n倬\n倏\n恁\n倭\n倪\n俾\n倜\n隼\n隽\n倌\n倥\n臬\n皋\n郫\n倨\n衄\n颀\n徕\n舫\n釜\n奚\n衾\n胯\n胱\n胴\n胭\n脍\n胼\n朕\n脒\n胺\n鸱\n玺\n鸲\n狷\n猁\n狳\n猃\n狺\n逖\n桀\n袅\n饽\n凇\n栾\n挛\n亳\n疳\n疴\n疸\n疽\n痈\n疱\n痂\n痉\n衮\n凋\n颃\n恣\n旆\n旄\n旃\n阃\n阄\n訚\n阆\n恙\n粑\n朔\n郸\n烜\n烨\n烩\n烊\n剡\n郯\n烬\n涑\n浯\n涞\n涟\n娑\n涅\n涠\n浞\n涓\n浥\n涔\n浜\n浠\n浣\n浚\n悚\n悭\n悝\n悒\n悌\n悛\n宸\n窈\n剜\n诹\n冢\n诼\n袒\n袢\n祯\n诿\n谀\n谂\n谄\n谇\n屐\n屙\n陬\n勐\n奘\n牂\n蚩\n陲\n姬\n娠\n娌\n娉\n娲\n娩\n娴\n娣\n娓\n婀\n畚\n逡\n绠\n骊\n绡\n骋\n绥\n绦\n绨\n骎\n邕\n鸶\n彗\n耜\n焘\n舂\n琏\n琇\n麸\n揶\n埴\n埯\n捯\n掳\n掴\n埸\n埵\n赧\n埤\n捭\n逵\n埝\n堋\n堍\n掬\n鸷\n掖\n捽\n掊\n堉\n掸\n捩\n掮\n悫\n埭\n埽\n掇\n掼\n聃\n菁\n萁\n菘\n堇\n萘\n萋\n菽\n菖\n萜\n萸\n萑\n棻\n菔\n菟\n萏\n萃\n菏\n菹\n菪\n菅\n菀\n萦\n菰\n菡\n梵\n梿\n梏\n觋\n桴\n桷\n梓\n棁\n桫\n棂\n啬\n郾\n匮\n敕\n豉\n鄄\n酞\n酚\n戛\n硎\n硭\n硒\n硖\n硗\n硐\n硇\n硌\n鸸\n瓠\n匏\n厩\n龚\n殒\n殓\n殍\n赉\n雩\n辄\n堑\n眭\n眦\n啧\n晡\n晤\n眺\n眵\n眸\n圊\n喏\n喵\n啉\n勖\n晞\n唵\n晗\n冕\n啭\n畦\n趺\n啮\n跄\n蚶\n蛄\n蛎\n蛆\n蚰\n蛊\n圉\n蚱\n蛉\n蛏\n蚴\n啁\n啕\n唿\n啐\n唼\n唷\n啖\n啵\n啶\n啷\n唳\n唰\n啜\n帻\n崚\n崦\n帼\n崮\n崤\n崆\n赇\n赈\n赊\n铑\n铒\n铗\n铙\n铟\n铠\n铡\n铢\n铣\n铤\n铧\n铨\n铩\n铪\n铫\n铬\n铮\n铯\n铰\n铱\n铳\n铵\n铷\n氪\n牾\n鸹\n秾\n逶\n笺\n筇\n笸\n笪\n笮\n笠\n笥\n笤\n笳\n笾\n笞\n偾\n偃\n偕\n偈\n傀\n偬\n偻\n皑\n皎\n鸻\n徜\n舸\n舻\n舴\n舷\n龛\n翎\n脬\n脘\n脲\n匐\n猗\n猡\n猞\n猝\n斛\n猕\n馗\n馃\n馄\n鸾\n孰\n庹\n庾\n痔\n痍\n疵\n翊\n旌\n旎\n袤\n阇\n阈\n阉\n阊\n阋\n阍\n阏\n羟\n粝\n粕\n敝\n焐\n烯\n焓\n烽\n焖\n烷\n焗\n渍\n渚\n淇\n淅\n淞\n渎\n涿\n淖\n挲\n淠\n涸\n渑\n淦\n淝\n淬\n涪\n淙\n涫\n渌\n淄\n惬\n悻\n悱\n惝\n惘\n悸\n惆\n惚\n惇\n惮\n窕\n谌\n谏\n扈\n皲\n谑\n裆\n袷\n裉\n谒\n谔\n谕\n谖\n谗\n谙\n谛\n谝\n逯\n郿\n隈\n粜\n隍\n隗\n婧\n婊\n婕\n娼\n婢\n婵\n胬\n袈\n翌\n恿\n欸\n绫\n骐\n绮\n绯\n绱\n骒\n绲\n骓\n绶\n绺\n绻\n绾\n骖\n缁\n耠\n琫\n琵\n琶\n琪\n瑛\n琦\n琥\n琨\n靓\n琰\n琮\n琯\n琬\n琛\n琚\n辇\n鼋\n揳\n堞\n搽\n揸\n揠\n堙\n趄\n揖\n颉\n塄\n揿\n耋\n揄\n蛩\n蛰\n塆\n摒\n揆\n掾\n聒\n葑\n葚\n靰\n靸\n葳\n葺\n葸\n萼\n葆\n葩\n葶\n蒌\n萱\n戟\n葭\n楮\n棼\n椟\n棹\n椤\n棰\n赍\n椋\n椁\n椪\n棣\n椐\n鹁\n覃\n酤\n酢\n酡\n鹂\n厥\n殚\n殛\n雯\n雱\n辊\n辋\n椠\n辍\n辎\n斐\n睄\n睑\n睇\n睃\n戢\n喋\n嗒\n喃\n喱\n喹\n晷\n喈\n跖\n跗\n跞\n跚\n跎\n跏\n跆\n蛱\n蛲\n蛭\n蛳\n蛐\n蛔\n蛞\n蛴\n蛟\n蛘\n喁\n喟\n啾\n嗖\n喑\n嗟\n喽\n嗞\n喀\n喔\n喙\n嵘\n嵖\n崴\n遄\n詈\n嵎\n崽\n嵬\n嵛\n嵯\n嵝\n嵫\n幄\n嵋\n赕\n铻\n铼\n铿\n锃\n锂\n锆\n锇\n锉\n锏\n锑\n锒\n锔\n锕\n掣\n矬\n氰\n毳\n毽\n犊\n犄\n犋\n鹄\n犍\n嵇\n黍\n稃\n稂\n筚\n筵\n筌\n傣\n傈\n舄\n牍\n傥\n傧\n遑\n傩\n遁\n徨\n媭\n畲\n弑\n颌\n翕\n釉\n鹆\n舜\n貂\n腈\n腌\n腓\n腆\n腴\n腑\n腚\n腱\n鱿\n鲀\n鲂\n颍\n猢\n猹\n猥\n飓\n觞\n觚\n猱\n颎\n飧\n馇\n馊\n亵\n脔\n裒\n痣\n痨\n痦\n痞\n痤\n痫\n痧\n赓\n竦\n瓿\n啻\n颏\n鹇\n阑\n阒\n阕\n粞\n遒\n孳\n焯\n焜\n焙\n焱\n鹈\n湛\n渫\n湮\n湎\n湜\n渭\n湍\n湫\n溲\n湟\n溆\n湲\n湔\n湉\n渥\n湄\n滁\n愠\n惺\n愦\n惴\n愀\n愎\n愔\n喾\n寐\n谟\n扉\n裢\n裎\n裥\n祾\n祺\n谠\n幂\n谡\n谥\n谧\n遐\n孱\n弼\n巽\n骘\n媪\n媛\n婷\n巯\n翚\n皴\n婺\n骛\n缂\n缃\n缄\n彘\n缇\n缈\n缌\n缑\n缒\n缗\n飨\n耢\n瑚\n瑁\n瑜\n瑗\n瑄\n瑕\n遨\n骜\n韫\n髡\n塬\n鄢\n趔\n趑\n摅\n摁\n蜇\n搋\n搪\n搐\n搛\n搠\n摈\n彀\n毂\n搦\n搡\n蓁\n戡\n蓍\n鄞\n靳\n蓐\n蓦\n鹋\n蒽\n蓓\n蓖\n蓊\n蒯\n蓟\n蓑\n蒿\n蒺\n蓠\n蒟\n蒡\n蒹\n蒴\n蒗\n蓥\n颐\n楔\n楠\n楂\n楝\n楫\n楸\n椴\n槌\n楯\n皙\n榈\n槎\n榉\n楦\n楣\n楹\n椽\n裘\n剽\n甄\n酮\n酰\n酯\n酩\n蜃\n碛\n碓\n硼\n碉\n碚\n碇\n碜\n鹌\n辏\n龃\n龅\n訾\n粲\n虞\n睚\n嗪\n韪\n嗷\n嗉\n睨\n睢\n雎\n睥\n嘟\n嗑\n嗫\n嗬\n嗔\n嗝\n戥\n嗄\n煦\n暄\n遢\n暌\n跬\n跶\n跸\n跐\n跣\n跹\n跻\n蛸\n蜊\n蜍\n蜉\n蜣\n畹\n蛹\n嗣\n嗯\n嗥\n嗲\n嗳\n嗌\n嗍\n嗨\n嗐\n嗤\n嗵\n罨\n嵊\n嵩\n嵴\n骰\n锗\n锛\n锜\n锝\n锞\n锟\n锢\n锨\n锩\n锭\n锱\n雉\n氲\n犏\n歃\n稞\n稗\n稔\n筠\n筢\n筮\n筲\n筱\n牒\n煲\n敫\n徭\n愆\n艄\n觎\n毹\n貊\n貅\n貉\n颔\n腠\n腩\n腼\n腭\n腧\n塍\n媵\n詹\n鲅\n鲆\n鲇\n鲈\n稣\n鲋\n鲐\n肄\n鹐\n飕\n觥\n遛\n馐\n鹑\n亶\n瘃\n痱\n痼\n痿\n瘐\n瘁\n瘆\n麂\n裔\n歆\n旒\n雍\n阖\n阗\n阙\n羧\n豢\n粳\n猷\n煳\n煜\n煨\n煅\n煊\n煸\n煺\n滟\n溱\n溘\n漭\n滢\n溥\n溧\n溽\n裟\n溻\n溷\n滗\n滫\n溴\n滏\n滃\n滦\n溏\n滂\n滓\n溟\n滪\n愫\n慑\n慊\n鲎\n骞\n窦\n窠\n窣\n裱\n褚\n裨\n裾\n裰\n禊\n谩\n谪\n媾\n嫫\n媲\n嫒\n嫔\n媸\n缙\n缜\n缛\n辔\n骝\n缟\n缡\n缢\n缣\n骟\n耥\n璈\n瑶\n瑭\n獒\n觏\n慝\n嫠\n韬\n叆\n髦\n摽\n墁\n撂\n摞\n撄\n翥\n踅\n摭\n墉\n墒\n榖\n綦\n蔫\n蔷\n靺\n靼\n鞅\n靿\n甍\n蔸\n蔟\n蔺\n戬\n蕖\n蔻\n蓿\n斡\n鹕\n蓼\n榛\n榧\n榻\n榫\n榭\n槔\n榱\n槁\n槟\n槠\n榷\n僰\n酽\n酶\n酹\n厮\n碡\n碴\n碣\n碲\n磋\n臧\n豨\n殡\n霆\n霁\n辕\n蜚\n裴\n翡\n龇\n龈\n睿\n䁖\n睽\n嘞\n嘈\n嘌\n嘁\n嘎\n暧\n暝\n踌\n踉\n蜞\n蜥\n蜮\n蝈\n蜴\n蜱\n蜩\n蜷\n蜿\n螂\n蜢\n嘘\n嘡\n鹗\n嘣\n嘤\n嘚\n嗾\n嘧\n罴\n罱\n幔\n嶂\n幛\n赙\n罂\n骷\n骶\n鹘\n锲\n锴\n锶\n锷\n锸\n锵\n镁\n镂\n犒\n箐\n箦\n箧\n箍\n箸\n箬\n箅\n箪\n箔\n箜\n箢\n箓\n毓\n僖\n儆\n僳\n僭\n劁\n僮\n魃\n魆\n睾\n艋\n鄱\n膈\n膑\n鲑\n鲔\n鲚\n鲛\n鲟\n獐\n觫\n雒\n夤\n馑\n銮\n塾\n麽\n瘌\n瘊\n瘘\n瘙\n廖\n韶\n旖\n膂\n阚\n鄯\n鲞\n粿\n粼\n粽\n糁\n槊\n鹚\n熘\n熥\n潢\n漕\n滹\n漯\n漶\n潋\n潴\n漪\n漉\n漳\n漩\n澉\n潍\n慵\n搴\n窨\n寤\n綮\n谮\n褡\n褙\n褓\n褛\n褊\n谯\n谰\n谲\n暨\n屣\n鹛\n嫣\n嫱\n嫖\n嫦\n嫚\n嫘\n嫡\n鼐\n翟\n瞀\n鹜\n骠\n缥\n缦\n缧\n缨\n骢\n缪\n缫\n耦\n耧\n瑾\n璜\n璀\n璎\n璁\n璋\n璇\n奭\n髯\n髫\n撷\n撅\n赭\n撸\n鋆\n撙\n撺\n墀\n聩\n觐\n鞑\n蕙\n鞒\n蕈\n蕨\n蕤\n蕞\n蕺\n瞢\n蕃\n蕲\n赜\n槿\n樯\n槭\n樗\n樘\n樊\n槲\n醌\n醅\n靥\n魇\n餍\n磔\n磙\n霈\n辘\n龉\n龊\n觑\n瞌\n瞋\n瞑\n嘭\n噎\n噶\n颙\n暹\n噘\n踔\n踝\n踟\n踒\n踬\n踮\n踯\n踺\n踞\n蝽\n蝾\n蝻\n蝰\n蝮\n螋\n蝓\n蝣\n蝼\n噗\n嘬\n颚\n噍\n噢\n噙\n噜\n噌\n噔\n颛\n幞\n幡\n嶙\n嶝\n骺\n骼\n骸\n镊\n镉\n镌\n镍\n镏\n镒\n镓\n镔\n稷\n箴\n篑\n篁\n篌\n篆\n牖\n儋\n徵\n磐\n虢\n鹞\n膘\n滕\n鲠\n鲡\n鲢\n鲣\n鲥\n鲧\n鲩\n獗\n獠\n觯\n馓\n馔\n麾\n廛\n瘛\n瘼\n瘢\n瘠\n齑\n羯\n羰\n𥻗\n遴\n糌\n糍\n糅\n熜\n熵\n熠\n澍\n澌\n潸\n潦\n潲\n鋈\n潟\n潼\n潺\n憬\n憧\n寮\n窳\n谳\n褴\n褟\n褫\n谵\n熨\n屦\n嬉\n勰\n戮\n蝥\n缬\n缮\n缯\n骣\n畿\n耩\n耨\n耪\n璞\n璟\n靛\n璠\n璘\n聱\n螯\n髻\n髭\n髹\n擀\n熹\n甏\n擞\n縠\n磬\n颞\n蕻\n鞘\n颟\n薤\n薨\n檠\n薏\n薮\n薜\n薅\n樾\n橛\n橇\n樵\n檎\n橹\n樽\n樨\n橼\n墼\n橐\n翮\n醛\n醐\n醍\n醚\n磲\n赝\n飙\n殪\n霖\n霏\n霓\n錾\n辚\n臻\n遽\n氅\n瞟\n瞠\n瞰\n嚄\n嚆\n噤\n暾\n蹀\n踹\n踵\n踽\n蹉\n蹁\n螨\n蟒\n螈\n螅\n螭\n螠\n螟\n噱\n噬\n噫\n噻\n噼\n罹\n圜\n䦃\n镖\n镗\n镘\n镚\n镛\n镝\n镞\n镠\n氇\n氆\n憩\n穑\n篝\n篥\n篦\n篪\n篙\n盥\n劓\n翱\n魉\n魈\n徼\n歙\n膳\n膦\n膙\n鲮\n鲱\n鲲\n鲳\n鲴\n鲵\n鲷\n鲻\n獴\n獭\n獬\n邂\n鹧\n廨\n赟\n瘰\n廪\n瘿\n瘵\n瘴\n癃\n瘳\n斓\n麇\n麈\n嬴\n壅\n羲\n糗\n瞥\n甑\n燎\n燠\n燔\n燧\n濑\n濉\n潞\n澧\n澹\n澥\n澶\n濂\n褰\n寰\n窸\n褶\n禧\n嬖\n犟\n隰\n嬗\n颡\n缱\n缲\n缳\n璨\n璩\n璐\n璪\n螫\n擤\n壕\n觳\n罄\n擢\n薹\n鞡\n鞬\n薷\n薰\n藓\n藁\n檄\n檩\n懋\n醢\n翳\n礅\n磴\n鹩\n龋\n龌\n豳\n壑\n黻\n嚏\n嚅\n蹑\n蹒\n蹊\n蟥\n螬\n螵\n疃\n螳\n蟑\n嚓\n羁\n罽\n罾\n嶷\n黜\n黝\n髁\n髀\n镡\n镢\n镣\n镦\n镧\n镩\n镪\n镫\n罅\n黏\n簌\n篾\n篼\n簖\n簋\n鼢\n黛\n儡\n鹪\n鼾\n皤\n魍\n龠\n繇\n貘\n邈\n貔\n臌\n膻\n臆\n臃\n鲼\n鲽\n鳀\n鳃\n鳅\n鳇\n鳊\n螽\n燮\n鹫\n襄\n糜\n縻\n膺\n癍\n麋\n懑\n濡\n濮\n濞\n濠\n濯\n蹇\n謇\n邃\n襁\n檗\n擘\n孺\n隳\n嬷\n蟊\n鹬\n鍪\n鏊\n鳌\n鬈\n鬃\n瞽\n鞯\n鞨\n鞫\n鞧\n鞣\n藜\n藠\n藩\n醪\n蹙\n礓\n燹\n餮\n瞿\n曛\n颢\n曜\n躇\n蹚\n鹭\n蟛\n蟪\n蟠\n蟮\n鹮\n黠\n黟\n髅\n髂\n镬\n镭\n镯\n馥\n簟\n簪\n鼬\n雠\n艟\n鳎\n鳏\n鳐\n癞\n癔\n癜\n癖\n糨\n蹩\n鎏\n懵\n彝\n邋\n鬏\n攉\n攒\n鞲\n鞴\n藿\n蘧\n蘅\n麓\n醮\n醯\n酃\n霪\n霭\n霨\n黼\n嚯\n蹰\n蹶\n蹽\n蹼\n蹴\n蹾\n蹿\n蠖\n蠓\n蟾\n蠊\n黢\n髋\n髌\n镲\n籀\n籁\n齁\n魑\n艨\n鳓\n鳔\n鳕\n鳗\n鳙\n麒\n鏖\n羸\n㸆\n瀚\n瀣\n瀛\n襦\n谶\n襞\n骥\n缵\n瓒\n攘\n蘩\n蘖\n醴\n霰\n酆\n矍\n曦\n躅\n鼍\n巉\n黩\n黥\n黪\n镳\n镴\n黧\n纂\n璺\n鼯\n臜\n鳜\n鳝\n鳟\n獾\n孀\n骧\n瓘\n鼙\n醺\n礴\n颦\n曩\n鳢\n癫\n麝\n夔\n爝\n灏\n禳\n鐾\n羼\n蠡\n耱\n懿\n蘸\n鹳\n霾\n氍\n饕\n躐\n髑\n镵\n穰\n饔\n鬻\n鬟\n趱\n攫\n攥\n颧\n躜\n鼹\n癯\n麟\n蠲\n蠹\n躞\n衢\n鑫\n灞\n襻\n纛\n鬣\n攮\n囔\n馕\n戆\n爨\n齉\n亍\n尢\n彳\n卬\n殳\n𠙶\n毌\n邘\n戋\n圢\n氕\n伋\n仝\n冮\n氿\n汈\n氾\n忉\n宄\n讱\n扞\n圲\n圫\n芏\n芃\n朳\n朸\n𨙸\n邨\n吒\n吖\n屼\n屾\n辿\n钆\n仳\n伣\n伈\n癿\n甪\n邠\n犴\n冱\n邡\n闫\n汋\n䜣\n讻\n孖\n纩\n玒\n玓\n玘\n玚\n刬\n坜\n坉\n扽\n坋\n扺\n㧑\n毐\n芰\n芣\n苊\n苉\n芘\n芴\n芠\n芤\n杕\n杙\n杄\n杧\n杩\n尪\n尨\n轪\n坒\n芈\n旴\n旵\n呙\n㕮\n岍\n岠\n岜\n呇\n冏\n觃\n岙\n伾\n㑇\n伭\n佖\n伲\n佁\n飏\n狃\n闶\n汧\n汫\n𣲘\n𣲗\n沄\n沘\n汭\n㳇\n沇\n忮\n忳\n忺\n祃\n诇\n邲\n诎\n诐\n屃\n岊\n阽\n䢺\n阼\n妧\n妘\n𨚕\n纮\n驲\n纻\n纼\n玤\n玞\n玱\n玟\n邽\n邿\n坥\n坰\n坬\n坽\n弆\n耵\n䢼\n𦭜\n茋\n苧\n苾\n苠\n枅\n㭎\n枘\n枍\n矼\n矻\n匼\n旿\n昇\n昄\n昒\n昈\n咉\n咇\n咍\n岵\n岽\n岨\n岞\n峂\n㟃\n囷\n钐\n钔\n钖\n牥\n佴\n垈\n侁\n侹\n佸\n佺\n隹\n㑊\n侂\n佽\n侘\n郈\n舠\n郐\n郃\n攽\n肭\n肸\n肷\n狉\n狝\n饳\n忞\n於\n炌\n炆\n泙\n沺\n泂\n泜\n泃\n泇\n怊\n峃\n穸\n祋\n祊\n鸤\n弢\n弨\n陑\n陎\n卺\n乸\n妭\n姈\n迳\n叕\n驵\n䌹\n驺\n绋\n绐\n砉\n耔\n㛃\n玶\n珇\n珅\n珋\n玹\n珌\n玿\n韨\n垚\n垯\n垙\n垲\n埏\n垍\n耇\n垎\n垴\n垟\n垞\n挓\n垵\n垏\n拶\n荖\n荁\n荙\n荛\n茈\n茽\n荄\n茺\n荓\n茳\n𦰡\n茛\n荭\n㭕\n柷\n柃\n柊\n枹\n栐\n柖\n郚\n剅\n䴓\n迺\n厖\n砆\n砑\n砄\n耏\n奓\n䶮\n轵\n轷\n轹\n轺\n昺\n昽\n盷\n咡\n咺\n昳\n昣\n哒\n昤\n昫\n昡\n咥\n昪\n虷\n虸\n哃\n峘\n耑\n峛\n峗\n峧\n帡\n钘\n钜\n钪\n钬\n钭\n矧\n秬\n俫\n舁\n俜\n俙\n俍\n垕\n衎\n舣\n弇\n侴\n鸧\n䏡\n胠\n𦙶\n胈\n胩\n胣\n朏\n飐\n訄\n饻\n庤\n疢\n炣\n炟\n㶲\n洭\n洘\n洓\n洿\n㳚\n泚\n浈\n浉\n洸\n洑\n洢\n洈\n洚\n洺\n洨\n浐\n㳘\n洴\n洣\n恔\n宬\n窀\n扂\n袆\n祏\n祐\n祕\n叚\n陧\n陞\n娀\n姞\n姱\n姤\n姶\n姽\n枲\n绖\n骃\n彖\n骉\n恝\n珪\n珛\n珹\n琊\n玼\n珖\n珽\n珦\n珫\n珒\n珢\n珕\n珝\n埗\n垾\n垺\n埆\n垿\n埌\n埇\n莰\n茝\n鄀\n莶\n莝\n䓖\n莙\n栻\n桠\n桄\n梠\n栴\n梴\n栒\n酎\n酏\n砵\n砠\n砫\n砬\n硁\n恧\n翃\n郪\n𨐈\n辀\n辁\n剕\n赀\n哢\n晅\n晊\n唝\n哳\n哱\n冔\n晔\n晐\n晖\n畖\n蚄\n蚆\n帱\n崁\n峿\n崄\n帨\n崀\n赆\n钷\n眚\n甡\n笫\n倻\n倴\n脩\n倮\n倕\n倞\n倓\n倧\n衃\n虒\n舭\n舯\n舥\n瓞\n鬯\n鸰\n脎\n朓\n胲\n虓\n鱽\n狴\n峱\n狻\n眢\n勍\n痄\n疰\n痃\n竘\n羖\n羓\n桊\n敉\n烠\n烔\n烶\n烻\n涍\n浡\n浭\n浬\n涄\n涢\n涐\n浰\n浟\n浛\n浼\n浲\n涘\n悈\n悃\n悢\n宧\n窅\n窊\n窎\n扅\n扆\n袪\n袗\n袯\n祧\n隺\n堲\n疍\n𨺙\n陴\n烝\n砮\n㛚\n哿\n翀\n翂\n剟\n绤\n骍\n䂮\n琎\n珸\n珵\n琄\n琈\n琀\n珺\n掭\n堎\n堐\n埼\n掎\n埫\n堌\n晢\n掞\n埪\n壸\n㙍\n聍\n菝\n萚\n菥\n莿\n䓫\n勚\n䓬\n萆\n菂\n菍\n菼\n萣\n䓨\n菉\n䓛\n梼\n梽\n桲\n梾\n桯\n梣\n梌\n桹\n敔\n厣\n硔\n硙\n硚\n硊\n硍\n勔\n䴕\n龁\n逴\n唪\n啫\n翈\n㫰\n晙\n畤\n趼\n跂\n蛃\n蚲\n蚺\n啴\n䎃\n崧\n崟\n崞\n崒\n崌\n崡\n铏\n铕\n铖\n铘\n铚\n铞\n铥\n铴\n牻\n牿\n稆\n笱\n笯\n偰\n偡\n鸺\n偭\n偲\n偁\n㿠\n鄅\n偓\n徛\n衒\n舳\n舲\n鸼\n悆\n鄃\n瓻\n䝙\n脶\n脞\n脟\n䏲\n鱾\n猇\n猊\n猄\n觖\n𠅤\n庱\n庼\n庳\n痓\n䴔\n竫\n堃\n阌\n羝\n羕\n焆\n烺\n焌\n淏\n淟\n淜\n淴\n淯\n湴\n涴\n㥄\n惛\n惔\n悰\n惙\n寁\n逭\n袼\n裈\n祲\n谞\n艴\n弸\n弶\n隃\n婞\n娵\n婼\n媖\n婳\n婍\n婌\n婫\n婤\n婘\n婠\n绹\n骕\n絜\n珷\n琲\n琡\n琟\n琔\n琭\n堾\n堼\n揕\n㙘\n堧\n喆\n堨\n塅\n堠\n絷\n𡎚\n葜\n惎\n萳\n葙\n靬\n葴\n蒇\n蒈\n鄚\n蒉\n蓇\n萩\n蒐\n葰\n葎\n鄑\n蒎\n葖\n蒄\n萹\n棤\n棽\n棫\n椓\n椑\n鹀\n椆\n棓\n棬\n棪\n椀\n楗\n甦\n酦\n觌\n奡\n皕\n硪\n欹\n詟\n辌\n棐\n龂\n黹\n牚\n睎\n晫\n晪\n晱\n𧿹\n蛑\n畯\n斝\n喤\n崶\n嵁\n崾\n嵅\n崿\n嵚\n翙\n圌\n圐\n赑\n淼\n赒\n铹\n铽\n𨱇\n锊\n锍\n锎\n锓\n犇\n颋\n稌\n筀\n筘\n筜\n筥\n筅\n傃\n傉\n翛\n傒\n傕\n舾\n畬\n脿\n腘\n䐃\n腙\n腒\n鲃\n猰\n猯\n㺄\n馉\n鄗\n廋\n廆\n鄌\n粢\n遆\n旐\n焞\n欻\n𣸣\n溚\n溁\n湝\n渰\n湓\n㴔\n渟\n溠\n渼\n溇\n湣\n湑\n溞\n愐\n愃\n敩\n甯\n棨\n扊\n裣\n祼\n婻\n媆\n媞\n㛹\n媓\n媂\n媄\n毵\n矞\n缊\n缐\n骙\n瑃\n瑓\n瑅\n瑆\n䴖\n瑖\n瑝\n瑔\n瑀\n𤧛\n瑳\n瑂\n嶅\n瑑\n遘\n髢\n塥\n堽\n赪\n摛\n塝\n搒\n搌\n蒱\n蒨\n蓏\n蔀\n蓢\n蓂\n蒻\n蓣\n椹\n楪\n榃\n榅\n楒\n楞\n楩\n榇\n椸\n楙\n歅\n碃\n碏\n碈\n䃅\n硿\n鄠\n辒\n龆\n觜\n䣘\n暕\n鹍\n㬊\n暅\n跱\n蜐\n蜎\n嵲\n赗\n骱\n锖\n锘\n锳\n锧\n锪\n锫\n锬\n稑\n稙\n䅟\n筻\n筼\n筶\n筦\n筤\n傺\n鹎\n僇\n艅\n艉\n谼\n貆\n腽\n腨\n腯\n鲉\n鲊\n鲌\n䲟\n鲏\n雊\n猺\n飔\n觟\n𦝼\n馌\n裛\n廒\n瘀\n瘅\n鄘\n鹒\n鄜\n麀\n鄣\n阘\n煁\n煃\n煴\n煋\n煟\n煓\n滠\n溍\n溹\n滆\n滉\n溦\n溵\n漷\n滧\n滘\n滍\n愭\n慥\n慆\n塱\n裼\n禋\n禔\n禘\n禒\n谫\n鹔\n愍\n嫄\n媱\n戤\n戣\n缞\n耤\n瑧\n瑨\n瑱\n瑷\n瑢\n斠\n摏\n墕\n墈\n墐\n墘\n摴\n銎\n𡐓\n墚\n撖\n靽\n鞁\n蔌\n蔈\n蓰\n蔹\n蔊\n嘏\n榰\n榑\n槚\n𣗋\n槜\n榍\n疐\n酺\n酾\n酲\n酴\n碶\n䃎\n碨\n𥔲\n碹\n碥\n劂\n䴗\n夥\n瞍\n鹖\n㬎\n跽\n蜾\n幖\n嶍\n圙\n𨱏\n锺\n锼\n锽\n锾\n锿\n镃\n镄\n镅\n馝\n鹙\n箨\n箖\n劄\n僬\n僦\n僔\n僎\n槃\n㙦\n鲒\n鲕\n鲖\n鲗\n鲘\n鲙\n𩽾\n夐\n獍\n飗\n凘\n廑\n廙\n瘗\n瘥\n瘕\n鲝\n鄫\n熇\n漹\n漖\n潆\n漤\n潩\n漼\n漴\n㽏\n漈\n漋\n漻\n慬\n窬\n窭\n㮾\n褕\n禛\n禚\n隩\n嫕\n嫭\n嫜\n嫪\n㻬\n麹\n璆\n漦\n叇\n墣\n墦\n墡\n劐\n薁\n蕰\n蔃\n鼒\n槱\n鹝\n磏\n磉\n殣\n慭\n霅\n暵\n暲\n暶\n踦\n踣\n䗖\n蝘\n蝲\n蝤\n噇\n噂\n噀\n罶\n嶲\n嶓\n㠇\n嶟\n嶒\n镆\n镈\n镋\n镎\n镕\n稹\n儇\n皞\n皛\n䴘\n艎\n艏\n鹟\n𩾃\n鲦\n鲪\n鲬\n橥\n觭\n鹠\n鹡\n糇\n糈\n翦\n鹢\n鹣\n熛\n潖\n潵\n㵐\n澂\n澛\n瑬\n潽\n潾\n潏\n憭\n憕\n戭\n褯\n禤\n嫽\n遹\n璥\n璲\n璒\n憙\n擐\n鄹\n薳\n鞔\n黇\n蕗\n薢\n蕹\n橞\n橑\n橦\n醑\n觱\n磡\n𥕢\n磜\n豮\n鹾\n虤\n暿\n曌\n曈\n㬚\n蹅\n踶\n䗛\n螗\n疁\n㠓\n幪\n嶦\n𨱑\n馞\n穄\n篚\n篯\n簉\n鼽\n衠\n盦\n螣\n縢\n鲭\n鲯\n鲰\n鲺\n鲹\n亸\n癀\n瘭\n羱\n糒\n燋\n熻\n燊\n燚\n燏\n濩\n濋\n澪\n澽\n澴\n澭\n澼\n憷\n憺\n懔\n黉\n嬛\n鹨\n翯\n璱\n𤩽\n璬\n璮\n髽\n擿\n薿\n薸\n檑\n櫆\n檞\n醨\n繄\n磹\n磻\n瞫\n瞵\n蹐\n蟏\n㘎\n镤\n镥\n镨\n𨱔\n矰\n穙\n穜\n穟\n簕\n簃\n簏\n儦\n魋\n斶\n艚\n谿\n䲠\n鲾\n鲿\n鳁\n鳂\n鳈\n鳉\n獯\n䗪\n馘\n襕\n襚\n螱\n甓\n嬬\n嬥\n𦈡\n瓀\n釐\n鬶\n爇\n鞳\n鞮\n藟\n藦\n藨\n鹲\n檫\n黡\n礞\n礌\n𥖨\n蹢\n蹜\n蟫\n䗴\n嚚\n髃\n镮\n镱\n酂\n馧\n簠\n簝\n簰\n鼫\n鼩\n皦\n臑\n䲢\n鳑\n鳒\n鹱\n鹯\n癗\n𦒍\n旞\n翷\n冁\n䎖\n瀔\n瀍\n瀌\n襜\n䴙\n嚭\n㰀\n鬷\n醭\n蹯\n蠋\n翾\n鳘\n儳\n儴\n鼗\n𩾌\n鳚\n鳛\n麑\n麖\n蠃\n彟\n嬿\n鬒\n蘘\n欂\n醵\n颥\n甗\n𨟠\n巇\n酅\n髎\n犨\n𨭉\n㸌\n爔\n瀱\n瀹\n瀼\n瀵\n襫\n孅\n骦\n耰\n𤫉\n瓖\n鬘\n趯\n罍\n鼱\n鳠\n鳡\n鳣\n爟\n爚\n灈\n韂\n糵\n蘼\n礵\n鹴\n躔\n皭\n龢\n鳤\n亹\n籥\n鼷\n玃\n醾\n齇\n觿\n蠼\n𬣙\n𬇕\n𬣞\n𬘓\n𫭟\n𫭢\n𫇭\n𫐄\n𫵷\n𬇙\n𬣡\n𫸩\n𫘜\n𬘘\n𫘝\n𬨂\n𬀩\n𬀪\n𬬩\n𫍣\n𬣳\n𬩽\n𬮿\n𬯀\n𫰛\n𬳵\n𬳶\n𫠊\n𬍛\n鿍\n𬜬\n𪾢\n𪨰\n𫓧\n𬬮\n𬬱\n𬬭\n𬘡\n𬳽\n𬘩\n𫄧\n𪟝\n𬍤\n𫭼\n𬜯\n𬂩\n𫠆\n𬌗\n𫑡\n𪨶\n𬬸\n𬬻\n𬬹\n𬬿\n𬭁\n𫢸\n𫗧\n𬊈\n𬒈\n𬳿\n𫄨\n𬘫\n𫮃\n鿎\n𬱖\n𬟽\n𫓯\n𫟹\n𫟼\n𬇹\n𬍡\n𬤇\n𫍯\n𬤊\n𫍲\n𬯎\n𬘬\n𬘭\n𬴂\n𫘦\n𫟅\n𬘯\n𫘧\n𪣻\n𬃊\n𬷕\n𫐐\n𬹼\n𫶇\n𫖮\n鿏\n𬭊\n𫓶\n𬭎\n𫖯\n𬱟\n𫛭\n𫷷\n𬮱\n𬊤\n𬴃\n𫘨\n𬪩\n𬒔\n𬨎\n𫐓\n𫫇\n𫓹\n𬭚\n𬭛\n𬕂\n𬶋\n𬶍\n𫔶\n𫌀\n𫖳\n𫘪\n𫘬\n𫞩\n𪤗\n𬸘\n𬒗\n𫚖\n𬭤\n𫚕\n𬶐\n𬶏\n𬸚\n𬤝\n𬙂\n𬭩\n𬸣\n𫍽\n𬴊\n𬞟\n𫟦\n𬺈\n𫠜\n𪩘\n𬭬\n𬭯\n𫗴\n𬸦\n𫄷\n𬭳\n𬭶\n𫔍\n𬭸\n𬭼\n𫔎\n𬸪\n𬶟\n𬶠\n𬶨\n𫄸\n𬟁\n𬙊\n𬶭\n𬶮\n𬙋\n𬺓\n𫚭\n廠\n蔔\n兒\n幾\n幹\n虧\n纔\n與\n萬\n韆\n億\n個\n廣\n門\n義\n衛\n飛\n習\n馬\n鄉\n豐\n開\n無\n雲\n專\n藝\n廳\n區\n歷\n曆\n車\n貝\n岡\n見\n氣\n長\n僕\n幣\n僅\n從\n侖\n倉\n風\n烏\n鳳\n爲\n鬥\n憶\n計\n訂\n認\n譏\n醜\n隊\n辦\n鄧\n勸\n雙\n書\n擊\n撲\n節\n術\n厲\n龍\n滅\n軋\n東\n盧\n業\n舊\n帥\n歸\n葉\n電\n號\n衹\n隻\n嘰\n嘆\n們\n儀\n叢\n爾\n樂\n處\n鼕\n鳥\n務\n飢\n饑\n馮\n閃\n蘭\n匯\n彙\n頭\n漢\n寧\n討\n寫\n讓\n禮\n訓\n議\n訊\n記\n齣\n遼\n邊\n發\n髮\n聖\n對\n臺\n颱\n檯\n糾\n絲\n動\n鞏\n執\n擴\n掃\n場\n揚\n亞\n樸\n機\n權\n過\n協\n壓\n厭\n頁\n誇\n奪\n達\n夾\n軌\n堯\n劃\n邁\n畢\n貞\n師\n塵\n當\n噹\n籲\n嚇\n蟲\n麯\n團\n糰\n嗎\n嶼\n歲\n迴\n豈\n則\n剛\n網\n硃\n遷\n喬\n偉\n傳\n優\n傷\n價\n倫\n華\n僞\n嚮\n後\n會\n殺\n閤\n衆\n爺\n傘\n創\n雜\n負\n壯\n衝\n妝\n莊\n慶\n劉\n齊\n産\n閉\n問\n闖\n關\n燈\n湯\n興\n講\n諱\n軍\n訝\n許\n訛\n論\n訟\n農\n諷\n設\n訪\n訣\n尋\n盡\n儘\n導\n孫\n陣\n陽\n階\n陰\n婦\n媽\n戲\n觀\n歡\n買\n紅\n馱\n纖\n縴\n馴\n約\n級\n紀\n馳\n紉\n壽\n麥\n瑪\n進\n遠\n違\n韌\n運\n撫\n壇\n罎\n壞\n摳\n擾\n貢\n垻\n壩\n摺\n掄\n搶\n墳\n護\n殻\n塊\n聲\n報\n擬\n蕪\n葦\n蒼\n嚴\n蘆\n勞\n蘇\n囌\n極\n楊\n兩\n麗\n醫\n勵\n還\n殲\n來\n連\n軒\n鹵\n滷\n堅\n時\n縣\n裏\n嘔\n園\n曠\n圍\n噸\n郵\n睏\n員\n聽\n嗆\n嗚\n彆\n嶇\n崗\n帳\n財\n針\n釘\n亂\n體\n傭\n徹\n餘\n穀\n鄰\n腸\n龜\n猶\n狽\n條\n島\n飯\n飲\n係\n繫\n凍\n狀\n畝\n庫\n療\n應\n這\n廬\n閏\n閑\n間\n悶\n竈\n燦\n瀝\n淪\n滄\n溝\n滬\n瀋\n懷\n憂\n窮\n證\n啓\n評\n補\n識\n詐\n訴\n診\n詞\n譯\n靈\n層\n遲\n張\n際\n陸\n陳\n墜\n勁\n鷄\n緯\n驅\n純\n紗\n綱\n納\n駁\n縱\n紛\n紙\n紋\n紡\n驢\n紐\n環\n責\n現\n錶\n規\n攏\n揀\n擔\n頂\n擁\n勢\n攔\n擰\n撥\n擇\n蘋\n範\n莖\n樞\n櫃\n闆\n鬆\n槍\n楓\n構\n喪\n畫\n棗\n賣\n鬱\n礬\n礦\n碼\n厠\n奮\n態\n歐\n毆\n壟\n轟\n頃\n轉\n斬\n輪\n軟\n齒\n虜\n腎\n賢\n國\n暢\n嚨\n鳴\n羅\n幟\n嶺\n凱\n敗\n賬\n販\n貶\n購\n貯\n圖\n釣\n製\n颳\n俠\n僥\n偵\n側\n憑\n僑\n貨\n質\n徑\n捨\n覓\n貪\n貧\n膚\n腫\n脹\n骯\n脅\n魚\n獰\n備\n飾\n飽\n飼\n變\n龐\n廟\n瘧\n劑\n廢\n閘\n鬧\n鄭\n捲\n單\n爐\n淺\n濘\n瀉\n潑\n澤\n憐\n學\n寶\n寵\n審\n簾\n實\n試\n詩\n誠\n襯\n視\n話\n誕\n詭\n詢\n該\n詳\n肅\n録\n隸\n彌\n瀰\n陝\n駕\n參\n艱\n綫\n練\n組\n紳\n細\n駛\n織\n駒\n終\n駐\n絆\n駝\n紹\n繹\n經\n貫\n貳\n幫\n項\n挾\n撓\n趙\n擋\n墊\n擠\n揮\n薦\n帶\n繭\n蕩\n榮\n葷\n熒\n鬍\n蔭\n藥\n標\n棧\n棟\n欄\n檸\n樹\n鹹\n磚\n硯\n麵\n牽\n鷗\n殘\n軸\n輕\n鴉\n戰\n點\n臨\n覽\n竪\n嘗\n啞\n顯\n貴\n蝦\n蟻\n螞\n雖\n駡\n勛\n嘩\n響\n喲\n峽\n罰\n賤\n貼\n貽\n鈣\n鈍\n鈔\n鍾\n鐘\n鋼\n鈉\n鑰\n欽\n鈞\n鈎\n鈕\n氈\n氫\n選\n適\n種\n鞦\n復\n複\n倆\n貸\n順\n儉\n須\n鬚\n劍\n朧\n膽\n勝\n狹\n獅\n獨\n獄\n貿\n餌\n饒\n蝕\n餃\n餅\n巒\n彎\n將\n奬\n瘡\n瘋\n親\n閨\n聞\n閩\n閥\n閣\n養\n薑\n類\n婁\n總\n煉\n爍\n爛\n窪\n潔\n灑\n澆\n濁\n測\n瀏\n濟\n渾\n濃\n惱\n舉\n覺\n憲\n竊\n誡\n誣\n語\n襖\n誤\n誘\n誨\n説\n誦\n墾\n晝\n費\n遜\n隕\n險\n嬌\n賀\n壘\n綁\n絨\n結\n繞\n驕\n繪\n給\n絢\n駱\n絡\n絶\n絞\n駭\n統\n艷\n蠶\n頑\n盞\n撈\n載\n趕\n鹽\n損\n撿\n摯\n剝\n熱\n搗\n壺\n聶\n萊\n蓮\n獲\n穫\n惡\n噁\n瑩\n鶯\n檔\n橋\n樺\n樁\n樣\n賈\n礫\n礎\n顧\n轎\n較\n頓\n斃\n緻\n慮\n監\n緊\n黨\n曬\n曉\n嘮\n鴨\n暈\n鴦\n罷\n圓\n賊\n賄\n賂\n贜\n錢\n鉗\n鑽\n鉀\n鐵\n鈴\n鉛\n犧\n敵\n積\n稱\n筆\n債\n傾\n賃\n艦\n艙\n聳\n愛\n頒\n頌\n臟\n髒\n臍\n膠\n腦\n膿\n鴕\n鴛\n皺\n餓\n餒\n戀\n槳\n漿\n準\n癥\n齋\n離\n資\n競\n閲\n煩\n燒\n燭\n遞\n濤\n澇\n渦\n塗\n滌\n潤\n澗\n漲\n燙\n澀\n憫\n寬\n傢\n賓\n竅\n請\n諸\n諾\n讀\n誹\n襪\n課\n誰\n調\n諒\n諄\n談\n誼\n懇\n劇\n難\n預\n絹\n綉\n驗\n繼\n駿\n瑣\n擲\n據\n摻\n職\n蘿\n螢\n營\n蕭\n薩\n夢\n檢\n醖\n碩\n聾\n襲\n輔\n輛\n顱\n懸\n躍\n纍\n囉\n嘯\n嶄\n邏\n嬰\n銬\n鐺\n鋁\n銅\n銘\n鏟\n銀\n矯\n穢\n籠\n償\n軀\n釁\n銜\n盤\n鴿\n斂\n領\n臉\n獵\n餡\n館\n癢\n鏇\n閻\n闡\n蓋\n斷\n獸\n鴻\n漸\n淵\n漁\n澱\n滲\n慚\n懼\n驚\n慘\n慣\n謀\n諜\n謊\n諧\n禱\n禍\n謂\n諺\n謎\n彈\n墮\n隨\n隱\n嬸\n頗\n頸\n績\n緒\n續\n騎\n綽\n繩\n維\n綿\n綳\n綢\n綜\n綻\n緑\n綴\n瓊\n趨\n攬\n攙\n擱\n摟\n攪\n聯\n蔣\n韓\n橢\n確\n頰\n靂\n暫\n翹\n輩\n鑿\n輝\n賞\n睞\n噴\n疇\n踐\n遺\n鵑\n賦\n賭\n贖\n賜\n賠\n鑄\n鋪\n鏈\n銷\n鎖\n鋤\n鍋\n銹\n鋒\n鋅\n鋭\n鵝\n築\n篩\n儲\n懲\n禦\n釋\n臘\n魯\n憊\n饋\n饞\n裝\n蠻\n闊\n糞\n滯\n濕\n潰\n濺\n灣\n憤\n竄\n窩\n褲\n禪\n謝\n謡\n謗\n謙\n屬\n屢\n緬\n纜\n緝\n緞\n緩\n締\n縷\n騙\n編\n騷\n緣\n鵡\n攝\n擺\n襬\n攤\n鵲\n藍\n濛\n懞\n矇\n獻\n欖\n樓\n賴\n礙\n尷\n霧\n輻\n輯\n輸\n頻\n齡\n鑒\n蹺\n蝸\n錯\n錨\n錫\n鑼\n錘\n錐\n錦\n鍵\n鋸\n錳\n辭\n頽\n籌\n簽\n籤\n簡\n膩\n鵬\n騰\n鮑\n穎\n觸\n雛\n饃\n餾\n醬\n謄\n糧\n數\n滿\n濾\n濫\n灕\n濱\n灘\n譽\n窺\n寢\n謹\n謬\n闢\n縛\n縫\n纏\n繽\n贅\n墻\n衊\n藹\n檻\n釀\n願\n轄\n輾\n顆\n踴\n蠟\n蠅\n蟬\n賺\n鍬\n鍛\n鍍\n穩\n籮\n簫\n輿\n鮮\n饅\n瀟\n賽\n譚\n譜\n騾\n縮\n攆\n聰\n藴\n櫻\n飄\n黴\n瞞\n題\n囑\n鎮\n鎬\n鎊\n簍\n鯉\n鯽\n癟\n癱\n顔\n鯊\n瀾\n額\n譴\n鶴\n繚\n顛\n轍\n鸚\n贈\n鏡\n贊\n籃\n籬\n鯨\n癮\n辯\n瀕\n懶\n繮\n繳\n矚\n贍\n鰐\n辮\n贏\n驟\n囂\n鐮\n鰭\n鷹\n巔\n顫\n癬\n鱉\n鬢\n鱗\n躪\n贛\n鑲\n韋\n閂\n訃\n勱\n芻\n鄺\n訐\n訌\n訕\n訖\n馭\n璣\n壙\n捫\n薌\n厙\n釔\n傴\n倀\n傖\n獷\n獁\n鳬\n鄔\n餳\n懺\n謳\n詎\n訥\n紆\n紂\n紇\n紈\n璵\n摶\n塢\n㩳\n蕓\n藶\n莧\n萇\n蓯\n磯\n奩\n歟\n軔\n鄴\n嘸\n囈\n嚦\n暘\n唄\n幃\n峴\n嵐\n圇\n釗\n釙\n釕\n僉\n鳩\n鄒\n飩\n餼\n飪\n飫\n飭\n廡\n癤\n闈\n閎\n閔\n煬\n灃\n漚\n渢\n潙\n憮\n慪\n愾\n悵\n愴\n詁\n訶\n詛\n詆\n謅\n詔\n詒\n隴\n陘\n嫵\n嫗\n嬀\n剄\n紜\n紕\n紝\n綸\n紓\n瑋\n匭\n壚\n擓\n蘢\n蔦\n塋\n煢\n櫪\n梘\n棖\n樅\n碭\n甌\n郟\n軛\n鳶\n曇\n蟣\n黽\n嚀\n噝\n巋\n劌\n剴\n嶧\n釷\n釺\n釧\n釩\n釹\n釵\n儈\n儕\n儂\n劊\n慫\n糴\n戧\n膞\n邇\n梟\n餞\n飴\n癘\n瘍\n煒\n熰\n熗\n瀧\n瀘\n濼\n涇\n㥮\n懌\n誆\n誄\n詿\n詰\n詼\n鄆\n禕\n誅\n詵\n詬\n詮\n詣\n諍\n詫\n諢\n詡\n駑\n紺\n紲\n紱\n駟\n駙\n縐\n絀\n驛\n駘\n瓏\n頇\n埡\n撾\n撻\n賁\n壋\n撏\n莢\n貰\n蓽\n蕎\n薈\n薺\n堊\n滎\n犖\n蕁\n藎\n蓀\n蕒\n葤\n櫛\n櫳\n櫨\n櫟\n檉\n酈\n硨\n碸\n殤\n軲\n軻\n轤\n軼\n軫\n蠆\n覘\n瞘\n嘵\n嗶\n噦\n剮\n鄖\n噲\n噥\n嶢\n幀\n嶠\n貺\n鈈\n鈦\n鋇\n鈑\n鈐\n鎢\n鈁\n鈀\n篤\n儔\n儼\n儷\n腖\n臚\n脛\n鴇\n獪\n颮\n猻\n餉\n餄\n餎\n孿\n孌\n癧\n瘲\n颯\n闥\n閭\n闓\n閡\n熾\n烴\n浹\n澮\n滸\n潯\n濜\n慟\n懨\n愷\n惻\n惲\n誚\n禰\n誥\n誑\n鴆\n婭\n嬈\n懟\n絝\n驍\n驊\n絎\n絳\n駢\n頊\n璫\n琿\n塒\n塤\n堝\n贄\n蒔\n萵\n蕕\n鴣\n蒓\n橈\n楨\n榿\n檜\n邐\n礪\n礱\n軾\n輊\n輅\n鶇\n躉\n齔\n鸕\n矓\n嘜\n鴞\n蜆\n嗩\n嶗\n崍\n覬\n賅\n鈺\n鉦\n鈷\n鉢\n鈸\n鉞\n鉭\n鉬\n鈿\n鈾\n鉑\n鑠\n鉚\n鈰\n鉉\n鉈\n鉍\n鈮\n鈹\n鏺\n鐸\n氬\n筧\n頎\n徠\n膾\n鴟\n璽\n鴝\n獫\n裊\n餑\n欒\n攣\n癰\n痙\n頏\n閫\n鬮\n誾\n閬\n鄲\n燁\n燴\n燼\n淶\n漣\n潿\n慳\n諏\n諑\n禎\n諉\n諛\n諗\n諂\n誶\n媧\n嫻\n綆\n驪\n綃\n騁\n綏\n縧\n綈\n駸\n鷥\n燾\n璉\n麩\n擄\n摑\n鷙\n撣\n慤\n摜\n縈\n槤\n覡\n欞\n嗇\n匱\n硤\n磽\n鴯\n龔\n殞\n殮\n賚\n輒\n塹\n嘖\n囀\n嚙\n蹌\n蠣\n蠱\n蟶\n幘\n幗\n賕\n賑\n賒\n銠\n鉺\n鋏\n鐃\n銦\n鎧\n鍘\n銖\n銑\n鋌\n鏵\n銓\n鎩\n鉿\n銚\n鉻\n錚\n銫\n鉸\n銥\n銃\n銨\n銣\n鴰\n穠\n箋\n籩\n僨\n僂\n皚\n鴴\n艫\n龕\n玀\n獼\n餜\n餛\n鸞\n闍\n閾\n閹\n閶\n鬩\n閽\n閼\n羥\n糲\n燜\n漬\n瀆\n澠\n愜\n憚\n諶\n諫\n皸\n謔\n襠\n謁\n諤\n諭\n諼\n讒\n諳\n諦\n諞\n糶\n嬋\n綾\n騏\n綺\n緋\n緔\n騍\n緄\n騅\n綬\n綹\n綣\n綰\n驂\n緇\n靚\n輦\n黿\n頡\n撳\n蟄\n壪\n蔞\n櫝\n欏\n賫\n鵓\n鸝\n殫\n輥\n輞\n槧\n輟\n輜\n瞼\n躒\n蛺\n蟯\n螄\n蠐\n嘍\n嶸\n嶁\n賧\n鋙\n錸\n鏗\n鋥\n鋰\n鋯\n鋨\n銼\n鐧\n銻\n鋃\n鋦\n錒\n犢\n鵠\n篳\n牘\n儻\n儐\n儺\n嬃\n頜\n鵒\n魷\n魨\n魴\n潁\n颶\n觴\n熲\n餷\n餿\n褻\n臠\n癆\n癇\n賡\n頦\n鷳\n闌\n闃\n闋\n鵜\n憒\n嚳\n謨\n褳\n襇\n讜\n謖\n謚\n謐\n騭\n巰\n翬\n騖\n緙\n緗\n緘\n緹\n緲\n緦\n緱\n縋\n緡\n饗\n耮\n驁\n韞\n攄\n擯\n轂\n驀\n鶓\n薊\n蘺\n鎣\n頤\n櫚\n櫸\n磧\n磣\n鵪\n輳\n齟\n齙\n韙\n囁\n躂\n蹕\n躚\n躋\n噯\n鍺\n錛\n錡\n鍀\n錁\n錕\n錮\n鍁\n錈\n錠\n錙\n覦\n頷\n鮁\n鮃\n鮎\n鱸\n穌\n鮒\n鮐\n鵮\n颼\n饈\n鶉\n瘮\n闔\n闐\n闕\n灧\n瀅\n潷\n灤\n澦\n懾\n鱟\n騫\n竇\n謾\n謫\n嬡\n嬪\n縉\n縝\n縟\n轡\n騮\n縞\n縭\n縊\n縑\n騸\n覯\n韜\n靉\n攖\n薔\n藺\n鶘\n檳\n櫧\n釅\n殯\n霽\n轅\n齜\n齦\n瞜\n曖\n躊\n蟈\n鶚\n嚶\n羆\n賻\n罌\n鶻\n鍥\n鍇\n鍶\n鍔\n鍤\n鏘\n鎂\n鏤\n簀\n篋\n簞\n籙\n臏\n鮭\n鮪\n鱭\n鮫\n鱘\n饉\n鑾\n瘻\n闞\n鮝\n糝\n鷀\n瀲\n濰\n譖\n褸\n譙\n讕\n譎\n鶥\n嬙\n鶩\n驃\n縹\n縵\n縲\n纓\n驄\n繆\n繅\n耬\n瓔\n擷\n擼\n攛\n聵\n覲\n韃\n鞽\n蘄\n賾\n檣\n靨\n魘\n饜\n轆\n齬\n齪\n覷\n顒\n躓\n躑\n蠑\n螻\n顎\n嚕\n顓\n鑷\n鎘\n鎸\n鎳\n鎦\n鎰\n鎵\n鑌\n簣\n鷂\n鯁\n鱺\n鰱\n鰹\n鰣\n鯀\n鯇\n觶\n饊\n饌\n齏\n讞\n襤\n譫\n屨\n纈\n繕\n繒\n驏\n擻\n顳\n顢\n藪\n櫓\n櫞\n贋\n飆\n鏨\n轔\n蟎\n鐯\n鏢\n鏜\n鏝\n鏰\n鏞\n鏑\n鏃\n鏐\n氌\n穡\n魎\n鯪\n鯡\n鯤\n鯧\n鯝\n鯢\n鯛\n鯔\n獺\n鷓\n贇\n癭\n斕\n瀨\n顙\n繾\n繰\n繯\n蘚\n鷯\n齲\n齷\n躡\n蹣\n羈\n鐔\n鐝\n鐐\n鐓\n鑭\n鑹\n鏹\n鐙\n籪\n鷦\n鱝\n鰈\n鯷\n鰓\n鰍\n鰉\n鯿\n鷲\n懣\n鷸\n鰲\n韉\n顥\n鷺\n䴉\n髏\n鑊\n鐳\n鐲\n讎\n鰨\n鰥\n鰩\n癩\n攢\n靄\n躥\n髖\n髕\n鑔\n籟\n鰳\n鰾\n鱈\n鰻\n鱅\n讖\n驥\n纘\n瓚\n鼉\n黷\n黲\n鑣\n鑞\n臢\n鱖\n鱔\n鱒\n驤\n顰\n鱧\n癲\n灝\n鸛\n鑱\n趲\n顴\n躦\n饢\n戇\n戔\n訏\n訒\n釓\n俔\n閆\n澫\n訢\n訩\n詝\n紃\n纊\n瑒\n剗\n塸\n壢\n埨\n撝\n蔿\n榪\n軑\n軏\n咼\n㠣\n覎\n㑳\n颺\n閌\n潕\n湋\n澐\n浿\n諓\n禡\n詗\n詘\n詖\n屓\n彄\n紘\n馹\n馼\n紵\n紞\n駃\n紖\n瑲\n薴\n棡\n軝\n暐\n晛\n崬\n釴\n釤\n鍆\n鍚\n鄶\n獮\n飿\n嶨\n詷\n詪\n鄩\n鳲\n隑\n隮\n娙\n逕\n駓\n駔\n駉\n絅\n騶\n䮄\n紼\n紿\n瓅\n韍\n墶\n塏\n薘\n蕘\n蔄\n葒\n鳾\n龑\n軹\n軤\n轢\n軺\n睍\n曨\n噠\n鈃\n鈇\n鉅\n鋹\n釿\n錀\n鈧\n鈥\n鈄\n倈\n艤\n鶬\n颭\n餏\n湞\n溮\n滻\n褘\n絰\n駰\n絪\n駪\n綎\n綖\n驫\n勣\n璕\n𡑍\n䓣\n薟\n藭\n椏\n梜\n頍\n硜\n輄\n輈\n輇\n貲\n嗊\n曄\n暉\n鄳\n幬\n輋\n嶮\n贐\n鉥\n鉕\n鑪\n鉮\n鉊\n鉧\n僤\n鴒\n魛\n餗\n燖\n溳\n礐\n窵\n襏\n駼\n絺\n綌\n騂\n綄\n璡\n墠\n壼\n聹\n蘀\n勩\n罃\n檮\n棶\n厴\n䃮\n磑\n礄\n鴷\n齕\n頔\n廼\n凢\n亾\n枒\n屍\n匃\n匄\n紥\n紮\n疋\n殀\n讐\n觔\n兇\n宂\n㕥\n㠯\n栞\n佈\n佔\n呌\n敂\n冄\n坵\n僊\n怱\n悤\n冊\n夘\n戼\n牠\n妳\n嬭\n摃\n釦\n攷\n託\n衺\n衕\n弔\n喫\n囙\n㠶\n颿\n秊\n倣\n髣\n佀\n朶\n氷\n決\n併\n並\n竝\n汙\n汚\n異\n姦\n廵\n挵\n衖\n搤\n阯\n撦\n埳\n阬\n誌\n㕁\n卻\n刦\n刧\n刼\n芲\n蘤\n桿\n槓\n荳\n獃\n唫\n脗\n皁\n彿\n髴\n疘\n刪\n鉋\n鑤\n況\n牀\n恡\n棄\n洶\n汎\n災\n烖\n菑\n禩\n侷\n跼\n坿\n玅\n姉\n妬\n翫\n搨\n柺\n拕\n牴\n觝\n倖\n抝\n盃\n桮\n傑\n逩\n肎\n菓\n崐\n崑\n呪\n虖\n嘑\n謼\n詠\n㟁\n嵒\n巗\n巖\n雰\n稈\n咊\n嶽\n妷\n姪\n廹\n徃\n餚\n採\n寀\n唸\n週\n昬\n兎\n兔\n亯\n亱\n䘚\n淨\n劵\n匟\n㳒\n灋\n洩\n霑\n淚\n註\n恠\n箒\n屆\n絃\n圅\n旾\n珎\n掛\n垜\n艸\n茘\n査\n栢\n柵\n栁\n桺\n柹\n韮\n揹\n昰\n閧\n鬨\n冐\n暎\n嚥\n倃\n𠴰\n偺\n喒\n齩\n欬\n榘\n㑺\n儁\n敍\n敘\n肧\n脈\n䘑\n衇\n跡\n蹟\n砲\n礮\n薙\n鬀\n恆\n怳\n卹\n䘏\n賉\n婣\n畊\n揑\n綑\n輓\n恥\n躭\n晉\n棲\n覈\n慄\n翄\n脣\n槕\n㨪\n螡\n蟁\n㤙\n陗\n峩\n峯\n乗\n椉\n咲\n筍\n俛\n頫\n勌\n䠶\n躳\n慇\n拏\n㧱\n挐\n脃\n胷\n肐\n貍\n㽞\n畱\n淒\n悽\n蓆\n効\n傚\n涼\n缾\n菸\n煙\n淛\n湧\n誖\n猂\n醼\n讌\n㝠\n寃\n孃\n桒\n毬\n瑠\n璢\n瑯\n㨗\n搥\n搯\n蔆\n惏\n楳\n槑\n捄\n廂\n慽\n慼\n瞇\n埜\n畧\n虵\n稭\n棃\n犂\n迻\n媮\n兠\n舩\n慾\n綵\n腳\n𩓐\n夠\n豬\n貓\n湊\n減\n庻\n蔴\n菴\n朢\n睠\n觕\n麤\n釬\n銲\n痳\n殽\n婬\n滛\n湻\n㴱\n樑\n顇\n㝛\n窰\n窯\n琹\n欵\n墖\n趂\n隄\n愽\n揷\n揫\n煑\n朞\n㪚\n塟\n蔥\n蔕\n稜\n棊\n碁\n椶\n偪\n㕑\n廚\n廈\n鴈\n冣\n㝡\n晳\n鼃\n餧\n餵\n嗁\n諠\n㡌\n賸\n筴\n筞\n筩\n栰\n暠\n皜\n踰\n蝟\n㪟\n燄\n遊\n媿\n嘅\n庽\n窓\n牎\n牕\n窻\n徧\n僱\n帬\n裠\n強\n彊\n疎\n壻\n瓌\n䰟\n皷\n擕\n㩗\n㩦\n攜\n懃\n鞾\n幙\n㮣\n酧\n詶\n醻\n掽\n踫\n㼝\n盌\n磟\n覩\n倸\n㬉\n煗\n煖\n晻\n闇\n炤\n跥\n䗬\n蠭\n寘\n辠\n稺\n穉\n燬\n譭\n瘉\n癒\n顋\n骽\n猨\n蝯\n稟\n痺\n癡\n亷\n㢘\n韻\n泝\n遡\n昚\n躶\n臝\n羣\n㬪\n曡\n疊\n勦\n琍\n瓈\n𤋮\n熈\n牓\n搾\n謌\n堿\n鹻\n鹼\n矁\n燻\n髈\n𤺥\n辢\n旂\n𡚁\n潄\n砦\n詧\n嫰\n櫈\n撐\n墪\n譔\n鞵\n鞌\n蕋\n橤\n蘂\n醕\n譆\n跴\n蹤\n蜨\n蠍\n稾\n殭\n惪\n厀\n襃\n癅\n䊀\n餬\n潛\n癄\n顦\n鷰\n藷\n櫥\n螎\n蹏\n蟇\n譟\n簒\n彫\n琱\n鵰\n餹\n餻\n簷\n粦\n燐\n緐\n幑\n蹧\n粇\n穅\n臋\n籐\n繙\n飜\n孼\n蠏\n燿\n蝡\n稬\n穤\n惷\n覇\n鑵\n戹\n阨\n剳\n帀\n巵\n亙\n佇\n竚\n穽\n岅\n虯\n𦍑\n羗\n啎\n姙\n㘭\n袟\n袠\n逈\n㒺\n犛\n氂\n偘\n甕\n罋\n冺\n姍\n蝨\n琺\n瑇\n尅\n梔\n斮\n斲\n斵\n暱\n毘\n蝱\n吚\n哶\n峝\n粃\n竢\n狥\n秈\n烱\n㳄\n袵\n盇\n涖\n蒞\n碪\n蠔\n唕\n倐\n儵\n雋\n皐\n臯\n衂\n䶊\n臙\n獧\n痾\n皰\n湼\n澣\n濬\n塚\n襢\n娿\n勅\n勑\n戞\n廐\n廄\n眥\n覜\n勗\n啗\n噉\n傯\n挱\n㥫\n惥\n慂\n陻\n蕚\n萲\n蕿\n蘐\n藼\n櫂\n箠\n槨\n啑\n蹠\n蚘\n痐\n蛕\n蜖\n瘖\n遯\n醃\n飱\n冪\n簑\n枏\n柟\n檝\n楥\n矴\n椗\n嘷\n獋\n粺\n䈰\n諐\n齶\n堘\n疿\n雝\n秔\n稉\n槀\n搉\n廝\n叡\n嘠\n蜋\n筯\n篛\n麞\n糉\n緥\n璿\n髥\n臕\n餈\n剹\n橜\n罇\n蜺\n矙\n憇\n翺\n饍\n瞖\n羴\n羶\n爕\n繦\n騌\n鬉\n騣\n蔾\n䠀\n簮\n躕\n蹵\n䝔\n貛\n鼴\n麐\n塡\nあ\nい\nう\nえ\nお\nか\nき\nく\nけ\nこ\nさ\nし\nす\nせ\nそ\nた\nち\nつ\nて\nと\nな\nに\nぬ\nね\nの\nは\nひ\nふ\nへ\nほ\nま\nみ\nむ\nめ\nも\nや\nゆ\nよ\nら\nり\nる\nれ\nろ\nわ\nを\nん\nが\nぎ\nぐ\nげ\nご\nざ\nじ\nず\nぜ\nぞ\nだ\nぢ\nづ\nで\nど\nば\nび\nぶ\nべ\nぼ\nぱ\nぴ\nぷ\nぺ\nぽ\nぁ\nぃ\nぅ\nぇ\nぉ\nっ\nゃ\nゅ\nょ\nゎ\nゕ\nゖ\nア\nイ\nウ\nエ\nオ\nカ\nキ\nク\nケ\nコ\nサ\nシ\nス\nセ\nソ\nタ\nチ\nツ\nテ\nト\nナ\nニ\nヌ\nネ\nノ\nハ\nヒ\nフ\nヘ\nホ\nマ\nミ\nム\nメ\nモ\nヤ\nユ\nヨ\nラ\nリ\nル\nレ\nロ\nワ\nヲ\nン\nガ\nギ\nグ\nゲ\nゴ\nザ\nジ\nズ\nゼ\nゾ\nダ\nヂ\nヅ\nデ\nド\nバ\nビ\nブ\nベ\nボ\nパ\nピ\nプ\nペ\nポ\nァ\nィ\nゥ\nェ\nォ\nッ\nャ\nュ\nョ\nヮ\nヵ\nヶ\nヷ\nヸ\nヹ\nヺ\n・\nー\nヽ\nヾ\nヿ\nｱ\nｲ\nｳ\nｴ\nｵ\nｶ\nｷ\nｸ\nｹ\nｺ\nｻ\nｼ\nｽ\nｾ\nｿ\nﾀ\nﾁ\nﾂ\nﾃ\nﾄ\nﾅ\nﾆ\nﾇ\nﾈ\nﾉ\nﾊ\nﾋ\nﾌ\nﾍ\nﾎ\nﾏ\nﾐ\nﾑ\nﾒ\nﾓ\nﾔ\nﾕ\nﾖ\nﾗ\nﾘ\nﾙ\nﾚ\nﾛ\nﾜ\nｦ\nﾝ\nﾞ\nﾟ\nｧ\nｨ\nｩ\nｪ\nｫ\nｯ\nｬ\nｭ\nｮ\n円\n気\n糸\n絵\n楽\n帰\n戸\n広\n黒\n図\n線\n読\n売\n歩\n毎\n亜\n悪\n圧\n扱\n囲\n為\n壱\n隠\n栄\n営\n駅\n塩\n縁\n艶\n応\n桜\n穏\n仮\n価\n箇\nゑ\nゝ\nゞ\nヰ\nヴ\n㈱\n両\n丼\n丿\n亀\n仏\n伝\n侶\n俤\n値\n倶\n倹\n偐\n偽\n働\n儛\n兌\n児\n冑\n冨\n凞\n処\n凪\n別\n剣\n剤\n剰\n劔\n労\n勧\n勲\n匁\n匂\n匲\n卍\n単\n厳\n収\n呂\n呉\n呑\n呰\n唖\n喚\n喩\n喰\n噛\n噺\n嚢\n囃\n団\n圀\n圏\n堀\n堺\n塀\n塁\n塙\n増\n墺\n壊\n壌\n壷\n変\n奨\n姫\n娯\n嫐\n嬢\n嬾\n孁\n宍\n実\n宮\n寔\n寛\n対\n専\n尭\n峠\n崋\n嶋\n巀\n巌\n巣\n巻\n帯\n幇\n庁\n廃\n廻\n弉\n弌\n弐\n弖\n弾\n従\n徳\n徴\n忯\n恵\n悩\n惣\n懐\n懽\n戦\n戯\n戻\n払\n抜\n択\n拝\n拠\n拡\n拵\n挙\n挿\n捗\n捜\n掟\n掲\n掻\n揃\n換\n揺\n摂\n撃\n撹\n斉\n斎\n旛\n旡\n晧\n晩\n暁\n暦\n曽\n杁\n杢\n杣\n杮\n枓\n枠\n枡\n柾\n栂\n栃\n桝\n桟\n桾\n梛\n梱\n梲\n梶\n椙\n検\n椥\n楕\n楡\n楢\n榊\n榎\n槇\n様\n槙\n槻\n樋\n権\n樫\n橿\n檥\n欅\n歎\n歓\n歯\n歳\n歴\n毀\n沖\n沢\n浄\n涙\n済\n渉\n渋\n渓\n渕\n満\n滝\n漑\n潅\n澁\n瀞\n瀬\n焔\n焼\n煇\n煕\n煥\n燗\n爼\n犠\n狛\n猟\n獏\n獣\n珊\n瑤\n甞\n畑\n畠\n畳\n畷\n畺\n痩\n癪\n発\n県\n眞\n砕\n碕\n礒\n禖\n禿\n稲\n穂\n穣\n竃\n竜\n竴\n笹\n筈\n筬\n筰\n箆\n箏\n箙\n篠\n篭\n簺\n籾\n粂\n粋\n粛\n粧\n糺\n紬\n絁\n経\n絖\n絣\n絽\n継\n続\n綟\n総\n縄\n縅\n縒\n縦\n繊\n繋\n繍\n繝\n繧\n纐\n纒\n罠\n罧\n罵\n羂\n羇\n羨\n聟\n聡\n聨\n聴\n脇\n脳\n膣\n膵\n臈\n臓\n臥\n舎\n舖\n舗\n舘\n芿\n苅\n茲\n荊\n荘\n莬\n莵\n菫\n萠\n蔵\n薗\n薫\n薬\n薭\n蘊\n蛍\n蝋\n蝿\n蟷\n衞\n衵\n袙\n袞\n袰\n袴\n袿\n裃\n裡\n裲\n褄\n褌\n襴\n襷\n覗\n覚\n覧\n観\n訳\n証\n諌\n諚\n諟\n諡\n諮\n譛\n譲\n讃\n豅\n豊\n豎\n賎\n賛\n贔\n躙\n躰\n転\n軽\n輌\n辥\n辺\n辻\n込\n逓\n遅\n遙\n邉\n郷\n酔\n醗\n醤\n醸\n釈\n鉄\n鉇\n鉤\n鉱\n鉾\n銈\n銕\n銭\n鋲\n鋳\n鋺\n錆\n錍\n錣\n錬\n錵\n鍑\n鍮\n鍼\n鎌\n鎗\n鎚\n鎹\n鐇\n鐚\n鐡\n鑁\n鑑\n鑚\n鑢\n閇\n関\n閦\n闘\n陥\n険\n隣\n隷\n雑\n雫\n霊\n靜\n靫\n靭\n靱\n鞄\n鞆\n頚\n頬\n頴\n頼\n顕\n顗\n餝\n饂\n駄\n駆\n駈\n騒\n験\n騨\n髄\n髙\n髪\n髷\n鯖\n鯰\n鯱\n鰒\n鰯\n鰰\n鳰\n鴎\n鴫\n鵄\n鵞\n鵺\n鶏\n鹸\n麁\n麺\n麿\n黌\n黙\n鼈\n齢\n龗\n縯\n蟅\n坖\n祂\n鼂\n鱚\n蛻\n屌\n呾\n煔\n吶\n扥\n蚖\n銂\n尃\n夋\n鵼\n徬\n寳\n彡\n舨\n湳\n麼\n鍈\n崈\n鱣\n盺\n拺\n瑥\n茷\n焻\n奀\n驎\n鱰\n砢\n痟\n廱\n僜\n瘺\n鱊\n擥\n嶰\n淓\n跅\n浵\n媗\n璦\n煠\n檊\n媃\n峅\n躄\n鉟\n塽\n蟴\n鯮\n弍\n烒\n鵵\n妑\n孋\n蚡\n恊\n輭\n廞\n產\n曅\n盜\n騤\n囪\n鱀\n茇\n葊\n逹\n狓\n崢\n趖\n凃\n羙\n鮸\n昞\n楿\n渽\n圗\n麪\n屇\n鍉\n葝\n沯\n爭\n幵\n筭\n寊\n銋\n貮\n鎭\n熺\n昜\n鍱\n墬\n愒\n磺\n嚈\n稘\n珮\n釆\n殑\n鍩\n䲁\n蕷\n鐿\n僡\n佹\n輶\n冴\n襶\n賔\n猙\n辧\n絛\n磾\n韁\n螔\n譳\n礑\n鋱\n魩\n嚗\n棆\n牆\n敟\n柶\n瓛\n魣\n巎\n轘\n襌\n枼\n鸌\n逺\n錏\n縡\n帢\n騄\n媼\n埅\n鄤\n萐\n祙\n旼\n詥\n鶲\n燉\n卲\n銱\n庲\n伱\n氽\n嵿\n挻\n煵\n窋\n鐤\n鮊\n鱬\n鰧\n嬤\n譞\n諲\n脭\n悳\n崘\n阭\n內\n袾\n冚\n壐\n咗\n礠\n孮\n痲\n埈\n肹\n鰮\n鮓\n濊\n塜\n凜\n蒢\n噰\n桼\n峍\n焴\n鶒\n鋮\n綠\n鶹\n熿\n毴\n咟\n嘥\n睺\n繡\n郎\n瘞\n鉶\n蔎\n秠\n緤\n蝀\n躝\n蟜\n繃\n囮\n墫\n乭\n胊\n濙\n瘓\n榣\n鑛\n鐫\n嶴\n甹\n坮\n銾\n蒭\n睜\n俋\n餠\n榢\n蓳\n盋\n堷\n鍏\n苝\n巛\n蚵\n暏\n熤\n嬨\n墎\n鏽\n戶\n菺\n膮\n熖\n睪\n栜\n捱\n榗\n鍷\n曧\n犽\n韑\n袓\n䖝\n焄\n喦\n髲\n疌\n㴪\n侊\n貐\n蕅\n禠\n蕑\n囯\n暊\n儞\n佋\n柎\n㐱\n鰤\n苳\n鱥\n謤\n遶\n眀\n鑀\n羋\n顏\n陜\n銩\n黶\n苼\n蒤\n棛\n儫\n咁\n抦\n衚\n棩\n焿\n脫\n麅\n玏\n埧\n淸\n黁\n淽\n彠\n鮨\n沜\n糀\n厓\n楧\n嶌\n簹\n檵\n鱇\n嶬\n廸\n卽\n樀\n贌\n酼\n籛\n沒\n晸\n諪\n蕡\n妏\n鄋\n蒍\n奧\n抇\n蓨\n薆\n鱷\n巘\n䝉\n亰\n寈\n槩\n誒\n麴\n蕟\n溎\n蘗\n榦\n斿\n暟\n炲\n拚\n娖\n繖\n橚\n寜\n爀\n饟\n悅\n鯏\n彜\n眾\n葯\n嬝\n埮\n獇\n馛\n溙\n瀦\n熼\n硓\n鈢\n樆\n輬\n鰜\n蔘\n渙\n澔\n嗮\n旉\n籜\n媊\n燘\n儚\n頹\n缽\n俽\n逨\n鱓\n郞\n歊\n杴\n珡\n杋\n醁\n鰏\n鵾\n鐽\n鮋\n巶\n荅\n薾\n囓\n蹻\n獎\n禑\n鎓\n榲\n僴\n綞\n尓\n敭\n曔\n褔\n鬅\n亊\n鏦\n蓘\n裬\n鱲\n薡\n鰗\n箑\n鬪\n縂\n璸\n甙\n茮\n辵\n岻\n覿\n滈\n鯶\n鑂\n囶\n舺\n溋\n拋\n菾\n敾\n虨\n綝\n蝍\n醂\n禨\n賹\n廧\n絕\n槗\n徫\n鎔\n曮\n蠂\n捒\n堈\n莕\n蓪\n敎\n禃\n櫱\n綧\n瀶\n逌\n浤\n碻\n刄\n逤\n剏\n氹\n菈\n娫\n蜛\n嵗\n糎\n螶\n譓\n鏳\n嵙\n瑊\n隲\n檨\n緈\n畵\n砯\n簗\n彅\n鰺\n騋\n窶\n嚒\n嵻\n尙\n頵\n槰\n虉\n醞\n巂\n彔\n偊\n畇\n鱨\n妸\n塲\n畐\n鈫\n錟\n磪\n摠\n彥\n璙\n囝\n寗\n耎\n鮡\n蘓\n弅\n焃\n飥\n戙\n塰\n儱\n槺\n噏\n魟\n禵\n佧\n咘\n盪\n瑈\n鉲\n睭\n鏌\n鼇\n郋\n魮\n朖\n滽\n渃\n滙\n熯\n醿\n鎅\n褀\n鬬\n巄\n螥\n眜\n釚\n柉\n壎\n峇\n姸\n唭\n鮜\n鈖\n嫈\n壄\n洤\n黃\n伕\n堦\n嶔\n鮰\n鞞\n漎\n鉓\n鮗\n壴\n阝\n妀\n矽\n獢\n倗\n銪\n鴓\n橒\n凈\n哖\n屚\n偍\n瑺\n媯\n淍\n驌\n椇\n赬\n薐\n糹\n碽\n濲\n釭\n晭\n纕\n寖\n閞\n歿\n呎\n鶆\n屄\n櫿\n犎\n旲\n㙟\n龎\n翜\n螾\n說\n衜\n泆\n軎\n鵂\n荎\n嚧\n硂\n桖\n褭\n筊\n鰷\n秳\n戩\n轀\n鬹\n飬\n卋\n暸\n狦\n搢\n娋\n鏴\n溫\n毉\n淰\n謩\n餺\n鵙\n鳽\n鮀\n狶\n氻\n轝\n妺\n袛\n蓭\n梂\n娛\n牼\n稅\n兿\n玾\n煚\n僩\n鶿\n鬄\n崠\n鉆\n鯓\n蚢\n庀\n鵟\n坣\n殼\n悞\n熅\n敻\n鍠\n曶\n愼\n搳\n姃\n砳\n槼\n臞\n韾\n靑\n鸊\n薲\n虛\n蠄\n啟\n鶺\n苺\n滾\n褞\n仺\n胇\n憻\n郳\n烉\n驩\n冇\n枖\n夌\n搵\n匸\n盨\n櫾\n霤\n麊\n貒\n噓\n嗢\n笩\n晈\n冂\n銳\n毿\n慜\n囧\n閜\n娸\n庢\n壆\n馯\n桱\n兗\n葃\n侅\n煐\n鐦\n藸\n鷎\n嵰\n逎\n弒\n匋\n鐭\n廔\n砩\n孆\n灴\n伷\n兪\n鴗\n澯\n幚\n旙\n勻\n礽\n婑\n鱮\n娍\n銶\n吳\n鍟\n仼\n鳧\n彞\n娽\n昛\n鰼\n剎\n佉\n鉏\n偸\n鰆\n讙\n橪\n啱\n岀\n孻\n釪\n乹\n鈳\n漇\n檦\n埻\n祿\n爌\n禇\n鱵\n㸃\n梉\n燝\n霙\n炁\n飮\n蠙\n勷\n鵎\n儥\n鐠\n唻\n廰\n嚿\n嵕\n墱\n紑\n搖\n瘜\n皝\n鸑\n瀁\n粵\n撚\n巑\n梀\n啯\n眛\n諴\n夊\n僙\n鍝\n裖\n鮣\n凬\n飡\n灊\n橓\n嫳\n筳\n咑\n粍\n瓑\n璌\n伃\n閰\n傜\n黐\n謢\n驒\n橫\n蛯\n寕\n蠵\n瞓\n旳\n翏\n硏\n寯\n韡\n楤\n鰃\n朿\n侞\n鵯\n愨\n祹\n厔\n丌\n盩\n謏\n魕\n啣\n閱\n曺\n枛\n罉\n卐\n樻\n鷉\n鯒\n鋡\n磱\n枱\n攴\n蠷\n穈\n嚟\n檽\n趐\n奐\n鋐\n檇\n薀\n峼\n咭\n訔\n韠\n鑴\n鸐\n唃\n捦\n鸜\n誴\n罳\n璄\n暃\n夀\n賨\n鞥\n鈊\n灡\n鮍\n懮\n籣\n昐\n陁\n襾\n鮠\n鈏\n囍\n婯\n艔\n貭\n䰾\n姁\n禼\n堖\n鋶\n仛\n鏷\n謜\n鑅\n忬\n蘶\n謠\n觙\n奫\n狟\n泩\n桙\n飈\n垰\n啍\n嚞\n鯕\n蒧\n榞\n徸\n璹\n揔\n欉\n魞\n菶\n玧\n鳯\n廍\n侚\n岰\n岧\n鋕\n凵\n彣\n崱\n媜\n倢\n鵐\n砋\n鷚\n鱠\n鮻\n繻\n摵\n贓\n磵\n錻\n痠\n粩\n胅\n奣\n塨\n瀠\n鸘\n啚\n娳\n霶\n壔\n峚\n甂\n廁\n覌\n鰂\n猳\n鱻\n盫\n裿\n杬\n歛\n澋\n蘞\n嵜\n尐\n旽\n鉌\n鎛\n豿\n凖\n榤\n禓\n龝\n悧\n鷟\n鮟\n吋\n喢\n岪\n吥\n漵\n頠\n豔\n巿\n鑨\n醣\n熳\n懍\n湥\n檡\n韺\n戱\n緖\n鐈\n凉\n緃\n鮹\n媐\n爯\n巆\n褍\n鐬\n昍\n扙\n鍳\n芛\n蟳\n嬅\n糬\n吔\n塭\n譿\n冧\n鏓\n嶪\n嗹\n椵\n姀\n閿\n褧\n錞\n玆\n笘\n篔\n萡\n鶡\n螐\n鮄\n鰟\n脷\n啲\n杤\n蓚\n尗\n娎\n殟\n淥\n蝚\n蓧\n彐\n嚤\n銍\n囒\n坶\n淩\n鶼\n鱂\n喼\n燫\n肏\n姵\n廌\n禟\n籝\n迵\n嵨\n堮\n蟌\n憍\n廕\n蜑\n緁\n唘\n竩\n崙\n璚\n粄\n栨\n罈\n梫\n貤\n藔\n蜯\n訁\n斖\n煶\n馦\n妠\n閟\n疕\n夆\n鎪\n膥\n澻\n嘢\n嚐\n靁\n鎻\n鰛\n穵\n烋\n縕\n褎\n疒\n壠\n溼\n圂\n咅\n鯭\n鯙\n磘\n玨\n珤\n朊\n蚼\n濶\n薞\n嚩\n丟\n嫺\n鯻\n椲\n鰕\n刂\n蠘\n踎\n瀴\n琁\n鰶\n瑴\n肜\n㐂\n欥\n媺\n竻\n讚\n𣇉\n裵\n緜\n廩\n齧\n叄\n俌\n厰\n滀\n錄\n鷫\n鯗\n攞\n姌\n蔝\n幷\n縤\n屻\n鯃\n雞\n纁\n嫲\n嵮\n屭\n嶃\n跩\n鋗\n蕢\n篊\n俬\n淎\n暻\n鏻\n憓\n玗\n溈\n笭\n糢\n勳\n閒\n沍\n咾\n鉷\n蘵\n俁\n崵\n毸\n苪\n掙\n鴡\n萭\n俴\n屜\n蒾\n艹\n剷\n慍\n朮\n枴\n氳\n猓\n甽\n箝\n譁\n贗\n迆\n鈽\n鍊\n鍰\n鏍\n靦\n餽\n丮\n丱\n仜\n仩\n伬\n伔\n仱\n伀\n伻\n佢\n佒\n侀\n侇\n佷\n佌\n佪\n侐\n侜\n俓\n侲\n俉\n侻\n侳\n俇\n倅\n倇\n倰\n倛\n倳\n倷\n俷\n倠\n偯\n偞\n偠\n偋\n偝\n偛\n偢\n偅\n偟\n偩\n偫\n傛\n傔\n傞\n傋\n傌\n傎\n傝\n偨\n傂\n傽\n傿\n僆\n傮\n僄\n僈\n傰\n僁\n傱\n僋\n僗\n僛\n僪\n僝\n僓\n僿\n儃\n儰\n僸\n僶\n僾\n儌\n僽\n儜\n儓\n儗\n儑\n儢\n儤\n儠\n儸\n儹\n儽\n冓\n冘\n冞\n凊\n凅\n凔\n刌\n刉\n刓\n刜\n刞\n刵\n刲\n剆\n刱\n剉\n剚\n剒\n剫\n剭\n剬\n剺\n剸\n剻\n剼\n劀\n劋\n劖\n劘\n劗\n劙\n劦\n勴\n匊\n匢\n匰\n匴\n匷\n匽\n卌\n卼\n厎\n厒\n厗\n厞\n厜\n厤\n厬\n厹\n吰\n吷\n吪\n呿\n咈\n呫\n呺\n呥\n呬\n呴\n茍\n咷\n咮\n咶\n哅\n咠\n咢\n唦\n唗\n唒\n哤\n唚\n唈\n哫\n唅\n唴\n啢\n唶\n啒\n啅\n唌\n唲\n喨\n喥\n喭\n噅\n喓\n喣\n啽\n喌\n嗃\n嗛\n嗋\n嗀\n喿\n喍\n嗏\n嗕\n嗈\n嘕\n嘒\n嗼\n嘐\n嘓\n嘂\n嗺\n嘝\n嘄\n嗿\n噈\n噊\n噆\n噚\n嘳\n嘽\n嘾\n噮\n噳\n噣\n噭\n噞\n嚌\n嚍\n嚃\n嚘\n嚜\n嚫\n嚪\n嚬\n嚲\n嚵\n嚽\n嚾\n囆\n囅\n囋\n囗\n圁\n圞\n圠\n坁\n坅\n坲\n坱\n垀\n坴\n垗\n垝\n垔\n垘\n垽\n垼\n埢\n埶\n堩\n堣\n塈\n堥\n塓\n塉\n塯\n塕\n塼\n墆\n塿\n塴\n墋\n塺\n墝\n墯\n壈\n墽\n壖\n壝\n壛\n壾\n壿\n夃\n夎\n夒\n夗\n奅\n奊\n奰\n奲\n奼\n妦\n妎\n妢\n妐\n妵\n姏\n姎\n㚷\n姡\n姺\n姼\n娭\n婐\n婟\n婥\n婓\n婗\n媔\n媟\n媢\n婸\n媦\n媥\n媬\n媕\n娷\n嫇\n嫋\n媰\n媻\n嫮\n嫥\n嫢\n嫛\n嫿\n嫴\n嫷\n嫶\n嬎\n嬓\n嬐\n嬲\n嬽\n孈\n屘\n孲\n孷\n宎\n宨\n寪\n寍\n寋\n寑\n寙\n寠\n寱\n尌\n尒\n尟\n尰\n尳\n屖\n屔\n屝\n屧\n屩\n屮\n屴\n岏\n岋\n岉\n岒\n岮\n岤\n岯\n岟\n岝\n峐\n峌\n峞\n峉\n峊\n峬\n峮\n峷\n崝\n崨\n崥\n崏\n崰\n崣\n崷\n嵃\n嵑\n崳\n崺\n嵂\n嵱\n嵣\n嵥\n嵞\n嶀\n嵽\n嶆\n嵺\n嵷\n嶊\n嶉\n嶈\n嵾\n嶕\n嶜\n嶡\n嶚\n嶞\n嶱\n嶩\n嶵\n嶭\n巃\n巏\n巕\n巟\n巹\n帊\n帗\n帟\n帣\n帠\n帤\n帩\n帾\n帴\n幏\n幎\n幓\n幩\n幝\n幠\n幧\n幨\n幦\n幭\n幰\n庂\n庉\n庌\n庈\n庰\n庛\n庣\n庨\n庮\n庪\n庬\n庴\n廅\n廇\n廘\n廗\n廎\n廜\n緳\n廦\n廥\n廮\n廯\n蠯\n廾\n弚\n弝\n弣\n弤\n弮\n弳\n彃\n彉\n彋\n彏\n彯\n彴\n彸\n彾\n徦\n徥\n徯\n徲\n徾\n徿\n忀\n忁\n忔\n忕\n忨\n忣\n忷\n忥\n怭\n怲\n怋\n怴\n怗\n怚\n怞\n怬\n怢\n怐\n怮\n怓\n怷\n怹\n恲\n恞\n恅\n恇\n恉\n恛\n恌\n恀\n恟\n悀\n悁\n悕\n悗\n悇\n悊\n悐\n悾\n悺\n惓\n惤\n惈\n悷\n惉\n悹\n惌\n惢\n惄\n愊\n愖\n愅\n惵\n愓\n惸\n惼\n惾\n慉\n慅\n愶\n愲\n愮\n愯\n愬\n慁\n慞\n慱\n慒\n慓\n慲\n憀\n慴\n慔\n慺\n慛\n憃\n慹\n憱\n憰\n憢\n憉\n憛\n憯\n憟\n憪\n憡\n憝\n憖\n懅\n憴\n懆\n懁\n憿\n憸\n憵\n憼\n懧\n懠\n懥\n懤\n懘\n懭\n懱\n懪\n懰\n懫\n懻\n戁\n戃\n戄\n戉\n戠\n酨\n戺\n扐\n扜\n扤\n扡\n扢\n抆\n抌\n抎\n抏\n扻\n抭\n抴\n拑\n抾\n抪\n抶\n抮\n挍\n挋\n挃\n拫\n拹\n挏\n挌\n拸\n挀\n拲\n捖\n挬\n挶\n揤\n捊\n挼\n挩\n捁\n挴\n捘\n捔\n捥\n掝\n掗\n掫\n掯\n捵\n掜\n捼\n掤\n掔\n掱\n揎\n揥\n揨\n揯\n揊\n揲\n揵\n摡\n揟\n揝\n揜\n揘\n揅\n揱\n搆\n搟\n搕\n搘\n搹\n搷\n搣\n搰\n搊\n搚\n摀\n搧\n搫\n摍\n摝\n摲\n摦\n摎\n摋\n摓\n摐\n摿\n摮\n摰\n撢\n撠\n撗\n撜\n撋\n撊\n撌\n撟\n擗\n擖\n擏\n擉\n撽\n擩\n擣\n擫\n擭\n擨\n擽\n擸\n攇\n攐\n攍\n攌\n攗\n攕\n攓\n攡\n攠\n攦\n攩\n攭\n攲\n攳\n敁\n敊\n敆\n敓\n敧\n敪\n敤\n敜\n敯\n敳\n敶\n敺\n敹\n敿\n斁\n斀\n斄\n斒\n斔\n斞\n斨\n斪\n斻\n旍\n旓\n旚\n旝\n旟\n昲\n昦\n昢\n晇\n晥\n晜\n晼\n晬\n暀\n暆\n暍\n暋\n暡\n暰\n暩\n曀\n曊\n曋\n曏\n曒\n曚\n曣\n曭\n朁\n朅\n朄\n朒\n朘\n朣\n朾\n朹\n朻\n朼\n杅\n杇\n杝\n杗\n枎\n杶\n枆\n枌\n柲\n枺\n枻\n柸\n柀\n柅\n柫\n柤\n柍\n柮\n柣\n柂\n柧\n栚\n桋\n桏\n栱\n栵\n栫\n栭\n栯\n栘\n栔\n梡\n梇\n梐\n桭\n梮\n楖\n梬\n梩\n桵\n梒\n椌\n椄\n棜\n棷\n棳\n棌\n椈\n楰\n棯\n椔\n棸\n楟\n楎\n楱\n楅\n楺\n楈\n楛\n楉\n楬\n椳\n楀\n楄\n楶\n楘\n榶\n槉\n榠\n榬\n榼\n榙\n榩\n榾\n榯\n槄\n榽\n榹\n槥\n槸\n樕\n樠\n槬\n槢\n樛\n樝\n槾\n樧\n槮\n樔\n槷\n橀\n樴\n橉\n橧\n樲\n橨\n橝\n橭\n橶\n樿\n橁\n檍\n檖\n檁\n檟\n橾\n檛\n檓\n檕\n檃\n櫅\n檹\n櫡\n櫠\n櫌\n櫑\n櫙\n櫋\n櫜\n櫐\n櫫\n櫬\n櫰\n櫹\n櫺\n櫼\n欃\n欋\n欈\n欐\n欑\n欘\n欨\n欴\n欯\n欭\n欱\n欶\n欳\n欷\n欿\n歂\n歈\n歍\n歋\n歕\n歔\n歜\n歠\n歭\n歾\n肂\n殈\n殏\n殔\n殗\n殙\n殠\n殥\n殢\n殦\n殧\n殰\n殶\n毃\n毄\n毈\n毇\n毊\n毚\n毞\n毦\n毤\n毨\n毣\n毰\n毲\n毻\n毼\n毾\n氁\n氀\n氄\n氠\n氶\n汃\n汒\n汏\n汍\n汸\n沋\n汱\n汯\n沕\n汦\n汳\n泬\n沶\n沬\n泧\n沷\n泭\n泲\n泒\n沴\n洟\n洊\n洀\n浺\n浶\n洍\n涒\n浘\n浢\n涊\n涆\n浧\n涗\n涳\n涬\n淢\n涷\n淔\n渀\n淈\n涾\n淊\n涽\n淭\n湆\n湇\n湅\n湢\n渿\n湁\n渜\n渳\n湀\n渻\n渮\n湨\n湡\n渱\n渨\n湠\n湱\n湩\n渹\n溛\n滖\n溓\n溔\n滒\n溰\n溾\n滜\n滵\n滱\n漃\n漥\n漮\n潎\n漙\n漧\n漘\n漒\n滭\n漊\n潳\n滮\n潀\n漰\n潃\n漅\n濆\n澒\n澅\n潚\n潠\n澖\n潶\n潬\n潒\n潐\n潗\n澓\n潝\n濇\n濎\n濈\n濄\n澞\n澨\n瀄\n濌\n澩\n濴\n濔\n濣\n濭\n濧\n濦\n瀇\n瀎\n濿\n瀀\n濻\n瀙\n瀖\n瀫\n瀡\n瀢\n瀩\n瀯\n瀷\n灂\n瀸\n瀿\n瀺\n灄\n灉\n灖\n灗\n灛\n灟\n灨\n灩\n灪\n炾\n炰\n烓\n烑\n缹\n焍\n烰\n焠\n焮\n焣\n煆\n煣\n煝\n熐\n熉\n熀\n熂\n熚\n燅\n燂\n熸\n燀\n燡\n爁\n爊\n爂\n爓\n爞\n爢\n爣\n牄\n牉\n牋\n牏\n牣\n牬\n牰\n牸\n牷\n犈\n犉\n犆\n犅\n犌\n犑\n犐\n犗\n犕\n犓\n犘\n犚\n犝\n犞\n犥\n犦\n犤\n犣\n犩\n犪\n犮\n犵\n犿\n狆\n狖\n狋\n狘\n狜\n狔\n狚\n狌\n狑\n狊\n狤\n狫\n狪\n狣\n猀\n狾\n猑\n猘\n猈\n狿\n猏\n猋\n猒\n猧\n猲\n猭\n猦\n猣\n猵\n猼\n獂\n獀\n獊\n獑\n獌\n獘\n獞\n獟\n獝\n獛\n獡\n獩\n獦\n獥\n獳\n獶\n獽\n獿\n玂\n玁\n玈\n玊\n玔\n珓\n珶\n琖\n瑵\n璊\n瑽\n璅\n瑿\n璗\n瓁\n瓋\n瓝\n瓟\n瓡\n瓥\n瓨\n瓬\n瓵\n瓾\n瓽\n甀\n甃\n甈\n甋\n甐\n甒\n甔\n甖\n甝\n甮\n甿\n畟\n畣\n畽\n疀\n疧\n痁\n疻\n痀\n痎\n痏\n痋\n痌\n痑\n痚\n痡\n痝\n痗\n痯\n瘏\n痷\n痸\n痻\n瘈\n瘑\n瘝\n瘣\n瘯\n瘱\n瘽\n癈\n癉\n癙\n癐\n癓\n癠\n癵\n癹\n皊\n皏\n皫\n皯\n皵\n皻\n皽\n皾\n盄\n盓\n盝\n盬\n盭\n盳\n眃\n眅\n盻\n眝\n眐\n眓\n眒\n眣\n眑\n眕\n眹\n眱\n眲\n眴\n眳\n眽\n睆\n睅\n睊\n睋\n睌\n睕\n睟\n睒\n睖\n睩\n睧\n睔\n瞁\n睼\n瞂\n睮\n睯\n瞏\n瞉\n瞚\n瞝\n瞡\n瞛\n瞲\n瞷\n瞶\n瞴\n矂\n矉\n矊\n矌\n矎\n矏\n矐\n矔\n矕\n矘\n矠\n矱\n矲\n矹\n矺\n砅\n砐\n砏\n砎\n砨\n硈\n硉\n硠\n硥\n硱\n硰\n硩\n碔\n碄\n碅\n碆\n硾\n碫\n碞\n磍\n磌\n磎\n磈\n磃\n磝\n磩\n磥\n磞\n磛\n磳\n磼\n磿\n礔\n礉\n礝\n礛\n礜\n礥\n礣\n礧\n礨\n礭\n礿\n祌\n祅\n祔\n祒\n祑\n祤\n祩\n祪\n祣\n祫\n祡\n祴\n祳\n禂\n禗\n禜\n禫\n禭\n禬\n禴\n禷\n禸\n歶\n秅\n秏\n秖\n秎\n秮\n秪\n秺\n秶\n稊\n稒\n稫\n穊\n稰\n稯\n穋\n穛\n穖\n穧\n穨\n穮\n穬\n穭\n穱\n穾\n窆\n窉\n窌\n窏\n窔\n窐\n窙\n窢\n窞\n窫\n窲\n窴\n窱\n窾\n竀\n竁\n竷\n笐\n笓\n笅\n笵\n笻\n笴\n笰\n笢\n笝\n笲\n筄\n筡\n箈\n箊\n箌\n箛\n箎\n箘\n箄\n箷\n箾\n篎\n箯\n箹\n篞\n篣\n篧\n篕\n篨\n篹\n簅\n篲\n篿\n篻\n簎\n篴\n簂\n簁\n篸\n篽\n簜\n簩\n簙\n簭\n簦\n簨\n簢\n簥\n簳\n簼\n簬\n簻\n籉\n籈\n籊\n籔\n籗\n籧\n籦\n籯\n籺\n籸\n籹\n粊\n粔\n粻\n糔\n糪\n糱\n糷\n紎\n紟\n紒\n紽\n紸\n紶\n紩\n絇\n紾\n絘\n絯\n絓\n絧\n絏\n絭\n絫\n綀\n綍\n絿\n綅\n絻\n絼\n綔\n綷\n緂\n綪\n緀\n緅\n緎\n緆\n緌\n綯\n綼\n緷\n緛\n緪\n緧\n縃\n緺\n緶\n緰\n縗\n縌\n縓\n縎\n縜\n縚\n縏\n縼\n繂\n縳\n顈\n繈\n縸\n縪\n繉\n繀\n縩\n緵\n縰\n縿\n縶\n繜\n繐\n繣\n繘\n繢\n繟\n繑\n繠\n繶\n繵\n繸\n繷\n繺\n繲\n繴\n纀\n纇\n纋\n纆\n纑\n纗\n纚\n缿\n罊\n罏\n罜\n罞\n罝\n罛\n罣\n罥\n罦\n罭\n罫\n罬\n罻\n罼\n罺\n罿\n羃\n羉\n羍\n羒\n羜\n羛\n羢\n羠\n羦\n羬\n羭\n羵\n羳\n羷\n羺\n羾\n翋\n翍\n翐\n翑\n翇\n翢\n翣\n翭\n翪\n翨\n翴\n翲\n翽\n翿\n耟\n耞\n耡\n耴\n耾\n耹\n聇\n聈\n聑\n聏\n聝\n肕\n肙\n肒\n肣\n肵\n胘\n胑\n胐\n胕\n胉\n胏\n胹\n胵\n脁\n胻\n脀\n胾\n胔\n脰\n脥\n脤\n脙\n脡\n脕\n脧\n腃\n腏\n腄\n腇\n脽\n腍\n腤\n腷\n腜\n腛\n腢\n腲\n朡\n腞\n腶\n膉\n膆\n膃\n膇\n膍\n膌\n膋\n膟\n膕\n膢\n膱\n膹\n膫\n膰\n膬\n膴\n膲\n臇\n膷\n臄\n臅\n臒\n臐\n臗\n臛\n臡\n臦\n臩\n臮\n臲\n臷\n臸\n臿\n舋\n舑\n舕\n舝\n舡\n舼\n舽\n艀\n艂\n艓\n艒\n艐\n艑\n艕\n艛\n艵\n艼\n芀\n芐\n芅\n芓\n芔\n苀\n芚\n芵\n芧\n芞\n芺\n苙\n苨\n苖\n苬\n苲\n苵\n苶\n茙\n茥\n茿\n茦\n茢\n荂\n茪\n荍\n茖\n茤\n茠\n茩\n茻\n莐\n莣\n莍\n荺\n莤\n荴\n莏\n莁\n荵\n莔\n莃\n莌\n莋\n荾\n莥\n菨\n萒\n菧\n菤\n菆\n菣\n菿\n菋\n菎\n菵\n萉\n菞\n菳\n菕\n蓱\n萿\n葹\n葥\n葀\n葧\n萰\n葍\n葽\n蔇\n葞\n萷\n萺\n萴\n葅\n菙\n葋\n萯\n葂\n葟\n葌\n蓎\n蒬\n蒮\n蒫\n蒪\n蒚\n蒝\n蓌\n蒛\n蒩\n蒘\n蒶\n蒠\n蔤\n蔏\n蔩\n蔉\n蔍\n蔧\n蔜\n蓻\n蓺\n蓴\n蔪\n蓲\n蓷\n蓫\n蔒\n蓩\n蔖\n蓾\n蔨\n蔮\n蔂\n蓶\n蔱\n蓹\n蔠\n蔰\n蕫\n蕍\n蕀\n蕆\n蕄\n蕇\n蕣\n蕛\n蕱\n蕵\n蕮\n蕧\n蕠\n蕦\n蕝\n薃\n薧\n薕\n薠\n薋\n薣\n薚\n蕼\n薉\n蕸\n薎\n薖\n薍\n薝\n薂\n藆\n藀\n藃\n藂\n薵\n薽\n藇\n藄\n藋\n藈\n藅\n薱\n薶\n藒\n藫\n藱\n藙\n藡\n藚\n藗\n藲\n藬\n藘\n藣\n藑\n藰\n蘁\n藾\n蘛\n蘉\n蘌\n蘪\n蘦\n蘟\n蘣\n蘜\n蘙\n蘮\n蘡\n蘠\n蘥\n蘴\n蘳\n蘬\n虀\n蘹\n蘱\n蘻\n蘾\n虃\n虆\n虇\n虈\n虌\n虋\n虙\n虡\n虣\n虩\n虪\n虰\n虭\n虴\n蚑\n蚞\n蚇\n蚗\n蚚\n蚅\n蚥\n蚙\n蚿\n蚷\n蛂\n蛁\n蛅\n蛈\n蚹\n蚳\n蚸\n蛌\n蚻\n蛢\n蛦\n蛓\n蛣\n蛚\n蛪\n蛝\n蛫\n蛜\n蛬\n蛗\n蜄\n蛷\n蜌\n蛖\n蛵\n蜁\n蛶\n蜳\n蝫\n蜙\n蝃\n蜬\n蝁\n蝆\n蜠\n蜲\n蜪\n蜭\n蜼\n蜵\n蝂\n蜦\n蜧\n蜸\n蜤\n蜰\n蝖\n蝷\n蟡\n蝳\n蝔\n蝛\n蝒\n蝑\n蝞\n蝭\n蝪\n蝐\n蝝\n蝬\n蝺\n蝜\n螛\n螏\n螓\n螒\n螁\n螖\n螘\n蝹\n螇\n螑\n螝\n螜\n螚\n螪\n螰\n螹\n螼\n螮\n蟉\n蟃\n蟂\n螷\n螴\n螿\n螸\n蟞\n蟧\n蟦\n蟢\n蟟\n蟤\n蟔\n蟓\n蟭\n蟘\n螤\n蟗\n蟙\n蠁\n蟨\n蠀\n蟺\n蠉\n蠌\n蟼\n蠈\n蟿\n蠗\n蠩\n蠝\n蠛\n蠠\n蠤\n蠜\n蠫\n蠬\n蠨\n蠦\n蠪\n蠥\n蠰\n蠮\n蠳\n蠸\n蠾\n蠽\n蠿\n衁\n衈\n衋\n衧\n衪\n衭\n衶\n袀\n衱\n衯\n袃\n袉\n袕\n袨\n袚\n袑\n袡\n袘\n袧\n袬\n袌\n袺\n裗\n袹\n袸\n裀\n袶\n袽\n袲\n裋\n裍\n裞\n裚\n裷\n裧\n裺\n裮\n裶\n裯\n裻\n褁\n褅\n褋\n褗\n褆\n褖\n褑\n褦\n褮\n褱\n褢\n褩\n褵\n褼\n褾\n襒\n褷\n襂\n褽\n襓\n襋\n襆\n襐\n襛\n襗\n襡\n襘\n襝\n襣\n襭\n襩\n襮\n襳\n襹\n襺\n覂\n覅\n覕\n覛\n覝\n覢\n覤\n覣\n覭\n覮\n覶\n觓\n觤\n觡\n觠\n觢\n觩\n觰\n觬\n觲\n觷\n觺\n觻\n觼\n觾\n訑\n訰\n訧\n訬\n訞\n詍\n訹\n詙\n詀\n詄\n詅\n訿\n誂\n詻\n誃\n誫\n誙\n誋\n諆\n誸\n諔\n諕\n誻\n諀\n諅\n諵\n諝\n諰\n諈\n謞\n謘\n謑\n謋\n謒\n謕\n謍\n謈\n謪\n謧\n謣\n謰\n謵\n譇\n謯\n謱\n謥\n謷\n謦\n譐\n譈\n譊\n譀\n譋\n譕\n譑\n譠\n譪\n譝\n譨\n譣\n譥\n譹\n譸\n譅\n譺\n譻\n譾\n讄\n讂\n讆\n讋\n讔\n讘\n讟\n谹\n谻\n谽\n谾\n豃\n豋\n豍\n豏\n豗\n豜\n豝\n豟\n豥\n豤\n豦\n豭\n豰\n豲\n豱\n豯\n豵\n豷\n豶\n豻\n豽\n貁\n貀\n貄\n貏\n貑\n貕\n貙\n貗\n貜\n貣\n貾\n賌\n賥\n賟\n賙\n賵\n賮\n贆\n贕\n贙\n赨\n赩\n赮\n赸\n趀\n趌\n趎\n趏\n趍\n趓\n趠\n趜\n趡\n趥\n趧\n趬\n趪\n趭\n趫\n趮\n趷\n趹\n跘\n跓\n跍\n跇\n跜\n跕\n跙\n跈\n跰\n跠\n跮\n跦\n跢\n跧\n跲\n跫\n踂\n跿\n踍\n踃\n踇\n踆\n跾\n踠\n踥\n踤\n踡\n踕\n踛\n踖\n踑\n踙\n踧\n踘\n踓\n踳\n踾\n踸\n踼\n蹎\n蹍\n蹓\n蹗\n蹖\n蹞\n蹥\n蹛\n蹡\n蹝\n蹔\n蹸\n蹳\n蹪\n躆\n躈\n躖\n躗\n躟\n躠\n躤\n躣\n躩\n躨\n躽\n軓\n軘\n軞\n軯\n軷\n軦\n軮\n軥\n軵\n軧\n軨\n軶\n軱\n軬\n輆\n軿\n輁\n輀\n輂\n輐\n輑\n輤\n輘\n輚\n輠\n輣\n輖\n輗\n輮\n輵\n輲\n輹\n輷\n輴\n轃\n轇\n轈\n轒\n轑\n轏\n轐\n轓\n轙\n轖\n轗\n轕\n轚\n轞\n轛\n轠\n辴\n迉\n迒\n迋\n迍\n迖\n迣\n迡\n迾\n迿\n逜\n逿\n遝\n遳\n遰\n遻\n邆\n邅\n遾\n邍\n邔\n邟\n邥\n邞\n邧\n郱\n郕\n郖\n郠\n郙\n郣\n郥\n郘\n郰\n郲\n郔\n鄬\n郼\n鄈\n郹\n郻\n鄁\n鄇\n郺\n鄐\n鄍\n鄏\n鄎\n鄟\n鄝\n鄡\n鄛\n鄨\n鄪\n鄦\n鄮\n鄵\n鄸\n鄻\n鄾\n酀\n酁\n酄\n酇\n酖\n酘\n酓\n酟\n酳\n醆\n醊\n醓\n醙\n醟\n醥\n醧\n醰\n醱\n醷\n醲\n醳\n醹\n醽\n釂\n釃\n釢\n釱\n釳\n釸\n鈚\n鈌\n鈒\n釽\n鈆\n鉒\n鉠\n鉯\n鈶\n鉼\n銤\n銛\n銔\n鉹\n銗\n鋄\n鋀\n鋟\n鋘\n鋩\n鋝\n鋂\n鋊\n錧\n錼\n錭\n錎\n鋋\n鎡\n鎃\n鎯\n鍖\n鍜\n鍐\n鍭\n鍌\n鎒\n鎷\n鎝\n鎉\n鎎\n鎞\n鏏\n鏂\n鏚\n鏬\n鏙\n鐋\n鐏\n鏾\n鐕\n鐨\n鐍\n鐀\n鐎\n鐖\n鐻\n鐶\n鑐\n鑋\n鑕\n鑮\n鑯\n钂\n钀\n钁\n钃\n镺\n镻\n镼\n镽\n閈\n閍\n閺\n閵\n闀\n闉\n闅\n閷\n闒\n闑\n闚\n闛\n闠\n闟\n闤\n阞\n阢\n阤\n阠\n阰\n阹\n阸\n阺\n陏\n陓\n陊\n陼\n陭\n陫\n隇\n陾\n隉\n隒\n隓\n隞\n隤\n隿\n雂\n雈\n雓\n雔\n雗\n雚\n雟\n雘\n雺\n雽\n雿\n霂\n霋\n霒\n霐\n霠\n霣\n霢\n霩\n霫\n霬\n霮\n霵\n霿\n靆\n靃\n靪\n靮\n靷\n靲\n靾\n鞃\n鞀\n鞂\n靻\n鞊\n鞎\n鞈\n鞙\n鞗\n鞚\n鞜\n鞤\n鞪\n鞷\n鞶\n鞹\n鞻\n鞿\n韄\n韅\n韇\n韎\n韐\n韏\n韕\n韔\n韗\n韝\n韟\n韣\n韥\n韰\n韱\n韹\n韽\n頄\n頖\n頞\n頝\n頩\n頨\n頯\n頲\n顁\n顄\n顊\n顉\n顅\n顐\n顑\n顜\n顝\n顠\n顣\n顟\n顤\n顪\n顩\n顲\n颬\n颲\n颸\n颽\n颻\n颾\n飁\n飂\n飉\n飋\n飌\n飣\n飶\n餂\n餀\n飺\n餔\n餖\n餕\n餤\n餟\n餥\n餫\n餪\n餲\n餯\n餭\n餱\n餰\n饁\n饇\n饐\n饎\n饙\n饘\n饛\n饡\n馣\n馲\n馰\n馵\n馻\n馺\n駂\n馽\n駜\n駍\n駏\n駎\n駖\n駮\n駬\n駥\n駤\n駣\n駩\n駺\n駴\n駷\n駹\n駶\n駻\n駽\n駾\n騃\n騉\n騑\n騊\n騇\n騚\n騕\n騥\n騝\n騛\n騢\n騠\n騧\n騞\n騜\n騵\n騲\n騴\n騱\n騬\n騪\n騩\n騹\n騽\n驆\n騺\n驓\n驔\n驈\n驉\n驖\n驞\n驠\n驦\n驨\n骭\n骫\n骹\n骿\n骴\n骾\n髇\n髊\n髆\n髍\n髐\n髟\n髧\n髬\n髳\n髶\n髺\n髾\n鬁\n髼\n鬋\n鬊\n鬎\n鬌\n鬐\n鬕\n鬗\n鬖\n鬙\n鬞\n鬠\n鬤\n鬫\n鬳\n鬵\n鬺\n鬾\n鬿\n魊\n魌\n魖\n魠\n魡\n魧\n魱\n魦\n魶\n魵\n鮅\n鮇\n魼\n魾\n魻\n鮂\n鮚\n鮞\n鮛\n鮦\n鮥\n鮤\n鮆\n鯆\n鮿\n鮵\n鯈\n鯫\n鯠\n鯞\n鯦\n鯬\n鰌\n鰋\n鰅\n鯸\n鰫\n鰝\n鰬\n鱆\n鰿\n鱄\n鱁\n鰴\n鱐\n鱍\n鱋\n鱕\n鱦\n鱢\n鱞\n鱴\n鱳\n鱹\n鳦\n鳪\n鳭\n鳱\n鳵\n鳼\n鳺\n鳿\n鳷\n鴀\n鳹\n鳻\n鴅\n鴃\n鴥\n鴠\n鴔\n鴩\n鴘\n鴢\n鴐\n鴳\n鵁\n鵧\n鴶\n鴮\n鴱\n鴸\n鵅\n鵃\n鴾\n鵀\n鴽\n鵏\n鵊\n鵛\n鵋\n鵖\n鵌\n鵗\n鵔\n鵷\n鶁\n鶊\n鶄\n鶈\n鵱\n鶀\n鵸\n鶋\n鶌\n鵽\n鵫\n鵴\n鵩\n鶅\n鵳\n鵻\n鶂\n鵹\n鶟\n鶙\n鶤\n鶝\n鶐\n鶛\n鶠\n鶔\n鶜\n鶪\n鶗\n鶢\n鶨\n鶞\n鶣\n鶖\n鶷\n鶶\n鷁\n鷇\n鷊\n鷏\n鶾\n鷅\n鷃\n鶵\n鷈\n鶱\n鶭\n鷛\n鷒\n鷞\n鷋\n鷐\n鷜\n鷑\n鷩\n鷘\n鷖\n鷵\n鷕\n鷻\n鷷\n鷣\n鷤\n鷶\n鷡\n鷮\n鷢\n鸂\n鷾\n鸇\n鸃\n鸆\n鸅\n鸀\n鸁\n鸉\n鷿\n鷽\n鸄\n鸋\n鸍\n鸏\n鸒\n鸔\n鸓\n鸗\n鸙\n鹺\n麃\n麆\n麉\n麎\n麌\n麔\n麙\n麛\n麚\n麜\n麠\n麡\n麧\n麮\n麰\n麶\n麷\n黀\n黂\n黈\n黓\n黕\n黖\n黚\n黤\n黫\n黮\n黭\n黰\n黳\n黵\n黺\n鼁\n鼀\n鼆\n鼊\n鼏\n鼖\n鼛\n鼘\n鼜\n鼤\n鼣\n鼥\n鼪\n鼨\n鼭\n鼰\n鼮\n鼵\n鼳\n鼲\n鼸\n鼶\n齀\n齂\n齃\n齌\n齍\n齎\n齖\n齗\n齘\n齛\n齠\n齞\n齝\n齥\n齤\n齫\n齱\n齰\n齮\n齯\n齴\n齵\n齸\n齻\n齺\n齹\n齾\n龒\n龤\n堔\n礂\n蒏\n蒆\n兙\n兛\n兞\n兝\n兡\n兣\n嗧\n瓩\n忼\n擡\n氊\n穇\n擧\n譌\n!\n\"\n#\n$\n%\n&\n'\n(\n)\n*\n+\n,\n-\n.\n/\n0\n1\n2\n3\n4\n5\n6\n7\n8\n9\n:\n;\n<\n=\n>\n?\nA\nB\nC\nD\nE\nF\nG\nH\nI\nJ\nK\nL\nM\nN\nO\nP\nQ\nR\nS\nT\nU\nV\nW\nX\nY\nZ\n[\n]\n_\n`\na\nb\nc\nd\ne\nf\ng\nh\ni\nj\nk\nl\nm\nn\no\np\nq\nr\ns\nt\nu\nv\nw\nx\ny\nz\n©\n°\n²\n´\n½\nÁ\nÄ\nÅ\nÇ\nÈ\nÉ\nÍ\nÓ\nÖ\n×\nÜ\nß\nà\ná\nâ\nã\nä\nå\næ\nç\nè\né\nê\në\ní\nð\nñ\nò\nó\nô\nõ\nö\nø\nú\nû\nü\ný\nā\nă\ną\nć\nČ\nč\nđ\nē\nė\nę\nğ\nī\nı\nŁ\nł\nń\nň\nō\nř\nŞ\nş\nŠ\nš\nţ\nū\nż\nŽ\nž\nȘ\nș\nț\nΔ\nα\nλ\nμ\nφ\nГ\nО\nа\nв\nл\nо\nр\nс\nт\nя\nồ\n—\n―\n’\n“\n”\n…\n℃\n→\n∇\n−\n■\n☆\n、\n。\n々\n〆\n〈\n〉\n「\n」\n『\n』\n〔\n〕\n〜\n！\n＃\n％\n＆\n（\n）\n＋\n，\n－\n．\n／\n０\n１\n２\n３\n４\n５\n６\n７\n８\n９\n：\n；\n＝\n？\n＠\nＡ\nＢ\nＣ\nＤ\nＥ\nＦ\nＧ\nＨ\nＩ\nＪ\nＫ\nＬ\nＭ\nＮ\nＯ\nＰ\nＲ\nＳ\nＴ\nＵ\nＶ\nＷ\nＸ\nＺ\nａ\nｂ\nｃ\nｄ\nｅ\nｆ\nｇ\nｈ\nｉ\nｊ\nｋ\nｌ\nｍ\nｎ\nｏ\nｐ\nｑ\nｒ\nｓ\nｔ\nｕ\nｖ\nｗ\nｘ\nｙ\nｚ\n～\n･\nǎ\nǒ\ně\nǐ\nì\nǔ\nù\nǖ\nǘ\nǚ\nǜ\n【\n】\n《\n》\n‥\n{\n}\n\\\n|\n@\n^\n~\n÷\n∕\n∙\n⋅\n·\n⊕\n⊖\n⊗\n⊘\n⊙\n±\n∓\n∩\n∪\n□\n⊎\n⊓\n⊔\n≠\n≈\n≡\n≤\n≥\n≪\n≫\n≲\n≳\n≶\n≷\n≺\n≻\n≼\n≽\n∈\n∉\n⊂\n⊃\n⊆\n⊇\n⊄\n⊅\n∅\n∖\n∁\n∆\n∧\n∨\n¬\n⊻\n⊼\n⊽\n←\n↔\n⇒\n⇐\n⇔\n∀\n∃\n∄\n∴\n∵\n∝\n∞\n⊥\n∟\n∠\n∡\n∢\n′\n″\n∥\n⊾\n⊿\n∂\n∫\n∬\n∭\n∮\n∯\n∰\n∑\n∏\n√\n∛\n∜\n∱\n∲\n∳\n∶\n∷\n∼\n®\n≄\n≅\n≃\n≦\n≧\n⊈\n⊉\n⊢\n⊤\n⊨\n⊧\n℉\nΩ\n℧\nÅ\n⌀\nℏ\n⅀\n⍺\n⍵\n¢\n€\n£\n¥\n￥\n₿\n↑\n↓\n↕\n↖\n↗\n↘\n↙\n↺\n↻\n↼\n↽\n↾\n↿\n⇀\n⇁\n⇂\n⇃\n⇋\n⇌\nª\nº\n⁰\n¹\n³\n⁴\n⁵\n⁶\n⁷\n⁸\n⁹\n⁺\n⁻\n⁼\n⁽\n⁾\nⁿ\n₀\n₁\n₂\n₃\n₄\n₅\n₆\n₇\n₈\n₉\n₊\n₋\n₌\n₍\n₎\nⅠ\nⅡ\nⅢ\nⅣ\nⅤ\nⅥ\nⅦ\nⅧ\nⅨ\nⅩ\nⅪ\nⅫ\nⅰ\nⅱ\nⅲ\nⅳ\nⅴ\nⅵ\nⅶ\nⅷ\nⅸ\nⅹ\nⅺ\nⅻ\n☰\n☱\n☲\n☳\n☴\n☵\n☶\n☷\n♀\n♂\n♳\n♴\n♵\n♶\n♷\n♸\n♹\n♺\n♩\n♪\n♫\n♬\n⚪\n⚫\n⚬\n✶\n✷\n✸\n➀\n➁\n➂\n➃\n➄\n➅\n➆\n➇\n➈\n➉\n➊\n➋\n➌\n➍\n➎\n➏\n➐\n➑\n➒\n➓\n⏀\n⏁\n⏂\n⏃\n⏄\n⏅\n⏆\n⏇\n⏈\n⏉\n⏊\n⏋\n⏌\n⏚\n⏴\n⏵\n⏶\n⏷\n⏸\n⏹\n⏺\n⏻\n⏼\nΑ\nΒ\nΓ\nΕ\nΖ\nΗ\nΘ\nΙ\nΚ\nΛ\nΜ\nΝ\nΞ\nΟ\nΠ\nΡ\nΣ\nΤ\nΥ\nΦ\nΧ\nΨ\nβ\nγ\nδ\nε\nζ\nη\nθ\nι\nκ\nν\nξ\nο\nπ\nρ\nσ\nτ\nυ\nχ\nψ\nω\nϐ\nϑ\nϒ\nϕ\n█\nϖ\nϰ\nϱ\nϴ\nϵ\nϝ\nϞ\nϟ\nϠ\nϡ\nϢ\nϣ\nϤ\nϥ\nϦ\nϧ\nϨ\nϩ\nϪ\nϫ\nϬ\nϭ\nϮ\nϯ\n∸\n∹\n∺\n∻\n∽\n∾\n∿\n≀\n≁\n≂\n≆\n≇\n≉\n≊\n≋\n≌\n≍\n≎\n≏\n≐\n≑\n≒\n≓\n≔\n≕\n≖\n≗\n≘\n≙\n≚\n≛\n≜\n≝\n≞\n≟\n≢\n≣\n≨\n≩\n≬\n≭\n≮\n≯\n≰\n≱\n≴\n≵\n≸\n≹\n≾\n≿\n⊀\n⊁\n⊊\n⊋\n⊌\n⊍\n⊏\n⊐\n⊑\n⊒\n⊚\n⊛\n⊜\n⊝\n⊞\n⊟\n⊠\n⊡\n⊣\n⊦\n⊩\n⊪\n⊫\n⊬\n⊭\n⊮\n⊯\n⊰\n⊱\n⊲\n⊳\n⊴\n⊵\n⊶\n⊷\n⊸\n⊹\n⊺\nℎ\n℘\nℜ\nℑ\nℵ\nℶ\nℷ\nℸ\n⌬\n⌭\n⌮\n⌯\n⎔\n¤\n₠\n₡\n₢\n₣\n₤\n₥\n₦\n₧\n₨\n₩\n₪\n₫\n₭\n₮\n₯\n₰\n₱\n₲\n₳\n₴\n₵\n₶\n₷\n₸\n₹\n₺\n₻\n₼\n₽\n₾\n↚\n↛\n↜\n↝\n↞\n↟\n↠\n↡\n↢\n↣\n↤\n↥\n↦\n↧\n↨\n↩\n↪\n↫\n↬\n↭\n↮\n↯\n↰\n↱\n↲\n↳\n↴\n↵\n↶\n↷\n↸\n↹\n⇄\n⇅\n⇆\n⇇\n⇈\n⇉\n⇊\n⇍\n⇎\n⇏\n⇑\n⇓\n⇕\n⇖\n⇗\n⇘\n⇙\n⇚\n⇛\n⇜\n⇝\n⇞\n⇟\n⇠\n⇡\n⇢\n⇣\n⇤\n⇥\n⇦\n⇧\n⇨\n⇩\n⇪\n⇫\n⇬\n⇭\n⇮\n⇯\n⇰\n⇱\n⇲\n⇳\n⇴\n⇵\n⇶\n⇷\n⇸\n⇹\n⇺\n⇻\n⇼\n⇽\n⇾\n⇿\nↀ\nↁ\nↂ\n☀\n☁\n☂\n☃\n☄\n★\n☇\n☈\n☉\n☊\n☋\n☌\n☍\n☎\n☏\n☐\n☑\n☒\n☓\n☔\n☕\n☖\n☗\n☘\n☙\n☚\n☛\n☜\n☝\n☞\n☟\n☠\n☡\n☢\n☣\n☤\n☥\n☦\n☧\n☨\n☩\n☪\n☫\n☬\n☭\n☮\n☯\n☸\n☹\n☺\n☻\n☼\n☽\n☾\n☿\n♁\n♃\n♄\n♅\n♆\n♇\n♔\n♕\n♖\n♗\n♘\n♙\n♚\n♛\n♜\n♝\n♞\n♟\n♠\n♡\n♢\n♣\n♤\n♥\n♦\n♧\n♨\n♭\n♮\n♯\n♰\n♱\n♲\n♻\n♼\n♽\n♾\n⚀\n⚁\n⚂\n⚃\n⚄\n⚅\n⚆\n⚇\n⚈\n⚉\n⚊\n⚋\n⚌\n⚍\n⚎\n⚏\n⚐\n⚑\n⚒\n⚓\n⚔\n⚕\n⚖\n⚗\n⚘\n⚙\n⚚\n⚛\n⚜\n⚝\n⚞\n⚟\n⚠\n⚡\n⚢\n⚣\n⚤\n⚥\n⚦\n⚧\n⚨\n⚩\n⚭\n⚮\n⚯\n⚰\n⚱\n⚲\n⚳\n⚴\n⚵\n⚶\n⚷\n⚸\n⚹\n⚺\n⚻\n⚼\n⚿\n⛀\n⛁\n⛂\n⛃\n⛆\n⛇\n⛈\n⛉\n⛊\n⛋\n⛌\n⛍\n⛏\n⛐\n⛑\n⛒\n⛓\n⛕\n⛖\n⛗\n⛘\n⛙\n⛚\n⛛\n⛜\n⛝\n⛞\n⛠\n⛡\n⛢\n⛣\n⛤\n⛥\n⛦\n⛧\n⛨\n⛩\n⛪\n⛫\n⛬\n⛭\n⛮\n⛯\n⛶\n⛾\n⛿\n✆\n✇\n✈\n✉\n✌\n✍\n✎\n✏\n✐\n✑\n✒\n✓\n✔\n✕\n✙\n✚\n✛\n✜\n✝\n✞\n✟\n✠\n✡\n✢\n✣\n✤\n✥\n✦\n✧\n✩\n✪\n✫\n✬\n✭\n✮\n✯\n✰\n✱\n✲\n✳\n✴\n✵\n✹\n✺\n✻\n✼\n✽\n✾\n✿\n❀\n❁\n❂\n❃\n❄\n❅\n❆\n❇\n❈\n❉\n❊\n❋\n❍\n❏\n❐\n❑\n❒\n❖\n❘\n❙\n❚\n❛\n❜\n❝\n❞\n❡\n❢\n❣\n❤\n❥\n❦\n❧\n❨\n❩\n❪\n❫\n❬\n❭\n❮\n❯\n❰\n❱\n❲\n❳\n❴\n❵\n❶\n❷\n❸\n❹\n❺\n❻\n❼\n❽\n❾\n❿\n①\n②\n③\n④\n⑤\n⑥\n⑦\n⑧\n⑨\n⑩\n➔\n➕\n➖\n➗\n➘\n➙\n➚\n➛\n➜\n➝\n➞\n➟\n➠\n➡\n➢\n➣\n➤\n➥\n➦\n➧\n➨\n➩\n➪\n➫\n➬\n➭\n➮\n➯\n➰\n➱\n➲\n➳\n➴\n➵\n➶\n➷\n➸\n➹\n➺\n➻\n➼\n➽\n➾\n➿\n⌘\n⌥\n⌃\n⎋\n⌫\n⌦\n⏏\n⌤\n⌧\n⌨\n⎆\n⎇\n⎈\n⎉\n⎊\n⎌\n⎍\n⎎\n⎏\n⎐\n⎑\n⎒\n⎓\n⎕\n⎖\n⎗\n⎘\n⎙\n⎚\n⎛\n⎜\n⎝\n⎞\n⎟\n⎠\n⎡\n⎢\n⎣\n⎤\n⎥\n⎦\n⎧\n⎨\n⎩\n⎪\n⎫\n⎬\n⎭\n⎮\n⎯\n⎰\n⎱\n⎲\n⎳\n⎴\n⎵\n⎶\n⎷\n⎸\n⎹\n⎺\n⎻\n⎼\n⎽\n⎾\n⎿\n⏍\n⏎\n⏐\n⏑\n⏒\n⏓\n⏔\n⏕\n⏖\n⏗\n⏘\n⏙\n⏛\n⏜\n⏝\n⏞\n⏟\n⏠\n⏡\n⏢\n⏣\n⏤\n⏥\n⏦\n⏧\n⏨\n⏭\n⏮\n⏯\n⏱\n⏲\n▲\n▽\n◐\n⏽\n⏾\n⏿\nɐ\nɑ\nɒ\nɓ\nɔ\nɕ\nɖ\nɗ\nɘ\nə\nɚ\nɛ\nɜ\nɝ\nɞ\nɟ\nɠ\nɡ\nɢ\nɣ\nɤ\nɥ\nɦ\nɧ\nɨ\nɩ\nɪ\nɫ\nɬ\nɭ\nɮ\nɯ\nɰ\nɱ\nɲ\nɳ\nɴ\nɵ\nɶ\nɷ\nɸ\nɹ\nɺ\nɻ\nɼ\nɽ\nɾ\nɿ\nʀ\nʁ\nʂ\nʃ\nʄ\nʅ\nʆ\nʇ\nʈ\nʉ\nʊ\nʋ\nʌ\nʍ\nʎ\nʏ\nʐ\nʑ\nʒ\nʓ\nʔ\nʕ\nʖ\nʗ\nʘ\nʙ\nʚ\nʛ\nʜ\nʝ\nʞ\nʟ\nʠ\nʡ\nʢ\nʣ\nʤ\nʥ\nʦ\nʧ\nʨ\nʩ\nʪ\nʫ\nʬ\nʭ\nʮ\nʯ\n━\nƎ\nÃ\n●\n▶\n｜\n𝑢\n〖\n〗\n︽\n–\n﹥\n𝜓\n•\n∋\nƒ\n०\n✘\nЕ\n◉\n〒\n𝒱\n𝜆\n⟹\n﹪\n◊\n╆\n오\n˂\n〉\n𝝎\n▪\n△\n▁\n◼\n〇\n▷\n▬\n𝒮\n†\nₒ\n⼁\n〵\n⭐\n╳\n⟶\n으\n⬆\nẠ\n◀\n\n▫\n丄\n︾\n◥\n‖\n𝜌\nⅼ\n▼\n⁎\n﹏\n😁\n😂\n😃\n😄\n😅\n😆\n😉\n😊\n😋\n😌\n😍\n😏\n😒\n😓\n😔\n😖\n😘\n😚\n😜\n😝\n😞\n😠\n😡\n😢\n😣\n😤\n😥\n😨\n😩\n😪\n😫\n😭\n😰\n😱\n😲\n😳\n😵\n😷\n😸\n😹\n😺\n😻\n😼\n😽\n😾\n😿\n🙀\n🙅\n🙆\n🙇\n🙈\n🙉\n🙊\n🙋\n🙌\n🙍\n🙎\n🙏\n✂\n✅\n✊\n✋\n✖\n✨\n❌\n❎\n❓\n❔\n❕\n❗\n🚀\n🚃\n🚄\n🚅\n🚇\n🚉\n🚌\n🚏\n🚑\n🚒\n🚓\n🚕\n🚗\n🚙\n🚚\n🚢\n🚤\n🚥\n🚧\n🚨\n🚩\n🚪\n🚫\n🚬\n🚭\n🚲\n🚶\n🚹\n🚺\n🚻\n🚼\n🚽\n🚾\n🛀\nⓂ\n🅰\n🅱\n🅾\n🅿\n🆎\n🆑\n🆒\n🆓\n🆔\n🆕\n🆖\n🆗\n🆘\n🆙\n🆚\n🇩🇪\n🇬🇧\n🇨🇳\n🇯🇵\n🇫🇷\n🇰🇷\n🇪🇸\n🇮🇹\n🇷🇺\n🇺🇸\n🈁\nℹ\n⌚\n⌛\n⏩\n⏪\n⏫\n⏬\n⏰\n⏳\n◻\n◽\n◾\n♈\n♉\n♊\n♋\n♌\n♍\n♎\n♏\n♐\n♑\n♒\n♓\n♿\n⚽\n⚾\n⛄\n⛅\n⛎\n⛔\n⛲\n⛳\n⛵\n⛺\n⛽\n⤴\n⤵\n⬅\n⬇\n⬛\n⬜\n⭕\n〰\n〽\n㊗\n㊙\n🀄\n🃏\n🌀\n🌁\n🌂\n🌃\n🌄\n🌅\n🌆\n🌇\n🌈\n🌉\n🌊\n🌋\n🌌\n🌏\n🌑\n🌓\n🌔\n🌕\n🌙\n🌛\n🌟\n🌠\n🌰\n🌱\n🌴\n🌵\n🌷\n🌸\n🌹\n🌺\n🌻\n🌼\n🌽\n🌾\n🌿\n🍀\n🍁\n🍂\n🍃\n🍄\n🍅\n🍆\n🍇\n🍈\n🍉\n🍊\n🍌\n🍍\n🍎\n🍏\n🍑\n🍒\n🍓\n🍔\n🍕\n🍖\n🍗\n🍘\n🍙\n🍚\n🍛\n🍜\n🍝\n🍞\n🍟\n🍠\n🍡\n🍢\n🍣\n🍤\n🍥\n🍦\n🍧\n🍨\n🍩\n🍪\n🍫\n🍬\n🍭\n🍮\n🍯\n🍰\n🍱\n🍲\n🍳\n🍴\n🍵\n🍶\n🍷\n🍸\n🍹\n🍺\n🍻\n🎀\n🎁\n🎂\n🎃\n🎄\n🎅\n🎆\n🎇\n🎈\n🎉\n🎊\n🎋\n🎌\n🎍\n🎎\n🎏\n🎐\n🎑\n🎒\n🎓\n🎠\n🎡\n🎢\n🎣\n🎤\n🎥\n🎦\n🎧\n🎨\n🎩\n🎪\n🎫\n🎬\n🎭\n🎮\n🎯\n🎰\n🎱\n🎲\n🎳\n🎴\n🎵\n🎶\n🎷\n🎸\n🎹\n🎺\n🎻\n🎼\n🎽\n🎾\n🎿\n🏀\n🏁\n🏂\n🏃\n🏄\n🏆\n🏈\n🏊\n🏠\n🏡\n🏢\n🏣\n🏥\n🏦\n🏧\n🏨\n🏩\n🏪\n🏫\n🏬\n🏭\n🏮\n🏯\n🏰\n🐌\n🐍\n🐎\n🐑\n🐒\n🐔\n🐗\n🐘\n🐙\n🐚\n🐛\n🐜\n🐝\n🐞\n🐟\n🐠\n🐡\n🐢\n🐣\n🐤\n🐥\n🐦\n🐧\n🐨\n🐩\n🐫\n🐬\n🐭\n🐮\n🐯\n🐰\n🐱\n🐲\n🐳\n🐴\n🐵\n🐶\n🐷\n🐸\n🐹\n🐺\n🐻\n🐼\n🐽\n🐾\n👀\n👂\n👃\n👄\n👅\n👆\n👇\n👈\n👉\n👊\n👋\n👌\n👍\n👎\n👏\n👐\n👑\n👒\n👓\n👔\n👕\n👖\n👗\n👘\n👙\n👚\n👛\n👜\n👝\n👞\n👟\n👠\n👡\n👢\n👣\n👤\n👦\n👧\n👨\n👩\n👪\n👫\n👮\n👯\n👰\n👱\n👲\n👳\n👴\n👵\n👶\n👷\n👸\n👹\n👺\n👻\n👼\n👽\n👾\n👿\n💀\n💁\n💂\n💃\n💄\n💅\n💆\n💇\n💈\n💉\n💊\n💋\n💌\n💍\n💎\n💏\n💐\n💑\n💒\n💓\n💔\n💕\n💖\n💗\n💘\n💙\n💚\n💛\n💜\n💝\n💞\n💟\n💠\n💡\n💢\n💣\n💤\n💥\n💦\n💧\n💨\n💩\n💪\n💫\n💬\n💮\n💯\n💰\n💲\n💳\n💴\n💵\n💸\n💹\n💺\n💻\n💼\n💽\n💾\n💿\n📀\n📁\n📂\n📃\n📄\n📅\n📆\n📇\n📈\n📉\n📊\n📋\n📌\n📍\n📎\n📏\n📐\n📑\n📒\n📓\n📔\n📕\n📖\n📗\n📘\n📙\n📚\n📛\n📜\n📝\n📞\n📟\n📠\n📡\n📢\n📣\n📤\n📥\n📦\n📧\n📨\n📩\n📪\n📫\n📮\n📰\n📱\n📲\n📳\n📴\n📶\n📷\n📹\n📺\n📻\n📼\n🔃\n🔊\n🔋\n🔌\n🔍\n🔎\n🔏\n🔐\n🔑\n🔒\n🔓\n🔔\n🔖\n🔗\n🔘\n🔙\n🔚\n🔛\n🔜\n🔝\n🔞\n🔟\n🔠\n🔡\n🔢\n🔣\n🔤\n🔥\n🔦\n🔧\n🔨\n🔩\n🔪\n🔫\n🔮\n🔯\n🔰\n🔱\n🔲\n🔳\n🔴\n🔵\n🔶\n🔷\n🔸\n🔹\n🔺\n🔻\n🔼\n🔽\n🕐\n🕑\n🕒\n🕓\n🕔\n🕕\n🕖\n🕗\n🕘\n🕙\n🕚\n🕛\n🗻\n🗼\n🗽\n🗾\n🗿\n😀\n😇\n😈\n😎\n😐\n😑\n😕\n😗\n😙\n😛\n😟\n😦\n😧\n😬\n😮\n😯\n😴\n😶\n🚁\n🚂\n🚆\n🚈\n🚊\n🚍\n🚎\n🚐\n🚔\n🚖\n🚘\n🚛\n🚜\n🚝\n🚞\n🚟\n🚠\n🚡\n🚣\n🚦\n🚮\n🚯\n🚰\n🚱\n🚳\n🚴\n🚵\n🚷\n🚸\n🚿\n🛁\n🛂\n🛃\n🛄\n🛅\n🌍\n🌎\n🌐\n🌒\n🌖\n🌗\n🌘\n🌚\n🌜\n🌝\n🌞\n🌲\n🌳\n🍋\n🍐\n🍼\n🏇\n🏉\n🏤\n🐀\n🐁\n🐂\n🐃\n🐄\n🐅\n🐆\n🐇\n🐈\n🐉\n🐊\n🐋\n🐏\n🐐\n🐓\n🐕\n🐖\n🐪\n👥\n👬\n👭\n💭\n💶\n💷\n📬\n📭\n📯\n📵\n🔀\n🔁\n🔂\n🔄\n🔅\n🔆\n🔇\n🔉\n🔕\n🔬\n🔭\n🕜\n🕝\n🕞\n🕟\n🕠\n🕡\n🕢\n🕣\n🕤\n🕥\n🕦\n🕧".split('\n');
+  if (typeof module !== 'undefined' && module.exports) module.exports = d;
+  else root.PaddleDict = d;
+})(typeof self !== 'undefined' ? self : this);
+
+/* ---- paddle.js ---- */
+/* PaddleOCR(PP-OCRv5 mobile)瀏覽器版:onnxruntime-web(WASM)執行官方 ONNX 模型,照片不離開裝置。
+ * 流程:文字偵測(DB)→ 取出每一行的旋轉外框 → 轉正裁切 → 文字辨識(CTC)。
+ * 一個模型同時認得繁中、簡中、英文、日文;除了文字,也回傳每行的位置、字高與可信度,
+ * 供欄位判斷(姓名通常字最大)與「在照片上標出來」使用。
+ * boxesFromMap / decodeCtc / groupRows 是純函式,Node 測試共用。 */
+(function (root) {
+  'use strict';
+  const HF = 'https://huggingface.co/PaddlePaddle/';
+  // 版本釘死:模型以 commit、執行環境以版本號指定
+  const ASSETS = {
+    ort: 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.23.2/dist/',
+    det: { url: HF + 'PP-OCRv5_mobile_det_onnx/resolve/e6f4fa85f00e168c862bc462aebca69eef9b3d3d/inference.onnx', bytes: 4826518 },
+    rec: { url: HF + 'PP-OCRv5_mobile_rec_onnx/resolve/ed152b8b495f84de93cda5709d768548a9127622/inference.onnx', bytes: 16534782 },
+  };
+  const CACHE = 'card-ocr-models-v1';
+
+  /* ---------- 純函式 ---------- */
+  function convexHull(pts) {
+    pts = pts.slice().sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+    const cross = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+    const half = list => {
+      const h = [];
+      for (const p of list) { while (h.length > 1 && cross(h[h.length - 2], h[h.length - 1], p) <= 0) h.pop(); h.push(p); }
+      h.pop();
+      return h;
+    };
+    return half(pts).concat(half(pts.reverse()));
+  }
+
+  /** 最小面積外接矩形 → {cx, cy, w, h, angle(弧度,寬邊方向,-45°..45° 以水平為主)} */
+  function minAreaRect(pts) {
+    const hull = pts.length > 2 ? convexHull(pts) : pts;
+    let best = null;
+    for (let i = 0; i < hull.length; i++) {
+      const a = hull[i], b = hull[(i + 1) % hull.length];
+      const t = Math.atan2(b[1] - a[1], b[0] - a[0]), c = Math.cos(t), s = Math.sin(t);
+      let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+      for (const p of hull) {
+        const u = p[0] * c + p[1] * s, v = -p[0] * s + p[1] * c;
+        if (u < x0) x0 = u; if (u > x1) x1 = u; if (v < y0) y0 = v; if (v > y1) y1 = v;
+      }
+      const area = (x1 - x0) * (y1 - y0);
+      if (!best || area < best.area) {
+        const u = (x0 + x1) / 2, v = (y0 + y1) / 2;
+        best = { area, w: x1 - x0, h: y1 - y0, angle: t, cx: u * c - v * s, cy: u * s + v * c };
+      }
+    }
+    if (!best) return null;
+    let { w, h, angle } = best;
+    while (angle > Math.PI / 4) { angle -= Math.PI / 2; [w, h] = [h, w]; }
+    while (angle <= -Math.PI / 4) { angle += Math.PI / 2; [w, h] = [h, w]; }
+    return { cx: best.cx, cy: best.cy, w, h, angle };
+  }
+
+  /** DB 後處理:機率圖 → 文字行外框(原圖座標)。sx、sy 是機率圖到原圖的倍率 */
+  function boxesFromMap(prob, W, H, sx = 1, sy = 1, { thresh = 0.3, boxThresh = 0.5, unclip = 1.6, minSize = 3 } = {}) {
+    const seen = new Uint8Array(W * H), stack = new Int32Array(W * H), out = [];
+    for (let s = 0; s < prob.length; s++) {
+      if (seen[s] || prob[s] <= thresh) continue;
+      let top = 0, sum = 0, n = 0;
+      const rowMin = new Map(), rowMax = new Map();
+      stack[top++] = s; seen[s] = 1;
+      while (top) {
+        const p = stack[--top], x = p % W, y = (p / W) | 0;
+        sum += prob[p]; n++;
+        if (!rowMin.has(y) || x < rowMin.get(y)) rowMin.set(y, x);
+        if (!rowMax.has(y) || x > rowMax.get(y)) rowMax.set(y, x);
+        for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+          const xx = x + dx, yy = y + dy;
+          if (xx < 0 || yy < 0 || xx >= W || yy >= H) continue;
+          const q = yy * W + xx;
+          if (!seen[q] && prob[q] > thresh) { seen[q] = 1; stack[top++] = q; }
+        }
+      }
+      if (n < 12 || sum / n < boxThresh) continue;
+      const pts = [];
+      for (const [y, x] of rowMin) { pts.push([x, y], [x, y + 1]); }
+      for (const [y, x] of rowMax) { pts.push([x + 1, y], [x + 1, y + 1]); }
+      const r = minAreaRect(pts);
+      if (!r || Math.min(r.w, r.h) < minSize) continue;
+      const d = r.w * r.h * unclip / (2 * (r.w + r.h));
+      // 在原圖座標重算(sx≈sy,差異極小)
+      out.push({ cx: r.cx * sx, cy: r.cy * sy, w: (r.w + 2 * d) * sx, h: (r.h + 2 * d) * sy, angle: r.angle, score: sum / n });
+    }
+    return out;
+  }
+
+  /** CTC 解碼 → {text, conf, chars:[每字可信度]};logits 為 T×C 的機率 */
+  function decodeCtc(data, T, C, dict) {
+    let text = '', prev = 0;
+    const chars = [];
+    for (let t = 0; t < T; t++) {
+      let k = 0, v = -Infinity;
+      for (let c = 0, o = t * C; c < C; c++) if (data[o + c] > v) { v = data[o + c]; k = c; }
+      if (k && k !== prev) {
+        const ch = k - 1 < dict.length ? dict[k - 1] : ' ';
+        text += ch; chars.push(v);
+      }
+      prev = k;
+    }
+    return { text, conf: chars.length ? chars.reduce((a, b) => a + b, 0) / chars.length : 0, chars };
+  }
+
+  const corners = b => {
+    const c = Math.cos(b.angle), s = Math.sin(b.angle), dx = b.w / 2, dy = b.h / 2;
+    return [[-dx, -dy], [dx, -dy], [dx, dy], [-dx, dy]].map(([x, y]) => [b.cx + x * c - y * s, b.cy + x * s + y * c]);
+  };
+
+  const LABEL_ONLY = /^(手\s*機|行動(電話)?|電\s*話|傳\s*真|地\s*址|公司地址|信\s*箱|網\s*址|統一編號|統編|分\s*機|e-?mail|mobile|cell|tel|phone|fax|add(ress)?|web(site)?|line(\s*id)?|[tmfeao])\s*[:.]?$/i;
+
+  /** 同一列上被拆開的片段接回來:字距小的直接相連;單獨的標籤(「電話」)接右邊最近的內容 */
+  function groupRows(lines) {
+    const used = new Set(), out = [];
+    const sorted = lines.slice().sort((a, b) => (a.cx - a.w / 2) - (b.cx - b.w / 2));
+    const sameRow = (a, b) => Math.abs(a.cy + Math.tan(a.angle) * (b.cx - a.cx) - b.cy) < Math.min(a.h, b.h) * 0.45 && Math.max(a.h, b.h) / Math.min(a.h, b.h) < 1.5;
+    for (const l of sorted) {
+      if (used.has(l)) continue;
+      used.add(l);
+      const parts = [l];
+      for (;;) {
+        const last = parts[parts.length - 1], right = last.cx + last.w / 2;
+        let next = null, gap = Infinity;
+        for (const m of sorted) {
+          if (used.has(m) || !sameRow(last, m)) continue;
+          const g = m.cx - m.w / 2 - right;
+          if (g > -last.h * 0.8 && g < gap) { gap = g; next = m; }
+        }
+        const isLabel = parts.length === 1 && LABEL_ONLY.test(last.text.trim());
+        if (!next || gap > (isLabel ? last.h * 8 : last.h * 0.55)) break;
+        used.add(next); parts.push(next);
+      }
+      if (parts.length === 1) { out.push(l); continue; }
+      const x0 = Math.min(...parts.map(p => p.cx - p.w / 2)), x1 = Math.max(...parts.map(p => p.cx + p.w / 2));
+      const n = parts.reduce((s, p) => s + p.text.length, 0) || 1;
+      out.push({ text: parts.map(p => p.text.trim()).join(' '), conf: parts.reduce((s, p) => s + p.conf * p.text.length, 0) / n, low: Math.min(...parts.map(p => p.low ?? p.conf)), cx: (x0 + x1) / 2,
+        cy: parts.reduce((s, p) => s + p.cy, 0) / parts.length, w: x1 - x0, h: Math.max(...parts.map(p => p.h)), angle: l.angle });
+    }
+    return out.sort((a, b) => Math.abs(a.cy - b.cy) > Math.min(a.h, b.h) * 0.5 ? a.cy - b.cy : a.cx - b.cx);
+  }
+
+  /* ---------- 載入 ---------- */
+  let ready = null;
+  function script(src) {
+    return new Promise((res, rej) => {
+      const s = document.createElement('script');
+      s.src = src; s.crossOrigin = 'anonymous'; s.onload = res; s.onerror = () => { s.remove(); rej(new Error('無法下載辨識引擎,請確認網路連線')); };
+      document.head.appendChild(s);
+    });
+  }
+  /** 下載並快取(Cache API):第二次起不需要網路 */
+  async function fetchCached(url, bytes, onBytes) {
+    let cache = null;
+    try { cache = await caches.open(CACHE); const hit = await cache.match(url); if (hit) { const b = await hit.arrayBuffer(); if (!bytes || b.byteLength === bytes) { onBytes(b.byteLength); return b; } await cache.delete(url); } } catch (e) { cache = null; }
+    const res = await fetch(url).catch(() => null);
+    if (!res || !res.ok) throw new Error('無法下載辨識模型,請確認網路連線');
+    const chunks = []; let got = 0;
+    const rd = res.body.getReader();
+    for (;;) { const { done, value } = await rd.read(); if (done) break; chunks.push(value); got += value.length; onBytes(got); }
+    if (bytes && got !== bytes) throw new Error('辨識模型下載不完整,請再試一次');
+    const buf = await new Blob(chunks).arrayBuffer();
+    if (cache) try { await cache.put(url, new Response(buf)); } catch (e) { /* 空間不足就不快取 */ }
+    return buf;
+  }
+
+  function load(onProgress) {
+    if (ready) return ready;
+    ready = (async () => {
+      const wasmUrl = ASSETS.ort + 'ort-wasm-simd-threaded.wasm', wasmBytes = 11905541;
+      const total = ASSETS.det.bytes + ASSETS.rec.bytes + wasmBytes, got = [0, 0, 0];
+      const tick = i => n => { got[i] = n; const g = got[0] + got[1] + got[2]; onProgress && onProgress('download', Math.min(1, g / total), g, total); };
+      const [, wasm, det, rec] = await Promise.all([
+        root.ort ? null : script(ASSETS.ort + 'ort.wasm.min.js'),
+        fetchCached(wasmUrl, wasmBytes, tick(0)),
+        fetchCached(ASSETS.det.url, ASSETS.det.bytes, tick(1)),
+        fetchCached(ASSETS.rec.url, ASSETS.rec.bytes, tick(2)),
+      ]);
+      onProgress && onProgress('init', null);
+      const ort = root.ort;
+      ort.env.wasm.wasmBinary = wasm;
+      ort.env.wasm.wasmPaths = ASSETS.ort;
+      ort.env.wasm.numThreads = root.crossOriginIsolated ? Math.min(4, navigator.hardwareConcurrency || 1) : 1;
+      ort.env.logLevel = 'error';
+      const opt = { executionProviders: ['wasm'], graphOptimizationLevel: 'all' };
+      return { ort, det: await ort.InferenceSession.create(det, opt), rec: await ort.InferenceSession.create(rec, opt) };
+    })();
+    ready.catch(() => { ready = null; });
+    return ready;
+  }
+
+  /* ---------- 推論 ---------- */
+  function mk(w, h) { const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); return c; }
+  const g2d = c => { const g = c.getContext('2d', { willReadFrequently: true }); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; return g; };
+  /** canvas → CHW Float32(BGR,依模型的正規化) */
+  function tensorData(c, mean, std, padW) {
+    const { width: w, height: h } = c, W = Math.max(w, padW || 0), px = g2d(c).getImageData(0, 0, w, h).data, out = new Float32Array(3 * h * W);
+    for (let ch = 0; ch < 3; ch++) {
+      const src = 2 - ch, m = mean[ch], s = std[ch], o = ch * h * W;
+      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) out[o + y * W + x] = (px[(y * w + x) * 4 + src] / 255 - m) / s;
+    }
+    return { data: out, W, h };
+  }
+
+  // 推論占用主執行緒:每一步之間讓瀏覽器先把進度畫出來
+  const breathe = () => new Promise(r => setTimeout(r, 16));
+
+  async function detect(m, src, side) {
+    await breathe();
+    const k = side / Math.max(src.width, src.height);
+    const w = Math.max(32, Math.round(src.width * k / 32) * 32), h = Math.max(32, Math.round(src.height * k / 32) * 32);
+    const c = mk(w, h), g = g2d(c);
+    g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); g.drawImage(src, 0, 0, w, h);
+    const t = tensorData(c, [0.485, 0.456, 0.406], [0.229, 0.224, 0.225]);
+    const out = await m.det.run({ [m.det.inputNames[0]]: new m.ort.Tensor('float32', t.data, [1, 3, h, w]) });
+    return boxesFromMap(out[m.det.outputNames[0]].data, w, h, src.width / w, src.height / h);
+  }
+
+  /** 依外框把一行文字轉正裁下,高 48 px;turn 為額外旋轉(0 或 180) */
+  function cropLine(src, b, turn = 0) {
+    const vertical = b.h > b.w * 1.5; // 直行(側躺的字)
+    const lw = vertical ? b.h : b.w, lh = vertical ? b.w : b.h, k = 48 / lh;
+    const c = mk(Math.min(3200, Math.max(16, lw * k)), 48), g = g2d(c);
+    g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, 48);
+    g.translate(c.width / 2, 24); g.scale(k, k);
+    g.rotate(-b.angle + (vertical ? Math.PI / 2 : 0) + turn * Math.PI / 180);
+    // 縮小很多時先降採樣,避免鋸齒:瀏覽器的 high quality smoothing 已處理
+    g.translate(-b.cx, -b.cy); g.drawImage(src, 0, 0);
+    return c;
+  }
+
+  async function readLine(m, dict, c) {
+    const t = tensorData(c, [0.5, 0.5, 0.5], [0.5, 0.5, 0.5], 320);
+    const out = await m.rec.run({ [m.rec.inputNames[0]]: new m.ort.Tensor('float32', t.data, [1, 3, 48, t.W]) });
+    const o = out[m.rec.outputNames[0]];
+    return decodeCtc(o.data, o.dims[1], o.dims[2], dict);
+  }
+
+  const turnCanvas = (img, deg) => {
+    const t = deg * Math.PI / 180, s = Math.abs(Math.sin(t)), co = Math.abs(Math.cos(t));
+    const c = mk(img.width * co + img.height * s, img.width * s + img.height * co), g = g2d(c);
+    const px = g2d(img).getImageData(0, 0, 1, 1).data;
+    g.fillStyle = `rgb(${px[0]},${px[1]},${px[2]})`; g.fillRect(0, 0, c.width, c.height);
+    g.translate(c.width / 2, c.height / 2); g.rotate(t); g.drawImage(img, -img.width / 2, -img.height / 2);
+    return c;
+  };
+  /** 外框跟著影像一起轉 deg 度 */
+  const turnBoxes = (boxes, from, to, deg) => {
+    const t = deg * Math.PI / 180, c = Math.cos(t), s = Math.sin(t);
+    return boxes.map(b => {
+      const x = b.cx - from.width / 2, y = b.cy - from.height / 2;
+      let { w, h } = b, angle = b.angle + t;
+      while (angle > Math.PI / 4) { angle -= Math.PI / 2; [w, h] = [h, w]; }
+      while (angle <= -Math.PI / 4) { angle += Math.PI / 2; [w, h] = [h, w]; }
+      return { ...b, cx: x * c - y * s + to.width / 2, cy: x * s + y * c + to.height / 2, w, h, angle };
+    });
+  };
+  const bounds = boxes => {
+    const p = boxes.flatMap(corners), xs = p.map(q => q[0]), ys = p.map(q => q[1]);
+    return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
+  };
+
+  /**
+   * 辨識整張照片:先找出所有文字行,由文字行決定方向、傾斜與名片範圍(不依賴背景顏色,陰影或雜亂桌面也可靠),
+   * 裁出名片後以較高解析度再偵測一次並逐行辨識。
+   * 回傳 {lines:[{text, conf, cx, cy, w, h, angle, quad}], rotate, canvas, width, height}(座標為裁切轉正後的圖)
+   */
+  async function recognize(src, { onProgress, side = 1280, dict = root.PaddleDict, autoCrop = true } = {}) {
+    const m = await load(onProgress);
+    onProgress && onProgress('detect', 0.03);
+    let img = src, rotate = 0, boxes = await detect(m, img, side);
+    if (!boxes.length) boxes = await detect(m, img, 1920);
+    if (!boxes.length) return { lines: [], rotate: 0, canvas: src, width: src.width, height: src.height };
+    const turn = deg => { const c = turnCanvas(img, deg); boxes = turnBoxes(boxes, img, c, deg); img = c; rotate += deg; };
+    const area = f => boxes.reduce((s, b) => s + (f(b) ? Math.max(b.w, b.h) : 0), 0);
+    if (area(b => b.h > b.w * 1.5) > area(b => b.w > b.h * 1.5)) turn(90);
+    // 正放還是倒放:挑最長的幾行各讀一次
+    let up = 0, down = 0;
+    for (const b of boxes.filter(b => b.w > b.h * 2).sort((a, b) => b.w - a.w).slice(0, 4)) {
+      up += (await readLine(m, dict, cropLine(img, b))).conf; down += (await readLine(m, dict, cropLine(img, b, 180))).conf;
+      if (Math.abs(up - down) > 0.4) break;
+    }
+    if (down > up) turn(180);
+    // 以長文字行的傾斜(長度加權中位數)拉正
+    const long = boxes.filter(b => b.w > b.h * 2.5).sort((a, b) => a.angle - b.angle);
+    let half = long.reduce((s, b) => s + b.w, 0) / 2, tilt = 0;
+    for (const b of long) { half -= b.w; if (half <= 0) { tilt = b.angle * 180 / Math.PI; break; } }
+    let changed = false;
+    if (Math.abs(tilt) > 0.6) { turn(-tilt); changed = true; }
+    if (autoCrop) {
+      let [x0, y0, x1, y1] = bounds(boxes);
+      const tb = [x0, y0, x1, y1], mx = (x1 - x0) * 0.07, my = Math.max((y1 - y0) * 0.09, mx * 0.6);
+      x0 -= mx; y0 -= my; x1 += mx; y1 += my;
+      // 背景分得出來時,用名片的實際外框(要包住所有文字)
+      if (root.CardImaging) {
+        const k = Math.min(1, 480 / Math.max(img.width, img.height)), sm = mk(img.width * k, img.height * k), g = g2d(sm);
+        g.drawImage(img, 0, 0, sm.width, sm.height);
+        const c = root.CardImaging.detectCard(g.getImageData(0, 0, sm.width, sm.height).data, sm.width, sm.height), q = c.box && [c.box.x / k, c.box.y / k, (c.box.x + c.box.w) / k, (c.box.y + c.box.h) / k], e = 6 / k;
+        if (c.found && Math.abs(c.angle) < 6 && q[0] < tb[0] + e && q[1] < tb[1] + e && q[2] > tb[2] - e && q[3] > tb[3] - e) [x0, y0, x1, y1] = q;
+      }
+      x0 = Math.max(0, x0); y0 = Math.max(0, y0); x1 = Math.min(img.width, x1); y1 = Math.min(img.height, y1);
+      if ((x1 - x0) * (y1 - y0) < img.width * img.height * 0.9) {
+        const c = mk(x1 - x0, y1 - y0); g2d(c).drawImage(img, x0, y0, x1 - x0, y1 - y0, 0, 0, c.width, c.height);
+        img = c; changed = true;
+      }
+    }
+    if (changed) { const again = await detect(m, img, side); if (again.length) boxes = again; }
+    const lines = [];
+    for (let i = 0; i < boxes.length; i++) {
+      onProgress && onProgress('read', 0.2 + 0.8 * i / boxes.length);
+      if (i % 2 === 0) await breathe();
+      const b = boxes[i], r = await readLine(m, dict, cropLine(img, b)), text = r.text.replace(/　/g, ' ').trim();
+      if (!text || r.conf < 0.5) continue;
+      lines.push({ ...b, text, conf: r.conf, low: Math.min(...r.chars.filter((_, j) => [...r.text][j] !== ' ')) });
+    }
+    const rows = groupRows(lines).map(l => ({ ...l, quad: corners(l) }));
+    if (root.CardHant && root.CardHant.isTraditional(rows.map(r => r.text).join(''))) rows.forEach(r => { r.text = root.CardHant.toTrad(r.text); });
+    return { lines: rows, rotate, canvas: img, width: img.width, height: img.height };
+  }
+
+  const cached = async () => { try { const c = await caches.open(CACHE); return !!(await c.match(ASSETS.rec.url)); } catch (e) { return false; } };
+
+  const api = { load, recognize, cached, minAreaRect, boxesFromMap, decodeCtc, groupRows, ASSETS };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  else root.CardPaddle = api;
+})(typeof self !== 'undefined' ? self : this);
+
 /* ---- ocr.js ---- */
 /* 影像前處理與 OCR 引擎:
  *  - 前處理(prepare):自動找出名片、裁掉背景、拉正傾斜;辨識前放大、去陰影、深底白字反相,並以試辨識判斷 0/90/180/270 度方向。
@@ -1498,9 +1957,16 @@ body.dragging .drop{display:grid}
    * 方向(0/90/180/270)由 OCR 判斷後再更新 image。
    */
   async function prepare(file, { autoCrop = true } = {}) {
-    const bmp = await loadBitmap(file);
-    let work = fit(bmp, MAX_WORK);
+    const bmp = await loadBitmap(file), full = fit(bmp, 2600);
     if (bmp.close) bmp.close();
+    return { canvas: full, image: await toBlob(fit(full, 1600), 'image/jpeg', 0.88), rotate: 0, autoCrop, straight: false, info: {} };
+  }
+
+  /** PaddleOCR 以外的引擎用:依背景色找名片外框、裁切、拉正(PaddleOCR 由文字位置自行處理) */
+  async function straighten(prep) {
+    if (prep.straight) return prep;
+    const autoCrop = prep.autoCrop;
+    let work = prep.canvas;
     const info = { cropped: false, skew: 0 };
     if (autoCrop) {
       const a = analyze(work);
@@ -1532,7 +1998,7 @@ body.dragging .drop{display:grid}
       info.skew += skew;
     }
     const image = await toBlob(fit(work, 1600), 'image/jpeg', 0.88);
-    return { canvas: work, image, rotate: 0, info };
+    return Object.assign(prep, { canvas: work, image, info, straight: true });
   }
 
   /** OCR 用影像:放大到文字夠大、去陰影、深底白字反相 */
@@ -1576,6 +2042,7 @@ body.dragging .drop{display:grid}
   }
 
   async function tesseract(prep, { langs = 'chi_tra', onProgress } = {}) {
+    await straighten(prep);
     progressHolder.fn = onProgress;
     const worker = await getWorker(langs, progressHolder);
     // PSM 11(稀疏文字):名片常是左右分欄、大小字混排,逐塊找字比預設的單一區塊(PSM 6)準
@@ -1634,6 +2101,7 @@ body.dragging .drop{display:grid}
 看不清楚或名片上沒有的欄位填空字串,不要猜測或補造。`;
 
   async function claude(prep, { apiKey, model = 'claude-opus-5-5', onProgress } = {}) {
+    await straighten(prep);
     if (!apiKey) throw new Error('請先在「設定」輸入 Anthropic API 金鑰');
     onProgress && onProgress('載入 Claude SDK', 0.1);
     let mod;
@@ -1680,6 +2148,21 @@ body.dragging .drop{display:grid}
     return { text: out.rawText || '', fields, unmatched: out.other ? [out.other] : [], model: msg.model };
   }
 
+  /* ---------- PaddleOCR(預設引擎) ---------- */
+  async function paddle(prep, { onProgress } = {}) {
+    const r = await root.CardPaddle.recognize(prep.canvas, { onProgress, autoCrop: prep.autoCrop });
+    if (!r.lines.length) throw new Error('照片裡找不到文字,請靠近名片、對準焦距再拍一次');
+    prep.rotate = r.rotate; prep.straight = true;
+    // 字太小或整體沒把握:提醒重拍
+    const hs = r.lines.map(l => l.h).sort((a, b) => a - b), n = r.lines.reduce((s, l) => s + l.text.length, 0), avg = r.lines.reduce((s, l) => s + l.conf * l.text.length, 0) / n;
+    const poor = hs[hs.length >> 1] < 22 || avg < 0.86;
+    prep.canvas = r.canvas;
+    prep.image = await toBlob(fit(r.canvas, 1600), 'image/jpeg', 0.88);
+    const text = r.lines.map(l => l.text).join("\n");
+    const parsed = root.CardParser.parseCardText(r.lines);
+    return { text, fields: parsed.fields, unmatched: parsed.unmatched, lines: r.lines.map(l => ({ text: l.text, conf: l.conf, low: l.low, h: l.h, quad: l.quad })), size: [r.width, r.height], rotate: r.rotate, engine: 'paddle', poor };
+  }
+
   /* ---------- MiniCPM-OCR(自架伺服器,OpenAI 相容 API) ----------
    * OpenBMB 的 1.3B OCR 模型,用 llama.cpp(llama-server,可純 CPU)、Ollama 或 vLLM 在自己的電腦 / 伺服器上執行,
    * 這裡透過 /v1/chat/completions 呼叫。兩種模式:
@@ -1723,6 +2206,7 @@ body.dragging .drop{display:grid}
 
   /** MiniCPM-OCR 不判斷照片方向:結果太少(主要欄位 < 2)時,依序試 180°/90°/270°,保留欄位最多的結果 */
   async function minicpm(prep, opts = {}) {
+    await straighten(prep);
     let best = await minicpmOnce(prep.image, opts), bestRot = 0;
     if (keyFieldCount(best.fields) < 2 && prep.canvas) {
       const portrait = prep.canvas.height > prep.canvas.width * 1.15;
@@ -1802,7 +2286,7 @@ body.dragging .drop{display:grid}
     });
   }
 
-  root.CardOCR = { prepare, tesseract, claude, minicpm, minicpmPing, minicpmEndpoint, parseKie, blobToBase64, CLAUDE_FIELDS, ocrCanvas };
+  root.CardOCR = { prepare, paddle, tesseract, claude, minicpm, minicpmPing, minicpmEndpoint, parseKie, blobToBase64, CLAUDE_FIELDS, ocrCanvas };
 })(typeof self !== 'undefined' ? self : this);
 
 /* ---- camera.js ---- */
@@ -1934,12 +2418,64 @@ body.dragging .drop{display:grid}
   root.CardCamera = { supported, open, close, bind };
 })(typeof self !== 'undefined' ? self : this);
 
+/* ---- review.js ---- */
+/* 核對畫面:在名片照片上標出每行文字、顯示欄位對應的局部放大圖、點照片上的文字填入欄位。 */
+(function (root) {
+  'use strict';
+  const NS = 'http://www.w3.org/2000/svg';
+
+  /** 把辨識結果整理成可以存進名片的精簡格式 */
+  function pack(r) {
+    if (!r || !r.lines) return null;
+    return { size: r.size.map(Math.round), lines: r.lines.map(l => ({ text: l.text, conf: +l.conf.toFixed(3), low: +(l.low ?? l.conf).toFixed(3), quad: l.quad.map(p => p.map(Math.round)) })) };
+  }
+  /** 這一行有沒有把握不足的字 */
+  const doubtful = l => l.low < 0.55 || l.conf < 0.88;
+
+  /** 欄位 → 行號,以及需要人工核對的欄位 */
+  function link(ocr, fields) {
+    if (!ocr) return { map: {}, check: new Set(), unused: [] };
+    const map = root.CardParser.locate(fields, ocr.lines.map(l => l.text)), used = new Set(Object.values(map).flat());
+    return {
+      map, check: new Set(Object.keys(map).filter(k => map[k].some(i => doubtful(ocr.lines[i])))),
+      unused: ocr.lines.map((l, i) => i).filter(i => !used.has(i) && ocr.lines[i].text.replace(/[\s\W_]/g, '').length + (ocr.lines[i].text.match(/[\u3040-\u9fff]/g) || []).length > 1),
+    };
+  }
+
+  /** 在照片上疊文字框;onPick(行號) 為點選回呼 */
+  function overlay(host, ocr, onPick) {
+    const svg = document.createElementNS(NS, 'svg');
+    svg.setAttribute('viewBox', `0 0 ${ocr.size[0]} ${ocr.size[1]}`); svg.setAttribute('class', 'boxes');
+    ocr.lines.forEach((l, i) => {
+      const p = document.createElementNS(NS, 'polygon');
+      p.setAttribute('points', l.quad.map(q => q.join(',')).join(' ')); p.dataset.i = i;
+      p.setAttribute('role', 'button'); p.setAttribute('aria-label', l.text);
+      p.addEventListener('click', e => { e.stopPropagation(); onPick(i); });
+      svg.appendChild(p);
+    });
+    host.appendChild(svg);
+    return svg;
+  }
+
+  /** 一或多行的局部放大圖 */
+  function cropLines(img, ocr, idx) {
+    const pts = idx.flatMap(i => ocr.lines[i].quad), k = img.naturalWidth / ocr.size[0];
+    const xs = pts.map(p => p[0] * k), ys = pts.map(p => p[1] * k), pad = 4 * k;
+    const x = Math.max(0, Math.min(...xs) - pad), y = Math.max(0, Math.min(...ys) - pad), w = Math.min(img.naturalWidth, Math.max(...xs) + pad) - x, h = Math.min(img.naturalHeight, Math.max(...ys) + pad) - y;
+    const c = document.createElement('canvas'), z = Math.min(3, 900 / w); c.width = Math.max(1, w * z); c.height = Math.max(1, h * z); c.className = 'crop';
+    const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(img, x, y, w, h, 0, 0, c.width, c.height);
+    return c;
+  }
+
+  root.CardReview = { pack, link, overlay, cropLines, doubtful };
+})(typeof self !== 'undefined' ? self : this);
+
 /* ---- app.js ---- */
 /* 名片庫主程式:清單與快速索引、掃描流程、編輯、重複偵測、匯入匯出、設定。 */
 (function () {
   'use strict';
   const { CardIndex, groupCards, highlight, escapeHtml, parseQuery } = self.CardSearch;
-  const Store = self.CardStore, OCR = self.CardOCR, Camera = self.CardCamera;
+  const Store = self.CardStore, OCR = self.CardOCR, Camera = self.CardCamera, Review = self.CardReview;
   const $ = (s, el = document) => el.querySelector(s);
   const $$ = (s, el = document) => [...el.querySelectorAll(s)];
   const esc = escapeHtml;
@@ -1954,10 +2490,12 @@ body.dragging .drop{display:grid}
 
   /* ---------- 設定 ---------- */
   const SETTINGS_KEY = 'card-scanner-settings';
-  const settings = Object.assign({ engine: 'tesseract', langs: 'chi_tra', apiKey: '', model: 'claude-opus-5-5', mode: 'name', layout: 'auto', autoCrop: true, mcServer: '', mcModel: 'minicpm-ocr', mcKey: '', mcMode: 'text' }, (() => {
+  const settings = Object.assign({ engine: 'paddle', langs: 'chi_tra', apiKey: '', model: 'claude-opus-5-5', mode: 'name', layout: 'auto', autoCrop: true, mcServer: '', mcModel: 'minicpm-ocr', mcKey: '', mcMode: 'text' }, (() => {
     try { return JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}'); } catch (e) { return {}; }
   })());
   const saveSettings = () => { try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch (e) { /* 私密瀏覽 */ } };
+
+  if (!settings.v2) { if (settings.engine === 'tesseract') settings.engine = 'paddle'; settings.v2 = true; saveSettings(); } // 舊版預設的 Tesseract 換成新引擎
 
   /* ---------- 狀態 ---------- */
   let cards = [], index = new CardIndex([]), results = [], sel = -1;
@@ -1965,10 +2503,25 @@ body.dragging .drop{display:grid}
   const thumbs = new Map(); // id → objectURL
 
   /* ---------- 小工具 ---------- */
-  function toast(msg, ms = 2600) {
+  /** 底部訊息;action = {label, fn} 時附一顆按鈕(例如「復原」) */
+  function toast(msg, ms = 2600, action) {
     const t = $('#toast');
+    // 開著全螢幕對話框時,訊息要放進最上層才看得到
+    ($$('dialog[open]').filter(d => d.matches(':modal')).pop() || document.body).appendChild(t);
     t.textContent = msg; t.classList.add('on');
+    if (action) { const b = document.createElement('button'); b.type = 'button'; b.textContent = action.label; b.onclick = () => { t.classList.remove('on'); action.fn(); }; t.appendChild(b); }
     clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('on'), ms);
+  }
+  /** 詢問視窗:buttons = [[值, 文字, 樣式]];回傳選到的值,關閉則為 null */
+  function ask(title, body, buttons) {
+    return new Promise(res => {
+      const d = $('#dlg-ask'); let val = null;
+      $('#ask-title').textContent = title; $('#ask-body').innerHTML = body || '';
+      $('#ask-btns').replaceChildren(...buttons.map(([v, label, cls]) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn ' + (cls || ''); b.textContent = label; b.onclick = () => { val = v; d.close(); }; return b; }));
+      d.onclose = () => res(val);
+      d.onclick = e => { if (e.target === d) d.close(); };
+      d.showModal();
+    });
   }
   function download(content, name, type) {
     const blob = content instanceof Blob ? content : new Blob([content], { type });
@@ -2069,10 +2622,10 @@ body.dragging .drop{display:grid}
     renderChips();
     const main = $('#main');
     if (!cards.length) {
-      main.innerHTML = `<div class="empty"><svg class="i big"><use href="#i-card"/></svg><h2>還沒有名片</h2>
-        <p>按「掃描名片」用手機拍照,或把名片照片拖曳到這個視窗(可一次多張)。<br>辨識結果可修改後存入,之後用上方搜尋框即時查找。</p>
-        <div class="actions"><button class="btn primary" type="button" data-act="scan"><svg class="i"><use href="#i-camera"/></svg>掃描名片</button>
-        <button class="btn" type="button" data-act="demo">載入示範名片</button><button class="btn" type="button" data-act="import">匯入備份</button></div></div>`;
+      main.innerHTML = `<div class="empty"><svg class="i big"><use href="#i-card"/></svg><h2>掃描第一張名片</h2>
+        <ol class="steps"><li><b>拍照</b>把名片放進框內,或選一張照片</li><li><b>核對</b>自動填好欄位,有疑問的會標出來</li><li><b>找人</b>輸入姓名、公司或電話末幾碼</li></ol>
+        <div class="actions"><button class="btn primary desk-only" type="button" data-act="scan"><svg class="i"><use href="#i-camera"/></svg>掃描名片</button>
+        <button class="btn" type="button" data-act="demo">先看示範</button><button class="btn" type="button" data-act="import">匯入備份</button></div><p class="hint">名片只存在這台裝置,不會上傳。</p></div>`;
       $('#rail').innerHTML = ''; $('#result-info').textContent = ''; results = []; return;
     }
     const t0 = performance.now();
@@ -2080,7 +2633,8 @@ body.dragging .drop{display:grid}
     if (q) {
       const hits = filtered(index.search(q).map(r => r.card));
       groups = hits.length ? [{ key: '最相關', cards: hits }] : [];
-    } else groups = groupCards(filtered(cards), settings.mode);
+    } else if (settings.mode === 'name' && cards.length <= 12) groups = [{ key: '全部名片', cards: groupCards(filtered(cards), 'name').flatMap(g => g.cards) }].filter(g => g.cards.length); // 還不多時不分組
+    else groups = groupCards(filtered(cards), settings.mode);
     results = [];
     let html = '';
     for (const g of groups) {
@@ -2176,10 +2730,10 @@ body.dragging .drop{display:grid}
         e.preventDefault();
         sel = Math.max(0, Math.min(results.length - 1, sel + (e.key === 'ArrowDown' ? 1 : -1)));
         markSel();
-        if (isDesktop()) { clearTimeout(setupKeys.t); setupKeys.t = setTimeout(() => results[sel] && openCard(results[sel], { preview: true }), 120); } // 電腦版:右側即時預覽
+        if (isDesktop()) { clearTimeout(setupKeys.t); setupKeys.t = setTimeout(() => results[sel] && !(ed.dirty) && openCard(results[sel]), 120); } // 電腦版:右側即時預覽
       } else if (e.key === 'Enter' && sel >= 0 && results[sel]) {
         e.preventDefault();
-        if (isDesktop() && $('#dlg-edit').open && ed.card && ed.card.id === results[sel].id) $('#edit-form').elements.name.focus();
+        if (isDesktop() && $('#dlg-edit').open && ed.card && ed.card.id === results[sel].id) { setMode('edit'); $('#edit-form').elements.name.focus(); }
         else openCard(results[sel]);
       }
       else if (e.key === 'Escape' && e.target.id === 'q') { $('#q').value = ''; render(); }
@@ -2202,71 +2756,95 @@ body.dragging .drop{display:grid}
       done() { $('.bar i', el).style.width = '100%'; setTimeout(() => el.remove(), 600); },
     };
   }
-  function statusText(s) {
-    return ({ 'loading tesseract core': '載入 OCR 引擎', 'initializing tesseract': '初始化', 'loading language traineddata': '下載語言檔(第一次較久)',
-      'initializing api': '初始化', 'recognizing text': '辨識文字', 'initialized api': '準備辨識' })[s] || s || '';
+  function statusText(s, p, got, total) {
+    if (s === 'download') return got >= total ? '準備辨識引擎…' : `第一次使用,下載辨識引擎 ${(got / 1048576).toFixed(0)} / ${(total / 1048576).toFixed(0)} MB`;
+    return ({ init: '準備辨識引擎…', detect: '尋找文字…', read: '讀取文字…', 'loading tesseract core': '載入辨識引擎', 'initializing tesseract': '準備中', 'loading language traineddata': '下載語言檔(第一次較久)',
+      'initializing api': '準備中', 'recognizing text': '讀取文字…', 'initialized api': '準備中' })[s] || s || '';
   }
 
-  async function runOcr(prep, job) {
-    const onProgress = (s, p) => job && job.progress(s, p);
+  async function runOcr(prep, onProgress) {
     if (settings.engine === 'minicpm') {
       try { return await OCR.minicpm(prep, { serverUrl: settings.mcServer, model: settings.mcModel, apiKey: settings.mcKey, mode: settings.mcMode, onProgress }); }
-      catch (e) { toast('MiniCPM-OCR 辨識失敗(' + (e.message || e) + '),改用本機辨識', 5000); }
+      catch (e) { toast('MiniCPM-OCR 無法使用(' + (e.message || e) + '),改用內建辨識', 5000); }
     }
     if (settings.engine === 'claude') {
       try { return await OCR.claude(prep, { apiKey: settings.apiKey, model: settings.model, onProgress }); }
-      catch (e) { toast('Claude 辨識失敗(' + (e.message || e) + '),改用本機辨識', 4500); }
+      catch (e) { toast('Claude 無法使用(' + (e.message || e) + '),改用內建辨識', 4500); }
+    }
+    if (settings.engine !== 'tesseract') {
+      let ready = false;
+      try { await self.CardPaddle.load(onProgress); ready = true; } catch (e) { toast('內建辨識無法載入,暫時改用舊版引擎,準確度較低', 5000); }
+      if (ready) return OCR.paddle(prep, { onProgress });
     }
     return OCR.tesseract(prep, { langs: settings.langs, onProgress });
   }
+  /** 打開相機或選照片時先在背景載入引擎,拍完就能馬上辨識 */
+  const warmUp = () => { if (settings.engine === 'paddle') self.CardPaddle.load().catch(() => {}); };
+  const cardFrom = r => ({ ...r.fields, rawText: r.text, source: r.engine || settings.engine, ocr: Review.pack(r) });
 
   async function scanFiles(files) {
     files = [...files].filter(f => /^image\//.test(f.type));
-    if (!files.length) return;
+    if (!files.length || !await okToLeave()) return;
     if (files.length === 1) return scanOne(files[0]);
-    // 多張:逐張辨識直接建檔,標為「待確認」
+    // 多張:逐張辨識直接建檔,再一張一張核對
+    const job = jobUi(`${files.length} 張名片`), bad = [];
     let ok = 0;
-    for (const f of files) {
-      const job = jobUi(f.name || '名片');
+    for (const [i, f] of files.entries()) {
       try {
         const prep = await OCR.prepare(f, { autoCrop: settings.autoCrop });
-        const r = await runOcr(prep, job);
-        await Store.saveCard({ ...r.fields, tags: [], notes: '', rawText: r.text, needsReview: true, source: settings.engine }, prep.image);
-        ok++; job.done();
-      } catch (e) { job.fail(e.message || String(e)); }
+        const r = await runOcr(prep, (s, p, ...x) => job.progress(s === 'download' ? statusText(s, p, ...x) : `第 ${i + 1} 張辨識中`, s === 'download' ? p : (i + (p || 0)) / files.length));
+        await Store.saveCard({ ...cardFrom(r), tags: [], notes: '', needsReview: true }, prep.image);
+        ok++;
+      } catch (e) { bad.push(`${f.name || '第 ' + (i + 1) + ' 張'}:${e.message || e}`); }
     }
+    job.done();
     await refresh();
-    if (ok) { filters.review = true; render(); toast(`已建檔 ${ok} 張,請檢查「待確認」的名片`, 4000); }
+    if (bad.length) await ask(`${bad.length} 張沒有成功`, `<ul>${bad.map(b => `<li>${esc(b)}</li>`).join('')}</ul>`, [[1, '知道了', 'primary']]);
+    if (ok) { Store.persist(); nextReview(`已存入 ${ok} 張,逐張核對一下`); }
+  }
+  /** 打開下一張待確認的名片 */
+  function nextReview(msg) {
+    const c = cards.filter(c => c.needsReview).sort((a, b) => a.createdAt - b.createdAt)[0];
+    if (c) { if (msg) toast(msg, 3000); openCard(c, { force: true }); }
+    return !!c;
   }
 
-  function onProgressPrep(job) { job.progress('找出名片、拉正與裁切', null); }
+  let scanToken = 0;
   async function scanOne(file) {
-    const job = jobUi(file.name || '名片');
+    const token = ++scanToken, still = () => token === scanToken && $('#dlg-edit').open;
     let prep;
+    try { prep = await OCR.prepare(file, { autoCrop: settings.autoCrop }); }
+    catch (e) { toast('無法讀取這張照片,請換一張試試', 4000); return; }
+    openEditor({}, { image: prep.image, isNew: true, busy: true });
     try {
-      onProgressPrep(job);
-      prep = await OCR.prepare(file, { autoCrop: settings.autoCrop });
-      const r = await runOcr(prep, job);
-      job.done();
-      openEditor({ ...r.fields, rawText: r.text, source: settings.engine }, { image: prep.image, isNew: true, ocr: r });
+      const r = await runOcr(prep, (s, p, ...x) => still() && busy(statusText(s, p, ...x), p));
+      if (still()) openEditor(cardFrom(r), { image: prep.image, isNew: true, ocr: r });
     } catch (e) {
-      job.fail(e.message || String(e));
-      if (prep) openEditor({}, { image: prep.image, isNew: true, error: '辨識失敗:' + (e.message || e) + '。可手動輸入,或到設定切換 OCR 引擎。' });
+      if (still()) openEditor({}, { image: prep.image, isNew: true, error: e.message || String(e) });
     }
   }
-
-  /* ---------- 編輯 ---------- */
-  const ed = { card: null, image: null, imageChanged: false, isNew: false, url: null, dirty: false, switching: false };
-
-  /** 編輯窗格有未儲存的修改時,換卡片前先確認 */
-  function okToLeave() {
-    return !($('#dlg-edit').open && ed.dirty) || confirm('這張名片有尚未儲存的修改,要放棄修改嗎?');
+  function busy(text, p) {
+    const n = $('#edit-notice');
+    if (!$('.busybar', n)) n.innerHTML = '<div class="busybar"><span></span><div class="bar"><i></i></div></div>';
+    $('span', n).textContent = text;
+    $('.bar', n).classList.toggle('busy', p == null);
+    if (p != null) $('.bar i', n).style.width = Math.round(p * 100) + '%';
   }
-  async function openCard(card, { preview } = {}) {
-    if (ed.card && ed.card.id === card.id && $('#dlg-edit').open && !ed.isNew) return;
-    if (!okToLeave()) return;
+
+  /* ---------- 名片內容:檢視 / 編輯 ---------- */
+  const ed = { card: null, image: null, imageChanged: false, isNew: false, url: null, dirty: false, switching: false, mode: 'view', shown: new Set(), focus: null };
+  const ALWAYS = ['name', 'title', 'company', 'mobile', 'email', 'tags', 'notes']; // 一定顯示;其他欄位有內容才顯示
+
+  /** 編輯窗格有未儲存的修改時,離開前先確認 */
+  async function okToLeave() {
+    if (!($('#dlg-edit').open && ed.dirty)) return true;
+    return await ask(ed.isNew ? '這張名片還沒儲存' : '修改還沒儲存', '', [[true, '放棄', 'danger'], [null, '繼續編輯', 'primary']]) === true;
+  }
+  async function openCard(card, { force } = {}) {
+    if (!force && ed.card && ed.card.id === card.id && $('#dlg-edit').open && !ed.isNew) return;
+    if (!force && !await okToLeave()) return;
     const image = card.hasImage ? await Store.getImage(card.id).catch(() => null) : null;
-    openEditor(card, { image, isNew: false, preview });
+    openEditor(card, { image, isNew: false });
   }
   function showEditor() {
     const dlg = $('#dlg-edit');
@@ -2280,9 +2858,9 @@ body.dragging .drop{display:grid}
     }
     markOpen();
   }
-  function closeEditor() {
-    if (!okToLeave()) return;
-    ed.dirty = false;
+  async function closeEditor() {
+    if (!await okToLeave()) return;
+    ed.dirty = false; scanToken++;
     $('#dlg-edit').close();
   }
   function markOpen() {
@@ -2291,54 +2869,126 @@ body.dragging .drop{display:grid}
     const el = $(`.card[data-id="${CSS.escape(ed.card.id)}"]`);
     if (el) el.classList.add('open');
   }
+  function setMode(mode) {
+    ed.mode = mode;
+    const d = $('#dlg-edit'); d.classList.toggle('is-view', mode === 'view'); d.classList.toggle('is-edit', mode === 'edit');
+    $('.dlg-body', d).scrollTop = 0;
+  }
+  const waiting = () => cards.filter(c => c.needsReview && (!ed.card || c.id !== ed.card.id)).length;
 
-  function openEditor(card, { image, isNew, ocr, error, preview } = {}) {
-    ed.card = { ...card }; ed.image = image || null; ed.imageChanged = isNew && !!image; ed.isNew = !!isNew; ed.dirty = !!isNew;
+  function openEditor(card, { image, isNew, ocr, error, busy: isBusy } = {}) {
+    ed.card = { ...card }; ed.image = image || null; ed.imageChanged = isNew && !!image; ed.isNew = !!isNew; ed.dirty = !!isNew && !isBusy; ed.focus = null;
     const form = $('#edit-form');
+    ed.shown = new Set(ALWAYS);
     for (const k of EDIT_FIELDS) {
-      const el = form.elements[k];
-      el.value = k === 'tags' ? (card.tags || []).join(', ') : card[k] || '';
-      el.classList.toggle('ocr-hit', !!(ocr && ocr.fields[k]));
+      const v = k === 'tags' ? (card.tags || []).join(', ') : card[k] || '';
+      form.elements[k].value = v; if (v) ed.shown.add(k);
     }
-    $('#edit-title').textContent = isNew ? '新增名片' : card.name || card.company || '名片';
-    $('#edit-delete').hidden = isNew;
+    $('#edit-title').textContent = isBusy ? '辨識中' : isNew ? (ocr ? '核對名片' : '新增名片') : card.needsReview ? '核對名片' : card.name || card.company || '名片';
     setFav(!!card.favorite);
-    let notice = '';
-    if (error) notice = `<div class="notice">${esc(error)}</div>`;
-    else if (ocr) {
-      const n = Object.keys(ocr.fields).length;
-      notice = `<div class="notice ok">已辨識出 ${n} 個欄位(綠底),請核對後儲存。${ocr.unmatched && ocr.unmatched.length ? '未歸類的文字:' + esc(ocr.unmatched.join(' | ')) : ''}</div>`;
-    } else if (card.needsReview) notice = '<div class="notice">這張是批次建檔的名片,請核對欄位後按「儲存」。</div>';
-    if (!isNew && card.updatedAt) notice += `<div class="hint" style="margin-bottom:8px">建檔 ${new Date(card.createdAt).toLocaleDateString('zh-TW')} · 更新 ${new Date(card.updatedAt).toLocaleString('zh-TW')}</div>`;
-    $('#edit-notice').innerHTML = notice;
-    $('#edit-raw').textContent = card.rawText || '';
-    $('#edit-raw-wrap').hidden = !card.rawText;
-    showShot();
-    renderQuick(card);
-    const dlg = $('#dlg-edit');
+    const n = $('#edit-notice'); n.innerHTML = '';
+    if (error) n.innerHTML = `<div class="notice">${esc(error)}<div class="notice-act"><button type="button" class="btn small" data-retake>重拍</button></div></div>`;
+    else if (ocr && ocr.poor) n.innerHTML = '<div class="notice">照片偏小或模糊,有些字可能不準。靠近名片重拍會更準。<div class="notice-act"><button type="button" class="btn small" data-retake>重拍</button></div></div>';
+    if (isBusy) busy('準備中…', null);
+    $('#dlg-edit').classList.toggle('is-busy', !!isBusy);
+    const left = card.needsReview ? waiting() : 0;
+    $('#edit-save').textContent = left ? `儲存,看下一張(剩 ${left})` : '儲存';
     showEditor();
-    $('.dlg-body', dlg).scrollTop = 0;
-    if (isNew && matchMedia('(pointer:fine)').matches) setTimeout(() => form.elements.name.focus({ preventScroll: true }), 50);
-    else if (isDesktop() && !preview) setTimeout(() => $('#edit-title').focus({ preventScroll: true }), 0);
+    setMode(isNew || card.needsReview ? 'edit' : 'view');
+    renderView(); showShot(); refreshFields();
+    $('#edit-title').focus({ preventScroll: true });
   }
 
+  /* 檢視:像通訊錄一樣,常用動作放大 */
+  const telHref = p => 'tel:' + p.replace(/[^\d+#]/g, '').replace('#', ',');
+  const icon = i => `<svg class="i"><use href="#i-${i}"/></svg>`;
+  function renderView() {
+    const c = ed.card, v = $('#card-view');
+    const phone = splitMulti(c.mobile)[0] || splitMulti(c.tel)[0], mail = splitMulti(c.email)[0], web = c.website && (/^https?:/i.test(c.website) ? c.website : 'https://' + c.website);
+    const actBtn = (href, ic, label, ext) => (href ? `<a href="${esc(href)}"${ext ? ' target="_blank" rel="noopener"' : ''}>${icon(ic)}<span>${label}</span></a>` : '');
+    const row = (k, val, href) => `<li><button type="button" data-copy="${esc(val)}" title="點一下複製"><small>${FIELD_LABELS[k]}</small><span>${esc(val)}</span>${icon('copy')}</button>${href ? `<a href="${esc(href)}" aria-label="${k === 'email' ? '寄信' : '撥打'}">${icon(k === 'email' ? 'mail' : 'phone')}</a>` : ''}</li>`;
+    const rows = [];
+    for (const k of ['mobile', 'tel']) for (const p of splitMulti(c[k])) rows.push(row(k, p, telHref(p)));
+    for (const m of splitMulti(c.email)) rows.push(row('email', m, 'mailto:' + m));
+    for (const k of ['fax', 'address', 'website', 'lineId', 'taxId', 'companyEn']) if (c[k]) rows.push(row(k, c[k]));
+    v.innerHTML = `<div class="who"><h3>${esc(c.name || c.company || '(未命名)')}</h3>${c.nameEn && c.nameEn !== c.name ? `<p>${esc(c.nameEn)}</p>` : ''}
+      ${[c.department, c.title].some(Boolean) ? `<p>${esc([c.department, c.title].filter(Boolean).join(' '))}</p>` : ''}${c.name && c.company ? `<p class="co">${esc(c.company)}</p>` : ''}</div>
+      <div class="acts">${actBtn(phone && telHref(phone), 'phone', '撥打')}${actBtn(mail && 'mailto:' + mail, 'mail', '寄信')}${actBtn(c.address && 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(c.address), 'pin', '地圖', 1)}${actBtn(web, 'link', '網站', 1)}
+        <button type="button" data-contact>${icon('user')}<span>加入通訊錄</span></button></div>
+      ${ed.image ? '<button type="button" class="view-shot" data-zoom aria-label="放大名片照片"><img alt="名片照片"></button>' : ''}
+      <ul class="rows">${rows.join('')}</ul>
+      ${(c.tags || []).length ? `<div class="tags">${c.tags.map(t => `<span class="tag">#${esc(t)}</span>`).join('')}</div>` : ''}
+      ${c.notes ? `<p class="note">${esc(c.notes)}</p>` : ''}
+      ${c.createdAt ? `<p class="hint">${new Date(c.createdAt).toLocaleDateString('zh-TW')} 建檔</p>` : ''}`;
+  }
+
+  /* 編輯:照片上標出文字,欄位與照片互相對應 */
   function showShot() {
     if (ed.url) { URL.revokeObjectURL(ed.url); ed.url = null; }
     const shot = $('#edit-shot');
+    shot.replaceChildren();
     if (ed.image) {
       ed.url = URL.createObjectURL(ed.image);
-      shot.innerHTML = `<img src="${ed.url}" alt="名片照片">`;
-    } else shot.innerHTML = '<div class="none">沒有名片圖片<br>按「換照片」加入</div>';
-    $('#edit-rotate').disabled = $('#edit-reocr').disabled = !ed.image;
+      const w = document.createElement('div'); w.className = 'shot-in';
+      const img = new Image(); img.alt = '名片照片'; img.src = ed.url; w.appendChild(img);
+      if (ed.card.ocr) Review.overlay(w, ed.card.ocr, pickLine);
+      shot.appendChild(w);
+      const v = $('#card-view .view-shot img'); if (v) v.src = ed.url;
+      img.onload = refreshFields;
+    } else shot.innerHTML = '<button type="button" class="none" data-addphoto>' + icon('camera') + '加入名片照片</button>';
+    $('.shot-tools').hidden = !ed.image;
   }
+  function currentFields() {
+    const c = readForm(), out = {};
+    for (const k of EDIT_FIELDS) if (!['tags', 'notes'].includes(k) && c[k]) out[k] = c[k];
+    return out;
+  }
+  /** 依目前內容更新:顯示哪些欄位、哪些要核對、照片上的標記、剩下沒用到的文字 */
+  function refreshFields() {
+    const ocr = ed.card.ocr, fields = currentFields(), { map, check, unused } = Review.link(ocr, fields), img = $('#edit-shot img');
+    const seen = ed.card.checked || (ed.card.checked = []);
+    for (const lab of $$('#edit-fields label')) {
+      const k = lab.dataset.f, need = check.has(k) && !seen.includes(k), on = ed.focus === k;
+      lab.hidden = !ed.shown.has(k); lab.classList.toggle('check', need);
+      $$('.crop,.check-tip', lab).forEach(x => x.remove());
+      if ((need || on) && map[k] && img && img.complete && img.naturalWidth) {
+        lab.appendChild(Review.cropLines(img, ocr, map[k]));
+        if (need) { const t = document.createElement('em'); t.className = 'check-tip'; t.textContent = '和照片對一下'; lab.appendChild(t); }
+      }
+    }
+    for (const p of $$('#edit-shot polygon')) {
+      const i = +p.dataset.i;
+      p.classList.toggle('active', !!(ed.focus && map[ed.focus] && map[ed.focus].includes(i)));
+      p.classList.toggle('check', Object.keys(map).some(k => check.has(k) && !seen.includes(k) && map[k].includes(i)));
+      p.classList.toggle('unused', unused.includes(i));
+    }
+    $('#more-fields').innerHTML = EDIT_FIELDS.filter(k => !ed.shown.has(k)).map(k => `<button type="button" class="chip" data-add="${k}">+ ${FIELD_LABELS[k]}</button>`).join('');
+    $('#leftover').innerHTML = unused.length ? `<p>名片上還有這些文字,點一下填入欄位</p><div class="chips">${unused.map(i => `<button type="button" class="chip" data-line="${i}">${esc(ocr.lines[i].text)}</button>`).join('')}</div>` : '';
+  }
+  function putField(k, v, append) {
+    const el = $('#edit-form').elements[k];
+    el.value = append && el.value.trim() ? el.value.trim() + (k === 'notes' ? '\n' : ' / ') + v : v;
+    ed.shown.add(k); ed.dirty = true; ed.focus = k; refreshFields();
+  }
+  /** 點照片上的一行文字 → 選要填到哪個欄位 */
+  async function pickLine(i) {
+    const text = ed.card.ocr.lines[i].text, form = $('#edit-form'), clean = text.replace(/^\s*(手機|行動電話|電話|傳真|地址|信箱|網址|統一編號|統編|公司|e-?mail|mobile|cell|tel|fax|phone|[TMFEWA])\s*[:：.]\s*/i, '').trim();
+    const order = [...(ed.focus ? [ed.focus] : []), ...EDIT_FIELDS.filter(k => k !== ed.focus && k !== 'tags')];
+    const k = await ask('填到哪個欄位?', `<p class="pick">${esc(text)}</p>`, order.map(k => [k, FIELD_LABELS[k], form.elements[k].value.trim() ? '' : 'soft']).concat([['copy', '複製文字', 'ghost']]));
+    if (!k) return;
+    if (k === 'copy') return copy(text);
+    let append = false;
+    if ((MULTI.includes(k) || k === 'notes') && form.elements[k].value.trim() && !form.elements[k].value.includes(clean)) append = k === 'notes' || await ask(`${FIELD_LABELS[k]}已經有內容`, `<p class="pick">${esc(form.elements[k].value)}</p>`, [[false, '取代'], [true, '加在後面', 'primary']]);
+    if (append === null) return;
+    putField(k, clean, append);
+  }
+  async function copy(t) { try { await navigator.clipboard.writeText(t); toast('已複製'); } catch (e) { toast('這個瀏覽器不能自動複製'); } }
 
-  function renderQuick(c) {
-    const links = [];
-    for (const p of splitMulti(c.mobile).concat(splitMulti(c.tel))) links.push(`<a href="tel:${esc(p.replace(/[^\d+#]/g, '').replace('#', ','))}"><svg class="i"><use href="#i-phone"/></svg>${esc(p)}</a>`);
-    for (const m of splitMulti(c.email)) links.push(`<a href="mailto:${esc(m)}"><svg class="i"><use href="#i-mail"/></svg>${esc(m)}</a>`);
-    if (c.address) links.push(`<a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(c.address)}"><svg class="i"><use href="#i-pin"/></svg>地圖</a>`);
-    if (c.website) links.push(`<a target="_blank" rel="noopener" href="${esc(/^https?:/i.test(c.website) ? c.website : 'https://' + c.website)}"><svg class="i"><use href="#i-link"/></svg>網站</a>`);
-    $('#edit-quick').innerHTML = links.join('');
+  /** 加入手機通訊錄:能分享檔案就用系統分享,否則下載 vCard */
+  async function addContact(c) {
+    const name = `${c.name || c.company || 'card'}.vcf`, f = new File([toVcard(c)], name, { type: 'text/vcard' });
+    if (!isDesktop() && navigator.canShare && navigator.canShare({ files: [f] })) { try { await navigator.share({ files: [f] }); return; } catch (e) { if (e.name === 'AbortError') return; } }
+    download(f, name); toast('已下載聯絡人檔案,開啟即可加入通訊錄', 3500);
   }
 
   function setFav(on) {
@@ -2382,7 +3032,7 @@ body.dragging .drop{display:grid}
         m[k] = nv;
       }
     }
-    m.rawText = neu.rawText || old.rawText;
+    m.rawText = neu.rawText || old.rawText; if (neu.ocr) m.ocr = neu.ocr;
     m.favorite = old.favorite || neu.favorite;
     return m;
   }
@@ -2390,23 +3040,37 @@ body.dragging .drop{display:grid}
   async function saveEditor() {
     let c = readForm();
     if (!c.name && !c.company && !c.mobile && !c.tel && !c.email) { toast('請至少填入姓名、公司、電話或 Email 其中一項'); return false; }
-    c.needsReview = false;
+    const queued = c.needsReview; c.needsReview = false; delete c.checked;
     let image = ed.imageChanged ? ed.image : null;
-    if (ed.isNew) {
+    let absorbed = null; // 批次建檔的名片併入既有名片後,原本那張要移除
+    if (ed.isNew || queued) {
       const dup = findDuplicate(c);
-      if (dup && confirm(`這張名片看起來和既有的「${dup.name || dup.company}${dup.company && dup.name ? '(' + dup.company + ')' : ''}」是同一人。\n\n按「確定」合併到既有名片(新資料覆蓋、電話與 Email 累加、舊職稱記入備註);\n按「取消」另存一張新名片。`)) {
-        c = mergeInto(dup, c);
-        if (image) dropThumb(dup.id);
+      if (dup) {
+        const v = await ask('名片庫裡已經有這個人', `<p class="pick">${esc([dup.name, dup.title, dup.company].filter(Boolean).join(' · '))}</p><p>合併會更新成新名片的內容,電話與 Email 都保留,舊職稱記到備註。</p>`, [['new', '另存一張'], ['merge', '合併', 'primary']]);
+        if (!v) return false;
+        if (v === 'merge') {
+          if (queued) { absorbed = c.id; image = image || ed.image; }
+          c = mergeInto(dup, c); c.needsReview = false;
+          if (image) dropThumb(dup.id);
+        }
       }
-    } else if (image) dropThumb(c.id);
+    }
+    if (image) dropThumb(c.id);
     const saved = await Store.saveCard(c, image);
+    if (absorbed && absorbed !== saved.id) { await Store.deleteCard(absorbed); dropThumb(absorbed); }
     const wasNew = ed.isNew;
     ed.dirty = false;
+    if (wasNew) Store.persist(); // 請瀏覽器不要自動清掉資料
+    await refresh();
+    if (queued) {
+      if (nextReview()) toast('已儲存');
+      else { $('#dlg-edit').close(); filters.review = false; render(); toast('全部核對完成'); }
+      return true;
+    }
     if (isDesktop()) {
-      await refresh();
       const fresh = cards.find(x => x.id === saved.id);
-      if (fresh) openEditor(fresh, { image: saved.hasImage ? await Store.getImage(saved.id).catch(() => null) : null, isNew: false, preview: true });
-    } else { $('#dlg-edit').close(); await refresh(); }
+      if (fresh) await openCard(fresh, { force: true });
+    } else $('#dlg-edit').close();
     toast(wasNew ? '已存入名片庫' : '已更新');
     return true;
   }
@@ -2419,36 +3083,27 @@ body.dragging .drop{display:grid}
     const g = c.getContext('2d');
     g.translate(c.width / 2, c.height / 2); g.rotate(Math.PI / 2); g.drawImage(bmp, -bmp.width / 2, -bmp.height / 2);
     ed.image = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.88));
-    ed.imageChanged = true;
-    showShot();
+    ed.imageChanged = true; ed.dirty = true; ed.card.ocr = null; // 轉過之後文字位置不再對得上
+    showShot(); refreshFields();
   }
 
   async function reOcr(file) {
-    const src = file || ed.image;
+    const src = file || ed.image, token = ++scanToken, still = () => token === scanToken && $('#dlg-edit').open;
     if (!src) return;
-    const job = jobUi('重新辨識');
+    $('#dlg-edit').classList.add('is-busy');
     try {
-      const prep = await OCR.prepare(src);
-      if (file) { ed.image = prep.image; ed.imageChanged = true; showShot(); }
-      const r = await runOcr(prep, job);
-      job.done();
-      const form = $('#edit-form');
-      let n = 0;
-      for (const [k, v] of Object.entries(r.fields)) {
-        const el = form.elements[k];
-        if (el && v && (!el.value.trim() || confirmOverwrite(k, el.value, v))) { el.value = v; el.classList.add('ocr-hit'); n++; }
-      }
-      ed.card.rawText = r.text;
-      $('#edit-raw').textContent = r.text; $('#edit-raw-wrap').hidden = !r.text;
-      toast(`辨識完成,更新 ${n} 個欄位`);
-    } catch (e) { job.fail(e.message || String(e)); }
-  }
-  let overwriteAll = null;
-  function confirmOverwrite(k, oldV, newV) {
-    if (oldV.trim() === newV.trim()) return false;
-    if (overwriteAll === null) overwriteAll = confirm('辨識結果和目前欄位內容不同。要用新的辨識結果覆蓋已填的欄位嗎?\n(取消 = 只補空白欄位)');
-    setTimeout(() => { overwriteAll = null; }, 0);
-    return overwriteAll;
+      const prep = await OCR.prepare(src, { autoCrop: settings.autoCrop });
+      const r = await runOcr(prep, (s, p, ...x) => still() && busy(statusText(s, p, ...x), p));
+      if (!still()) return;
+      const form = $('#edit-form'), diff = Object.entries(r.fields).filter(([k, v]) => form.elements[k] && form.elements[k].value.trim() && form.elements[k].value.trim() !== v);
+      const over = diff.length ? await ask('辨識結果和目前內容不同', `<ul>${diff.map(([k, v]) => `<li><small>${FIELD_LABELS[k]}</small> ${esc(form.elements[k].value)} → <b>${esc(v)}</b></li>`).join('')}</ul>`, [[false, '保留目前內容'], [true, '用新的結果', 'primary']]) : false;
+      ed.image = prep.image; ed.imageChanged = true; ed.dirty = true;
+      ed.card.ocr = Review.pack(r); ed.card.rawText = r.text; ed.card.checked = [];
+      for (const [k, v] of Object.entries(r.fields)) if (form.elements[k] && (over || !form.elements[k].value.trim())) { form.elements[k].value = v; ed.shown.add(k); }
+      $('#edit-notice').innerHTML = '';
+      showShot(); refreshFields();
+    } catch (e) { if (still()) { $('#edit-notice').innerHTML = `<div class="notice">${esc(e.message || String(e))}</div>`; if (file) { ed.image = file; ed.imageChanged = true; ed.card.ocr = null; showShot(); } } }
+    finally { if (still()) $('#dlg-edit').classList.remove('is-busy'); }
   }
 
   /* ---------- 匯出 ---------- */
@@ -2565,7 +3220,7 @@ body.dragging .drop{display:grid}
     list = list.map(c => ({ ...c, id: c.id || Store.newId(), tags: c.tags || [], createdAt: c.createdAt || now, updatedAt: c.updatedAt || now, hasImage: !!(c.hasImage && images.has(c.id)) }));
     const existing = new Set(cards.map(c => c.id));
     const overwrite = list.filter(c => existing.has(c.id)).length;
-    if (overwrite && !confirm(`其中 ${overwrite} 張和名片庫中的名片相同(同一份備份),要以檔案內容覆蓋嗎?`)) list = list.filter(c => !existing.has(c.id));
+    if (overwrite && !await ask(`${overwrite} 張已經在名片庫裡`, '<p>要換成檔案裡的內容嗎?</p>', [[null, '略過這些'], [true, '換成檔案內容', 'primary']])) list = list.filter(c => !existing.has(c.id));
     for (const c of list) dropThumb(c.id);
     await Store.putMany(list, images);
     await refresh();
@@ -2602,6 +3257,7 @@ body.dragging .drop{display:grid}
     const est = await Store.estimate();
     $('#set-storage').textContent = `名片 ${cards.length} 張` + (est ? `,已使用約 ${(est.usage / 1048576).toFixed(1)} MB` : '') +
       '。資料只存在這台裝置的瀏覽器,清除瀏覽資料會一併刪除,請定期「完整備份」。';
+    openSettings.sync();
     $('#dlg-settings').showModal();
   }
 
@@ -2628,7 +3284,7 @@ body.dragging .drop{display:grid}
     $('#bb-scan').onclick = () => act('scan');
     $('#btn-cam').hidden = !Camera.supported();
     $('#btn-cam').onclick = () => openCamera();
-    $('#btn-new').onclick = () => { if (okToLeave()) openEditor({ tags: [] }, { isNew: true }); };
+    $('#btn-new').onclick = async () => { if (await okToLeave()) { openEditor({ tags: [] }, { isNew: true }); ed.dirty = false; } };
     Camera.bind();
     $('#file-scan').onchange = e => { scanFiles(e.target.files); e.target.value = ''; };
     $('#file-import').onchange = e => { if (e.target.files[0]) importFile(e.target.files[0]); e.target.value = ''; };
@@ -2649,24 +3305,44 @@ body.dragging .drop{display:grid}
     $('#edit-fav').onclick = () => setFav(!ed.card.favorite);
     $('#edit-rotate').onclick = rotateImage;
     $('#edit-reocr').onclick = () => reOcr();
-    $('#edit-photo').onclick = () => {
+    const pickPhoto = () => {
       const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*';
       inp.onchange = () => inp.files[0] && reOcr(inp.files[0]); inp.click();
     };
-    $('#edit-shot').onclick = e => { if (e.target.tagName === 'IMG') { $('#zoom img').src = e.target.src; $('#zoom').classList.add('on'); } };
+    $('#edit-photo').onclick = pickPhoto;
+    const zoom = src => { const z = $('#zoom'); $('img', z).src = src; (isDesktop() ? document.body : $('#dlg-edit')).appendChild(z); z.classList.add('on'); };
     $('#zoom').onclick = () => $('#zoom').classList.remove('on');
-    $('#edit-delete').onclick = async () => {
-      if (!confirm(`確定刪除「${ed.card.name || ed.card.company || '這張名片'}」?`)) return;
-      await Store.deleteCard(ed.card.id); dropThumb(ed.card.id);
-      ed.dirty = false; $('#dlg-edit').close(); await refresh(); toast('已刪除');
+    $('#edit-shot').onclick = e => { if (e.target.closest('[data-addphoto]')) pickPhoto(); else if (ed.url) zoom(ed.url); };
+    $('#edit-notice').onclick = async e => { if (!e.target.closest('[data-retake]')) return; ed.dirty = false; $('#dlg-edit').close(); act('scan'); };
+    $('#card-view').onclick = e => {
+      const c = e.target.closest('[data-copy]');
+      if (c) copy(c.dataset.copy); else if (e.target.closest('[data-contact]')) addContact(ed.card); else if (e.target.closest('[data-zoom]')) zoom(ed.url);
     };
-    $('#edit-vcf').onclick = () => { const c = readForm(); download(toVcard(c), `${c.name || c.company || 'card'}.vcf`, 'text/vcard'); };
-    $('#edit-fields').addEventListener('input', e => { ed.dirty = true; e.target.classList.remove('ocr-hit'); renderQuick(readForm()); });
+    $('#edit-start').onclick = () => { setMode('edit'); refreshFields(); };
+    $('#edit-cancel').onclick = async () => {
+      if (ed.isNew || ed.card.needsReview) return closeEditor();
+      if (!await okToLeave()) return;
+      const c = cards.find(x => x.id === ed.card.id); ed.dirty = false; if (c) openCard(c, { force: true });
+    };
+    $('#edit-delete').onclick = async () => {
+      const c = cards.find(x => x.id === ed.card.id), image = c.hasImage ? await Store.getImage(c.id).catch(() => null) : null;
+      await Store.deleteCard(c.id); dropThumb(c.id);
+      ed.dirty = false; $('#dlg-edit').close(); await refresh();
+      toast(`已刪除「${c.name || c.company || '名片'}」`, 8000, { label: '復原', fn: async () => { await Store.putMany([c], new Map(image ? [[c.id, image]] : [])); await refresh(); toast('已復原'); } });
+    };
+    const ff = $('#edit-fields');
+    ff.addEventListener('focusin', e => { const l = e.target.closest('label'); if (l && ed.focus !== l.dataset.f) { ed.focus = l.dataset.f; refreshFields(); } });
+    ff.addEventListener('focusout', e => { const l = e.target.closest('label'); if (l && l.classList.contains('check')) ed.card.checked.push(l.dataset.f); }); // 點進去看過就不再提醒
+    ff.addEventListener('input', e => { ed.dirty = true; clearTimeout(ff.t); ff.t = setTimeout(refreshFields, 250); });
+    $('.form-col').addEventListener('click', e => {
+      const a = e.target.closest('[data-add]'), l = e.target.closest('[data-line]');
+      if (a) { ed.shown.add(a.dataset.add); refreshFields(); $('#edit-form').elements[a.dataset.add].focus(); } else if (l) pickLine(+l.dataset.line);
+    });
 
     const sf = $('#dlg-settings form');
     sf.addEventListener('submit', e => {
       e.preventDefault();
-      settings.engine = sf.elements.engine.value || 'tesseract'; settings.langs = sf.elements.langs.value;
+      settings.engine = sf.elements.engine.value || 'paddle'; settings.langs = sf.elements.langs.value;
       settings.apiKey = sf.elements.apiKey.value.trim(); settings.model = sf.elements.model.value;
       settings.mcServer = sf.elements.mcServer.value.trim(); settings.mcModel = sf.elements.mcModel.value.trim() || 'minicpm-ocr';
       settings.mcKey = sf.elements.mcKey.value.trim(); settings.mcMode = sf.elements.mcMode.value;
@@ -2675,6 +3351,8 @@ body.dragging .drop{display:grid}
       if (settings.engine === 'claude' && !settings.apiKey) { toast('使用 Claude 需要輸入 API 金鑰'); return; }
       saveSettings(); $('#dlg-settings').close(); applyLayout(); toast('設定已儲存');
     });
+    const showFor = () => $$('[data-for]', sf).forEach(x => { x.hidden = sf.elements.engine.value !== x.dataset.for; });
+    sf.addEventListener('change', showFor); openSettings.sync = showFor;
     $('#set-mc-test').onclick = async () => {
       const out = $('#set-mc-result'), f = sf.elements;
       out.textContent = '連線中…';
@@ -2687,7 +3365,7 @@ body.dragging .drop{display:grid}
     $('#set-persist').onclick = async () => toast((await Store.persist()) ? '瀏覽器已同意永久保存,不會因空間不足自動清除' : '瀏覽器未同意(可把網頁加入主畫面後再試)', 4000);
     $('#set-demo').onclick = async () => { $('#dlg-settings').close(); await loadDemo(); };
     $('#set-clear').onclick = async () => {
-      if (!confirm(`確定刪除全部 ${cards.length} 張名片?此動作無法復原,建議先「完整備份」。`)) return;
+      if (!await ask(`刪除全部 ${cards.length} 張名片?`, '<p>刪除後無法復原,建議先做完整備份。</p>', [[null, '取消', 'primary'], [true, '全部刪除', 'danger']])) return;
       await Store.clearAll(); thumbs.forEach(u => URL.revokeObjectURL(u)); thumbs.clear();
       $('#dlg-settings').close(); await refresh(); toast('已清除');
     };
@@ -2699,7 +3377,7 @@ body.dragging .drop{display:grid}
     addEventListener('dragover', e => e.preventDefault());
     addEventListener('drop', e => { e.preventDefault(); dragN = 0; document.body.classList.remove('dragging'); if (e.dataTransfer.files.length) scanFiles(e.dataTransfer.files); });
     addEventListener('paste', e => {
-      if (document.querySelector('dialog[open]')) return;
+      if (anyModal()) return;
       const files = [...(e.clipboardData && e.clipboardData.files || [])].filter(f => /^image\//.test(f.type));
       if (files.length) { e.preventDefault(); scanFiles(files); }
     });
@@ -2714,7 +3392,9 @@ body.dragging .drop{display:grid}
     return $('#q').value.trim() ? [] : $$('.group').map(s => ({ key: s.dataset.key }));
   }
 
-  function openCamera() {
+  async function openCamera() {
+    if (!await okToLeave()) return;
+    ed.dirty = false; warmUp();
     Camera.open({
       onShots: files => scanFiles(files),
       onPickFile: () => $('#file-scan').click(),
@@ -2723,8 +3403,8 @@ body.dragging .drop{display:grid}
   }
 
   function act(a) {
-    if (a === 'scan') { if (!isDesktop() && Camera.supported()) openCamera(); else $('#file-scan').click(); }
-    else if (a === 'scan-file') $('#file-scan').click();
+    if (a === 'scan') { if (!isDesktop() && Camera.supported()) openCamera(); else { warmUp(); $('#file-scan').click(); } }
+    else if (a === 'scan-file') { warmUp(); $('#file-scan').click(); }
     else if (a === 'import') $('#file-import').click();
     else if (a === 'demo') loadDemo();
     else if (a === 'settings') openSettings();
@@ -2747,9 +3427,9 @@ body.dragging .drop{display:grid}
     if (settings.mcServer || settings.mcProbed || !/^https?:$/.test(location.protocol) || /github\.io$/.test(location.hostname)) return;
     try {
       const r = await fetch('/minicpm/v1/models', { cache: 'no-store' });
-      if (!r.ok) return;
+      if (!r.ok || !/json/.test(r.headers.get('content-type') || '')) return; // 有些主機對任何網址都回傳網頁
       settings.mcServer = '/minicpm';
-      if (settings.engine === 'tesseract') settings.engine = 'minicpm';
+      if (settings.engine === 'paddle') settings.engine = 'minicpm';
       settings.mcProbed = true; saveSettings();
       toast('偵測到 MiniCPM-OCR 伺服器,已改用它辨識(可在設定切換)', 4500);
     } catch (e) { /* 沒有代理 */ }

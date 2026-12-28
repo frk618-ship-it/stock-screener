@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   const { CardIndex, groupCards, highlight, escapeHtml, parseQuery } = self.CardSearch;
-  const Store = self.CardStore, OCR = self.CardOCR, Camera = self.CardCamera;
+  const Store = self.CardStore, OCR = self.CardOCR, Camera = self.CardCamera, Review = self.CardReview;
   const $ = (s, el = document) => el.querySelector(s);
   const $$ = (s, el = document) => [...el.querySelectorAll(s)];
   const esc = escapeHtml;
@@ -17,10 +17,12 @@
 
   /* ---------- 設定 ---------- */
   const SETTINGS_KEY = 'card-scanner-settings';
-  const settings = Object.assign({ engine: 'tesseract', langs: 'chi_tra', apiKey: '', model: 'claude-opus-5-5', mode: 'name', layout: 'auto', autoCrop: true, mcServer: '', mcModel: 'minicpm-ocr', mcKey: '', mcMode: 'text' }, (() => {
+  const settings = Object.assign({ engine: 'paddle', langs: 'chi_tra', apiKey: '', model: 'claude-opus-5-5', mode: 'name', layout: 'auto', autoCrop: true, mcServer: '', mcModel: 'minicpm-ocr', mcKey: '', mcMode: 'text' }, (() => {
     try { return JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}'); } catch (e) { return {}; }
   })());
   const saveSettings = () => { try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch (e) { /* 私密瀏覽 */ } };
+
+  if (!settings.v2) { if (settings.engine === 'tesseract') settings.engine = 'paddle'; settings.v2 = true; saveSettings(); } // 舊版預設的 Tesseract 換成新引擎
 
   /* ---------- 狀態 ---------- */
   let cards = [], index = new CardIndex([]), results = [], sel = -1;
@@ -28,10 +30,25 @@
   const thumbs = new Map(); // id → objectURL
 
   /* ---------- 小工具 ---------- */
-  function toast(msg, ms = 2600) {
+  /** 底部訊息;action = {label, fn} 時附一顆按鈕(例如「復原」) */
+  function toast(msg, ms = 2600, action) {
     const t = $('#toast');
+    // 開著全螢幕對話框時,訊息要放進最上層才看得到
+    ($$('dialog[open]').filter(d => d.matches(':modal')).pop() || document.body).appendChild(t);
     t.textContent = msg; t.classList.add('on');
+    if (action) { const b = document.createElement('button'); b.type = 'button'; b.textContent = action.label; b.onclick = () => { t.classList.remove('on'); action.fn(); }; t.appendChild(b); }
     clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('on'), ms);
+  }
+  /** 詢問視窗:buttons = [[值, 文字, 樣式]];回傳選到的值,關閉則為 null */
+  function ask(title, body, buttons) {
+    return new Promise(res => {
+      const d = $('#dlg-ask'); let val = null;
+      $('#ask-title').textContent = title; $('#ask-body').innerHTML = body || '';
+      $('#ask-btns').replaceChildren(...buttons.map(([v, label, cls]) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn ' + (cls || ''); b.textContent = label; b.onclick = () => { val = v; d.close(); }; return b; }));
+      d.onclose = () => res(val);
+      d.onclick = e => { if (e.target === d) d.close(); };
+      d.showModal();
+    });
   }
   function download(content, name, type) {
     const blob = content instanceof Blob ? content : new Blob([content], { type });
@@ -132,10 +149,10 @@
     renderChips();
     const main = $('#main');
     if (!cards.length) {
-      main.innerHTML = `<div class="empty"><svg class="i big"><use href="#i-card"/></svg><h2>還沒有名片</h2>
-        <p>按「掃描名片」用手機拍照,或把名片照片拖曳到這個視窗(可一次多張)。<br>辨識結果可修改後存入,之後用上方搜尋框即時查找。</p>
-        <div class="actions"><button class="btn primary" type="button" data-act="scan"><svg class="i"><use href="#i-camera"/></svg>掃描名片</button>
-        <button class="btn" type="button" data-act="demo">載入示範名片</button><button class="btn" type="button" data-act="import">匯入備份</button></div></div>`;
+      main.innerHTML = `<div class="empty"><svg class="i big"><use href="#i-card"/></svg><h2>掃描第一張名片</h2>
+        <ol class="steps"><li><b>拍照</b>把名片放進框內,或選一張照片</li><li><b>核對</b>自動填好欄位,有疑問的會標出來</li><li><b>找人</b>輸入姓名、公司或電話末幾碼</li></ol>
+        <div class="actions"><button class="btn primary desk-only" type="button" data-act="scan"><svg class="i"><use href="#i-camera"/></svg>掃描名片</button>
+        <button class="btn" type="button" data-act="demo">先看示範</button><button class="btn" type="button" data-act="import">匯入備份</button></div><p class="hint">名片只存在這台裝置,不會上傳。</p></div>`;
       $('#rail').innerHTML = ''; $('#result-info').textContent = ''; results = []; return;
     }
     const t0 = performance.now();
@@ -143,7 +160,8 @@
     if (q) {
       const hits = filtered(index.search(q).map(r => r.card));
       groups = hits.length ? [{ key: '最相關', cards: hits }] : [];
-    } else groups = groupCards(filtered(cards), settings.mode);
+    } else if (settings.mode === 'name' && cards.length <= 12) groups = [{ key: '全部名片', cards: groupCards(filtered(cards), 'name').flatMap(g => g.cards) }].filter(g => g.cards.length); // 還不多時不分組
+    else groups = groupCards(filtered(cards), settings.mode);
     results = [];
     let html = '';
     for (const g of groups) {
@@ -239,10 +257,10 @@
         e.preventDefault();
         sel = Math.max(0, Math.min(results.length - 1, sel + (e.key === 'ArrowDown' ? 1 : -1)));
         markSel();
-        if (isDesktop()) { clearTimeout(setupKeys.t); setupKeys.t = setTimeout(() => results[sel] && openCard(results[sel], { preview: true }), 120); } // 電腦版:右側即時預覽
+        if (isDesktop()) { clearTimeout(setupKeys.t); setupKeys.t = setTimeout(() => results[sel] && !(ed.dirty) && openCard(results[sel]), 120); } // 電腦版:右側即時預覽
       } else if (e.key === 'Enter' && sel >= 0 && results[sel]) {
         e.preventDefault();
-        if (isDesktop() && $('#dlg-edit').open && ed.card && ed.card.id === results[sel].id) $('#edit-form').elements.name.focus();
+        if (isDesktop() && $('#dlg-edit').open && ed.card && ed.card.id === results[sel].id) { setMode('edit'); $('#edit-form').elements.name.focus(); }
         else openCard(results[sel]);
       }
       else if (e.key === 'Escape' && e.target.id === 'q') { $('#q').value = ''; render(); }
@@ -265,71 +283,95 @@
       done() { $('.bar i', el).style.width = '100%'; setTimeout(() => el.remove(), 600); },
     };
   }
-  function statusText(s) {
-    return ({ 'loading tesseract core': '載入 OCR 引擎', 'initializing tesseract': '初始化', 'loading language traineddata': '下載語言檔(第一次較久)',
-      'initializing api': '初始化', 'recognizing text': '辨識文字', 'initialized api': '準備辨識' })[s] || s || '';
+  function statusText(s, p, got, total) {
+    if (s === 'download') return got >= total ? '準備辨識引擎…' : `第一次使用,下載辨識引擎 ${(got / 1048576).toFixed(0)} / ${(total / 1048576).toFixed(0)} MB`;
+    return ({ init: '準備辨識引擎…', detect: '尋找文字…', read: '讀取文字…', 'loading tesseract core': '載入辨識引擎', 'initializing tesseract': '準備中', 'loading language traineddata': '下載語言檔(第一次較久)',
+      'initializing api': '準備中', 'recognizing text': '讀取文字…', 'initialized api': '準備中' })[s] || s || '';
   }
 
-  async function runOcr(prep, job) {
-    const onProgress = (s, p) => job && job.progress(s, p);
+  async function runOcr(prep, onProgress) {
     if (settings.engine === 'minicpm') {
       try { return await OCR.minicpm(prep, { serverUrl: settings.mcServer, model: settings.mcModel, apiKey: settings.mcKey, mode: settings.mcMode, onProgress }); }
-      catch (e) { toast('MiniCPM-OCR 辨識失敗(' + (e.message || e) + '),改用本機辨識', 5000); }
+      catch (e) { toast('MiniCPM-OCR 無法使用(' + (e.message || e) + '),改用內建辨識', 5000); }
     }
     if (settings.engine === 'claude') {
       try { return await OCR.claude(prep, { apiKey: settings.apiKey, model: settings.model, onProgress }); }
-      catch (e) { toast('Claude 辨識失敗(' + (e.message || e) + '),改用本機辨識', 4500); }
+      catch (e) { toast('Claude 無法使用(' + (e.message || e) + '),改用內建辨識', 4500); }
+    }
+    if (settings.engine !== 'tesseract') {
+      let ready = false;
+      try { await self.CardPaddle.load(onProgress); ready = true; } catch (e) { toast('內建辨識無法載入,暫時改用舊版引擎,準確度較低', 5000); }
+      if (ready) return OCR.paddle(prep, { onProgress });
     }
     return OCR.tesseract(prep, { langs: settings.langs, onProgress });
   }
+  /** 打開相機或選照片時先在背景載入引擎,拍完就能馬上辨識 */
+  const warmUp = () => { if (settings.engine === 'paddle') self.CardPaddle.load().catch(() => {}); };
+  const cardFrom = r => ({ ...r.fields, rawText: r.text, source: r.engine || settings.engine, ocr: Review.pack(r) });
 
   async function scanFiles(files) {
     files = [...files].filter(f => /^image\//.test(f.type));
-    if (!files.length) return;
+    if (!files.length || !await okToLeave()) return;
     if (files.length === 1) return scanOne(files[0]);
-    // 多張:逐張辨識直接建檔,標為「待確認」
+    // 多張:逐張辨識直接建檔,再一張一張核對
+    const job = jobUi(`${files.length} 張名片`), bad = [];
     let ok = 0;
-    for (const f of files) {
-      const job = jobUi(f.name || '名片');
+    for (const [i, f] of files.entries()) {
       try {
         const prep = await OCR.prepare(f, { autoCrop: settings.autoCrop });
-        const r = await runOcr(prep, job);
-        await Store.saveCard({ ...r.fields, tags: [], notes: '', rawText: r.text, needsReview: true, source: settings.engine }, prep.image);
-        ok++; job.done();
-      } catch (e) { job.fail(e.message || String(e)); }
+        const r = await runOcr(prep, (s, p, ...x) => job.progress(s === 'download' ? statusText(s, p, ...x) : `第 ${i + 1} 張辨識中`, s === 'download' ? p : (i + (p || 0)) / files.length));
+        await Store.saveCard({ ...cardFrom(r), tags: [], notes: '', needsReview: true }, prep.image);
+        ok++;
+      } catch (e) { bad.push(`${f.name || '第 ' + (i + 1) + ' 張'}:${e.message || e}`); }
     }
+    job.done();
     await refresh();
-    if (ok) { filters.review = true; render(); toast(`已建檔 ${ok} 張,請檢查「待確認」的名片`, 4000); }
+    if (bad.length) await ask(`${bad.length} 張沒有成功`, `<ul>${bad.map(b => `<li>${esc(b)}</li>`).join('')}</ul>`, [[1, '知道了', 'primary']]);
+    if (ok) { Store.persist(); nextReview(`已存入 ${ok} 張,逐張核對一下`); }
+  }
+  /** 打開下一張待確認的名片 */
+  function nextReview(msg) {
+    const c = cards.filter(c => c.needsReview).sort((a, b) => a.createdAt - b.createdAt)[0];
+    if (c) { if (msg) toast(msg, 3000); openCard(c, { force: true }); }
+    return !!c;
   }
 
-  function onProgressPrep(job) { job.progress('找出名片、拉正與裁切', null); }
+  let scanToken = 0;
   async function scanOne(file) {
-    const job = jobUi(file.name || '名片');
+    const token = ++scanToken, still = () => token === scanToken && $('#dlg-edit').open;
     let prep;
+    try { prep = await OCR.prepare(file, { autoCrop: settings.autoCrop }); }
+    catch (e) { toast('無法讀取這張照片,請換一張試試', 4000); return; }
+    openEditor({}, { image: prep.image, isNew: true, busy: true });
     try {
-      onProgressPrep(job);
-      prep = await OCR.prepare(file, { autoCrop: settings.autoCrop });
-      const r = await runOcr(prep, job);
-      job.done();
-      openEditor({ ...r.fields, rawText: r.text, source: settings.engine }, { image: prep.image, isNew: true, ocr: r });
+      const r = await runOcr(prep, (s, p, ...x) => still() && busy(statusText(s, p, ...x), p));
+      if (still()) openEditor(cardFrom(r), { image: prep.image, isNew: true, ocr: r });
     } catch (e) {
-      job.fail(e.message || String(e));
-      if (prep) openEditor({}, { image: prep.image, isNew: true, error: '辨識失敗:' + (e.message || e) + '。可手動輸入,或到設定切換 OCR 引擎。' });
+      if (still()) openEditor({}, { image: prep.image, isNew: true, error: e.message || String(e) });
     }
   }
-
-  /* ---------- 編輯 ---------- */
-  const ed = { card: null, image: null, imageChanged: false, isNew: false, url: null, dirty: false, switching: false };
-
-  /** 編輯窗格有未儲存的修改時,換卡片前先確認 */
-  function okToLeave() {
-    return !($('#dlg-edit').open && ed.dirty) || confirm('這張名片有尚未儲存的修改,要放棄修改嗎?');
+  function busy(text, p) {
+    const n = $('#edit-notice');
+    if (!$('.busybar', n)) n.innerHTML = '<div class="busybar"><span></span><div class="bar"><i></i></div></div>';
+    $('span', n).textContent = text;
+    $('.bar', n).classList.toggle('busy', p == null);
+    if (p != null) $('.bar i', n).style.width = Math.round(p * 100) + '%';
   }
-  async function openCard(card, { preview } = {}) {
-    if (ed.card && ed.card.id === card.id && $('#dlg-edit').open && !ed.isNew) return;
-    if (!okToLeave()) return;
+
+  /* ---------- 名片內容:檢視 / 編輯 ---------- */
+  const ed = { card: null, image: null, imageChanged: false, isNew: false, url: null, dirty: false, switching: false, mode: 'view', shown: new Set(), focus: null };
+  const ALWAYS = ['name', 'title', 'company', 'mobile', 'email', 'tags', 'notes']; // 一定顯示;其他欄位有內容才顯示
+
+  /** 編輯窗格有未儲存的修改時,離開前先確認 */
+  async function okToLeave() {
+    if (!($('#dlg-edit').open && ed.dirty)) return true;
+    return await ask(ed.isNew ? '這張名片還沒儲存' : '修改還沒儲存', '', [[true, '放棄', 'danger'], [null, '繼續編輯', 'primary']]) === true;
+  }
+  async function openCard(card, { force } = {}) {
+    if (!force && ed.card && ed.card.id === card.id && $('#dlg-edit').open && !ed.isNew) return;
+    if (!force && !await okToLeave()) return;
     const image = card.hasImage ? await Store.getImage(card.id).catch(() => null) : null;
-    openEditor(card, { image, isNew: false, preview });
+    openEditor(card, { image, isNew: false });
   }
   function showEditor() {
     const dlg = $('#dlg-edit');
@@ -343,9 +385,9 @@
     }
     markOpen();
   }
-  function closeEditor() {
-    if (!okToLeave()) return;
-    ed.dirty = false;
+  async function closeEditor() {
+    if (!await okToLeave()) return;
+    ed.dirty = false; scanToken++;
     $('#dlg-edit').close();
   }
   function markOpen() {
@@ -354,54 +396,126 @@
     const el = $(`.card[data-id="${CSS.escape(ed.card.id)}"]`);
     if (el) el.classList.add('open');
   }
+  function setMode(mode) {
+    ed.mode = mode;
+    const d = $('#dlg-edit'); d.classList.toggle('is-view', mode === 'view'); d.classList.toggle('is-edit', mode === 'edit');
+    $('.dlg-body', d).scrollTop = 0;
+  }
+  const waiting = () => cards.filter(c => c.needsReview && (!ed.card || c.id !== ed.card.id)).length;
 
-  function openEditor(card, { image, isNew, ocr, error, preview } = {}) {
-    ed.card = { ...card }; ed.image = image || null; ed.imageChanged = isNew && !!image; ed.isNew = !!isNew; ed.dirty = !!isNew;
+  function openEditor(card, { image, isNew, ocr, error, busy: isBusy } = {}) {
+    ed.card = { ...card }; ed.image = image || null; ed.imageChanged = isNew && !!image; ed.isNew = !!isNew; ed.dirty = !!isNew && !isBusy; ed.focus = null;
     const form = $('#edit-form');
+    ed.shown = new Set(ALWAYS);
     for (const k of EDIT_FIELDS) {
-      const el = form.elements[k];
-      el.value = k === 'tags' ? (card.tags || []).join(', ') : card[k] || '';
-      el.classList.toggle('ocr-hit', !!(ocr && ocr.fields[k]));
+      const v = k === 'tags' ? (card.tags || []).join(', ') : card[k] || '';
+      form.elements[k].value = v; if (v) ed.shown.add(k);
     }
-    $('#edit-title').textContent = isNew ? '新增名片' : card.name || card.company || '名片';
-    $('#edit-delete').hidden = isNew;
+    $('#edit-title').textContent = isBusy ? '辨識中' : isNew ? (ocr ? '核對名片' : '新增名片') : card.needsReview ? '核對名片' : card.name || card.company || '名片';
     setFav(!!card.favorite);
-    let notice = '';
-    if (error) notice = `<div class="notice">${esc(error)}</div>`;
-    else if (ocr) {
-      const n = Object.keys(ocr.fields).length;
-      notice = `<div class="notice ok">已辨識出 ${n} 個欄位(綠底),請核對後儲存。${ocr.unmatched && ocr.unmatched.length ? '未歸類的文字:' + esc(ocr.unmatched.join(' | ')) : ''}</div>`;
-    } else if (card.needsReview) notice = '<div class="notice">這張是批次建檔的名片,請核對欄位後按「儲存」。</div>';
-    if (!isNew && card.updatedAt) notice += `<div class="hint" style="margin-bottom:8px">建檔 ${new Date(card.createdAt).toLocaleDateString('zh-TW')} · 更新 ${new Date(card.updatedAt).toLocaleString('zh-TW')}</div>`;
-    $('#edit-notice').innerHTML = notice;
-    $('#edit-raw').textContent = card.rawText || '';
-    $('#edit-raw-wrap').hidden = !card.rawText;
-    showShot();
-    renderQuick(card);
-    const dlg = $('#dlg-edit');
+    const n = $('#edit-notice'); n.innerHTML = '';
+    if (error) n.innerHTML = `<div class="notice">${esc(error)}<div class="notice-act"><button type="button" class="btn small" data-retake>重拍</button></div></div>`;
+    else if (ocr && ocr.poor) n.innerHTML = '<div class="notice">照片偏小或模糊,有些字可能不準。靠近名片重拍會更準。<div class="notice-act"><button type="button" class="btn small" data-retake>重拍</button></div></div>';
+    if (isBusy) busy('準備中…', null);
+    $('#dlg-edit').classList.toggle('is-busy', !!isBusy);
+    const left = card.needsReview ? waiting() : 0;
+    $('#edit-save').textContent = left ? `儲存,看下一張(剩 ${left})` : '儲存';
     showEditor();
-    $('.dlg-body', dlg).scrollTop = 0;
-    if (isNew && matchMedia('(pointer:fine)').matches) setTimeout(() => form.elements.name.focus({ preventScroll: true }), 50);
-    else if (isDesktop() && !preview) setTimeout(() => $('#edit-title').focus({ preventScroll: true }), 0);
+    setMode(isNew || card.needsReview ? 'edit' : 'view');
+    renderView(); showShot(); refreshFields();
+    $('#edit-title').focus({ preventScroll: true });
   }
 
+  /* 檢視:像通訊錄一樣,常用動作放大 */
+  const telHref = p => 'tel:' + p.replace(/[^\d+#]/g, '').replace('#', ',');
+  const icon = i => `<svg class="i"><use href="#i-${i}"/></svg>`;
+  function renderView() {
+    const c = ed.card, v = $('#card-view');
+    const phone = splitMulti(c.mobile)[0] || splitMulti(c.tel)[0], mail = splitMulti(c.email)[0], web = c.website && (/^https?:/i.test(c.website) ? c.website : 'https://' + c.website);
+    const actBtn = (href, ic, label, ext) => (href ? `<a href="${esc(href)}"${ext ? ' target="_blank" rel="noopener"' : ''}>${icon(ic)}<span>${label}</span></a>` : '');
+    const row = (k, val, href) => `<li><button type="button" data-copy="${esc(val)}" title="點一下複製"><small>${FIELD_LABELS[k]}</small><span>${esc(val)}</span>${icon('copy')}</button>${href ? `<a href="${esc(href)}" aria-label="${k === 'email' ? '寄信' : '撥打'}">${icon(k === 'email' ? 'mail' : 'phone')}</a>` : ''}</li>`;
+    const rows = [];
+    for (const k of ['mobile', 'tel']) for (const p of splitMulti(c[k])) rows.push(row(k, p, telHref(p)));
+    for (const m of splitMulti(c.email)) rows.push(row('email', m, 'mailto:' + m));
+    for (const k of ['fax', 'address', 'website', 'lineId', 'taxId', 'companyEn']) if (c[k]) rows.push(row(k, c[k]));
+    v.innerHTML = `<div class="who"><h3>${esc(c.name || c.company || '(未命名)')}</h3>${c.nameEn && c.nameEn !== c.name ? `<p>${esc(c.nameEn)}</p>` : ''}
+      ${[c.department, c.title].some(Boolean) ? `<p>${esc([c.department, c.title].filter(Boolean).join(' '))}</p>` : ''}${c.name && c.company ? `<p class="co">${esc(c.company)}</p>` : ''}</div>
+      <div class="acts">${actBtn(phone && telHref(phone), 'phone', '撥打')}${actBtn(mail && 'mailto:' + mail, 'mail', '寄信')}${actBtn(c.address && 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(c.address), 'pin', '地圖', 1)}${actBtn(web, 'link', '網站', 1)}
+        <button type="button" data-contact>${icon('user')}<span>加入通訊錄</span></button></div>
+      ${ed.image ? '<button type="button" class="view-shot" data-zoom aria-label="放大名片照片"><img alt="名片照片"></button>' : ''}
+      <ul class="rows">${rows.join('')}</ul>
+      ${(c.tags || []).length ? `<div class="tags">${c.tags.map(t => `<span class="tag">#${esc(t)}</span>`).join('')}</div>` : ''}
+      ${c.notes ? `<p class="note">${esc(c.notes)}</p>` : ''}
+      ${c.createdAt ? `<p class="hint">${new Date(c.createdAt).toLocaleDateString('zh-TW')} 建檔</p>` : ''}`;
+  }
+
+  /* 編輯:照片上標出文字,欄位與照片互相對應 */
   function showShot() {
     if (ed.url) { URL.revokeObjectURL(ed.url); ed.url = null; }
     const shot = $('#edit-shot');
+    shot.replaceChildren();
     if (ed.image) {
       ed.url = URL.createObjectURL(ed.image);
-      shot.innerHTML = `<img src="${ed.url}" alt="名片照片">`;
-    } else shot.innerHTML = '<div class="none">沒有名片圖片<br>按「換照片」加入</div>';
-    $('#edit-rotate').disabled = $('#edit-reocr').disabled = !ed.image;
+      const w = document.createElement('div'); w.className = 'shot-in';
+      const img = new Image(); img.alt = '名片照片'; img.src = ed.url; w.appendChild(img);
+      if (ed.card.ocr) Review.overlay(w, ed.card.ocr, pickLine);
+      shot.appendChild(w);
+      const v = $('#card-view .view-shot img'); if (v) v.src = ed.url;
+      img.onload = refreshFields;
+    } else shot.innerHTML = '<button type="button" class="none" data-addphoto>' + icon('camera') + '加入名片照片</button>';
+    $('.shot-tools').hidden = !ed.image;
   }
+  function currentFields() {
+    const c = readForm(), out = {};
+    for (const k of EDIT_FIELDS) if (!['tags', 'notes'].includes(k) && c[k]) out[k] = c[k];
+    return out;
+  }
+  /** 依目前內容更新:顯示哪些欄位、哪些要核對、照片上的標記、剩下沒用到的文字 */
+  function refreshFields() {
+    const ocr = ed.card.ocr, fields = currentFields(), { map, check, unused } = Review.link(ocr, fields), img = $('#edit-shot img');
+    const seen = ed.card.checked || (ed.card.checked = []);
+    for (const lab of $$('#edit-fields label')) {
+      const k = lab.dataset.f, need = check.has(k) && !seen.includes(k), on = ed.focus === k;
+      lab.hidden = !ed.shown.has(k); lab.classList.toggle('check', need);
+      $$('.crop,.check-tip', lab).forEach(x => x.remove());
+      if ((need || on) && map[k] && img && img.complete && img.naturalWidth) {
+        lab.appendChild(Review.cropLines(img, ocr, map[k]));
+        if (need) { const t = document.createElement('em'); t.className = 'check-tip'; t.textContent = '和照片對一下'; lab.appendChild(t); }
+      }
+    }
+    for (const p of $$('#edit-shot polygon')) {
+      const i = +p.dataset.i;
+      p.classList.toggle('active', !!(ed.focus && map[ed.focus] && map[ed.focus].includes(i)));
+      p.classList.toggle('check', Object.keys(map).some(k => check.has(k) && !seen.includes(k) && map[k].includes(i)));
+      p.classList.toggle('unused', unused.includes(i));
+    }
+    $('#more-fields').innerHTML = EDIT_FIELDS.filter(k => !ed.shown.has(k)).map(k => `<button type="button" class="chip" data-add="${k}">+ ${FIELD_LABELS[k]}</button>`).join('');
+    $('#leftover').innerHTML = unused.length ? `<p>名片上還有這些文字,點一下填入欄位</p><div class="chips">${unused.map(i => `<button type="button" class="chip" data-line="${i}">${esc(ocr.lines[i].text)}</button>`).join('')}</div>` : '';
+  }
+  function putField(k, v, append) {
+    const el = $('#edit-form').elements[k];
+    el.value = append && el.value.trim() ? el.value.trim() + (k === 'notes' ? '\n' : ' / ') + v : v;
+    ed.shown.add(k); ed.dirty = true; ed.focus = k; refreshFields();
+  }
+  /** 點照片上的一行文字 → 選要填到哪個欄位 */
+  async function pickLine(i) {
+    const text = ed.card.ocr.lines[i].text, form = $('#edit-form'), clean = text.replace(/^\s*(手機|行動電話|電話|傳真|地址|信箱|網址|統一編號|統編|公司|e-?mail|mobile|cell|tel|fax|phone|[TMFEWA])\s*[:：.]\s*/i, '').trim();
+    const order = [...(ed.focus ? [ed.focus] : []), ...EDIT_FIELDS.filter(k => k !== ed.focus && k !== 'tags')];
+    const k = await ask('填到哪個欄位?', `<p class="pick">${esc(text)}</p>`, order.map(k => [k, FIELD_LABELS[k], form.elements[k].value.trim() ? '' : 'soft']).concat([['copy', '複製文字', 'ghost']]));
+    if (!k) return;
+    if (k === 'copy') return copy(text);
+    let append = false;
+    if ((MULTI.includes(k) || k === 'notes') && form.elements[k].value.trim() && !form.elements[k].value.includes(clean)) append = k === 'notes' || await ask(`${FIELD_LABELS[k]}已經有內容`, `<p class="pick">${esc(form.elements[k].value)}</p>`, [[false, '取代'], [true, '加在後面', 'primary']]);
+    if (append === null) return;
+    putField(k, clean, append);
+  }
+  async function copy(t) { try { await navigator.clipboard.writeText(t); toast('已複製'); } catch (e) { toast('這個瀏覽器不能自動複製'); } }
 
-  function renderQuick(c) {
-    const links = [];
-    for (const p of splitMulti(c.mobile).concat(splitMulti(c.tel))) links.push(`<a href="tel:${esc(p.replace(/[^\d+#]/g, '').replace('#', ','))}"><svg class="i"><use href="#i-phone"/></svg>${esc(p)}</a>`);
-    for (const m of splitMulti(c.email)) links.push(`<a href="mailto:${esc(m)}"><svg class="i"><use href="#i-mail"/></svg>${esc(m)}</a>`);
-    if (c.address) links.push(`<a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(c.address)}"><svg class="i"><use href="#i-pin"/></svg>地圖</a>`);
-    if (c.website) links.push(`<a target="_blank" rel="noopener" href="${esc(/^https?:/i.test(c.website) ? c.website : 'https://' + c.website)}"><svg class="i"><use href="#i-link"/></svg>網站</a>`);
-    $('#edit-quick').innerHTML = links.join('');
+  /** 加入手機通訊錄:能分享檔案就用系統分享,否則下載 vCard */
+  async function addContact(c) {
+    const name = `${c.name || c.company || 'card'}.vcf`, f = new File([toVcard(c)], name, { type: 'text/vcard' });
+    if (!isDesktop() && navigator.canShare && navigator.canShare({ files: [f] })) { try { await navigator.share({ files: [f] }); return; } catch (e) { if (e.name === 'AbortError') return; } }
+    download(f, name); toast('已下載聯絡人檔案,開啟即可加入通訊錄', 3500);
   }
 
   function setFav(on) {
@@ -445,7 +559,7 @@
         m[k] = nv;
       }
     }
-    m.rawText = neu.rawText || old.rawText;
+    m.rawText = neu.rawText || old.rawText; if (neu.ocr) m.ocr = neu.ocr;
     m.favorite = old.favorite || neu.favorite;
     return m;
   }
@@ -453,23 +567,37 @@
   async function saveEditor() {
     let c = readForm();
     if (!c.name && !c.company && !c.mobile && !c.tel && !c.email) { toast('請至少填入姓名、公司、電話或 Email 其中一項'); return false; }
-    c.needsReview = false;
+    const queued = c.needsReview; c.needsReview = false; delete c.checked;
     let image = ed.imageChanged ? ed.image : null;
-    if (ed.isNew) {
+    let absorbed = null; // 批次建檔的名片併入既有名片後,原本那張要移除
+    if (ed.isNew || queued) {
       const dup = findDuplicate(c);
-      if (dup && confirm(`這張名片看起來和既有的「${dup.name || dup.company}${dup.company && dup.name ? '(' + dup.company + ')' : ''}」是同一人。\n\n按「確定」合併到既有名片(新資料覆蓋、電話與 Email 累加、舊職稱記入備註);\n按「取消」另存一張新名片。`)) {
-        c = mergeInto(dup, c);
-        if (image) dropThumb(dup.id);
+      if (dup) {
+        const v = await ask('名片庫裡已經有這個人', `<p class="pick">${esc([dup.name, dup.title, dup.company].filter(Boolean).join(' · '))}</p><p>合併會更新成新名片的內容,電話與 Email 都保留,舊職稱記到備註。</p>`, [['new', '另存一張'], ['merge', '合併', 'primary']]);
+        if (!v) return false;
+        if (v === 'merge') {
+          if (queued) { absorbed = c.id; image = image || ed.image; }
+          c = mergeInto(dup, c); c.needsReview = false;
+          if (image) dropThumb(dup.id);
+        }
       }
-    } else if (image) dropThumb(c.id);
+    }
+    if (image) dropThumb(c.id);
     const saved = await Store.saveCard(c, image);
+    if (absorbed && absorbed !== saved.id) { await Store.deleteCard(absorbed); dropThumb(absorbed); }
     const wasNew = ed.isNew;
     ed.dirty = false;
+    if (wasNew) Store.persist(); // 請瀏覽器不要自動清掉資料
+    await refresh();
+    if (queued) {
+      if (nextReview()) toast('已儲存');
+      else { $('#dlg-edit').close(); filters.review = false; render(); toast('全部核對完成'); }
+      return true;
+    }
     if (isDesktop()) {
-      await refresh();
       const fresh = cards.find(x => x.id === saved.id);
-      if (fresh) openEditor(fresh, { image: saved.hasImage ? await Store.getImage(saved.id).catch(() => null) : null, isNew: false, preview: true });
-    } else { $('#dlg-edit').close(); await refresh(); }
+      if (fresh) await openCard(fresh, { force: true });
+    } else $('#dlg-edit').close();
     toast(wasNew ? '已存入名片庫' : '已更新');
     return true;
   }
@@ -482,36 +610,27 @@
     const g = c.getContext('2d');
     g.translate(c.width / 2, c.height / 2); g.rotate(Math.PI / 2); g.drawImage(bmp, -bmp.width / 2, -bmp.height / 2);
     ed.image = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.88));
-    ed.imageChanged = true;
-    showShot();
+    ed.imageChanged = true; ed.dirty = true; ed.card.ocr = null; // 轉過之後文字位置不再對得上
+    showShot(); refreshFields();
   }
 
   async function reOcr(file) {
-    const src = file || ed.image;
+    const src = file || ed.image, token = ++scanToken, still = () => token === scanToken && $('#dlg-edit').open;
     if (!src) return;
-    const job = jobUi('重新辨識');
+    $('#dlg-edit').classList.add('is-busy');
     try {
-      const prep = await OCR.prepare(src);
-      if (file) { ed.image = prep.image; ed.imageChanged = true; showShot(); }
-      const r = await runOcr(prep, job);
-      job.done();
-      const form = $('#edit-form');
-      let n = 0;
-      for (const [k, v] of Object.entries(r.fields)) {
-        const el = form.elements[k];
-        if (el && v && (!el.value.trim() || confirmOverwrite(k, el.value, v))) { el.value = v; el.classList.add('ocr-hit'); n++; }
-      }
-      ed.card.rawText = r.text;
-      $('#edit-raw').textContent = r.text; $('#edit-raw-wrap').hidden = !r.text;
-      toast(`辨識完成,更新 ${n} 個欄位`);
-    } catch (e) { job.fail(e.message || String(e)); }
-  }
-  let overwriteAll = null;
-  function confirmOverwrite(k, oldV, newV) {
-    if (oldV.trim() === newV.trim()) return false;
-    if (overwriteAll === null) overwriteAll = confirm('辨識結果和目前欄位內容不同。要用新的辨識結果覆蓋已填的欄位嗎?\n(取消 = 只補空白欄位)');
-    setTimeout(() => { overwriteAll = null; }, 0);
-    return overwriteAll;
+      const prep = await OCR.prepare(src, { autoCrop: settings.autoCrop });
+      const r = await runOcr(prep, (s, p, ...x) => still() && busy(statusText(s, p, ...x), p));
+      if (!still()) return;
+      const form = $('#edit-form'), diff = Object.entries(r.fields).filter(([k, v]) => form.elements[k] && form.elements[k].value.trim() && form.elements[k].value.trim() !== v);
+      const over = diff.length ? await ask('辨識結果和目前內容不同', `<ul>${diff.map(([k, v]) => `<li><small>${FIELD_LABELS[k]}</small> ${esc(form.elements[k].value)} → <b>${esc(v)}</b></li>`).join('')}</ul>`, [[false, '保留目前內容'], [true, '用新的結果', 'primary']]) : false;
+      ed.image = prep.image; ed.imageChanged = true; ed.dirty = true;
+      ed.card.ocr = Review.pack(r); ed.card.rawText = r.text; ed.card.checked = [];
+      for (const [k, v] of Object.entries(r.fields)) if (form.elements[k] && (over || !form.elements[k].value.trim())) { form.elements[k].value = v; ed.shown.add(k); }
+      $('#edit-notice').innerHTML = '';
+      showShot(); refreshFields();
+    } catch (e) { if (still()) { $('#edit-notice').innerHTML = `<div class="notice">${esc(e.message || String(e))}</div>`; if (file) { ed.image = file; ed.imageChanged = true; ed.card.ocr = null; showShot(); } } }
+    finally { if (still()) $('#dlg-edit').classList.remove('is-busy'); }
   }
 
   /* ---------- 匯出 ---------- */
@@ -628,7 +747,7 @@
     list = list.map(c => ({ ...c, id: c.id || Store.newId(), tags: c.tags || [], createdAt: c.createdAt || now, updatedAt: c.updatedAt || now, hasImage: !!(c.hasImage && images.has(c.id)) }));
     const existing = new Set(cards.map(c => c.id));
     const overwrite = list.filter(c => existing.has(c.id)).length;
-    if (overwrite && !confirm(`其中 ${overwrite} 張和名片庫中的名片相同(同一份備份),要以檔案內容覆蓋嗎?`)) list = list.filter(c => !existing.has(c.id));
+    if (overwrite && !await ask(`${overwrite} 張已經在名片庫裡`, '<p>要換成檔案裡的內容嗎?</p>', [[null, '略過這些'], [true, '換成檔案內容', 'primary']])) list = list.filter(c => !existing.has(c.id));
     for (const c of list) dropThumb(c.id);
     await Store.putMany(list, images);
     await refresh();
@@ -665,6 +784,7 @@
     const est = await Store.estimate();
     $('#set-storage').textContent = `名片 ${cards.length} 張` + (est ? `,已使用約 ${(est.usage / 1048576).toFixed(1)} MB` : '') +
       '。資料只存在這台裝置的瀏覽器,清除瀏覽資料會一併刪除,請定期「完整備份」。';
+    openSettings.sync();
     $('#dlg-settings').showModal();
   }
 
@@ -691,7 +811,7 @@
     $('#bb-scan').onclick = () => act('scan');
     $('#btn-cam').hidden = !Camera.supported();
     $('#btn-cam').onclick = () => openCamera();
-    $('#btn-new').onclick = () => { if (okToLeave()) openEditor({ tags: [] }, { isNew: true }); };
+    $('#btn-new').onclick = async () => { if (await okToLeave()) { openEditor({ tags: [] }, { isNew: true }); ed.dirty = false; } };
     Camera.bind();
     $('#file-scan').onchange = e => { scanFiles(e.target.files); e.target.value = ''; };
     $('#file-import').onchange = e => { if (e.target.files[0]) importFile(e.target.files[0]); e.target.value = ''; };
@@ -712,24 +832,44 @@
     $('#edit-fav').onclick = () => setFav(!ed.card.favorite);
     $('#edit-rotate').onclick = rotateImage;
     $('#edit-reocr').onclick = () => reOcr();
-    $('#edit-photo').onclick = () => {
+    const pickPhoto = () => {
       const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*';
       inp.onchange = () => inp.files[0] && reOcr(inp.files[0]); inp.click();
     };
-    $('#edit-shot').onclick = e => { if (e.target.tagName === 'IMG') { $('#zoom img').src = e.target.src; $('#zoom').classList.add('on'); } };
+    $('#edit-photo').onclick = pickPhoto;
+    const zoom = src => { const z = $('#zoom'); $('img', z).src = src; (isDesktop() ? document.body : $('#dlg-edit')).appendChild(z); z.classList.add('on'); };
     $('#zoom').onclick = () => $('#zoom').classList.remove('on');
-    $('#edit-delete').onclick = async () => {
-      if (!confirm(`確定刪除「${ed.card.name || ed.card.company || '這張名片'}」?`)) return;
-      await Store.deleteCard(ed.card.id); dropThumb(ed.card.id);
-      ed.dirty = false; $('#dlg-edit').close(); await refresh(); toast('已刪除');
+    $('#edit-shot').onclick = e => { if (e.target.closest('[data-addphoto]')) pickPhoto(); else if (ed.url) zoom(ed.url); };
+    $('#edit-notice').onclick = async e => { if (!e.target.closest('[data-retake]')) return; ed.dirty = false; $('#dlg-edit').close(); act('scan'); };
+    $('#card-view').onclick = e => {
+      const c = e.target.closest('[data-copy]');
+      if (c) copy(c.dataset.copy); else if (e.target.closest('[data-contact]')) addContact(ed.card); else if (e.target.closest('[data-zoom]')) zoom(ed.url);
     };
-    $('#edit-vcf').onclick = () => { const c = readForm(); download(toVcard(c), `${c.name || c.company || 'card'}.vcf`, 'text/vcard'); };
-    $('#edit-fields').addEventListener('input', e => { ed.dirty = true; e.target.classList.remove('ocr-hit'); renderQuick(readForm()); });
+    $('#edit-start').onclick = () => { setMode('edit'); refreshFields(); };
+    $('#edit-cancel').onclick = async () => {
+      if (ed.isNew || ed.card.needsReview) return closeEditor();
+      if (!await okToLeave()) return;
+      const c = cards.find(x => x.id === ed.card.id); ed.dirty = false; if (c) openCard(c, { force: true });
+    };
+    $('#edit-delete').onclick = async () => {
+      const c = cards.find(x => x.id === ed.card.id), image = c.hasImage ? await Store.getImage(c.id).catch(() => null) : null;
+      await Store.deleteCard(c.id); dropThumb(c.id);
+      ed.dirty = false; $('#dlg-edit').close(); await refresh();
+      toast(`已刪除「${c.name || c.company || '名片'}」`, 8000, { label: '復原', fn: async () => { await Store.putMany([c], new Map(image ? [[c.id, image]] : [])); await refresh(); toast('已復原'); } });
+    };
+    const ff = $('#edit-fields');
+    ff.addEventListener('focusin', e => { const l = e.target.closest('label'); if (l && ed.focus !== l.dataset.f) { ed.focus = l.dataset.f; refreshFields(); } });
+    ff.addEventListener('focusout', e => { const l = e.target.closest('label'); if (l && l.classList.contains('check')) ed.card.checked.push(l.dataset.f); }); // 點進去看過就不再提醒
+    ff.addEventListener('input', e => { ed.dirty = true; clearTimeout(ff.t); ff.t = setTimeout(refreshFields, 250); });
+    $('.form-col').addEventListener('click', e => {
+      const a = e.target.closest('[data-add]'), l = e.target.closest('[data-line]');
+      if (a) { ed.shown.add(a.dataset.add); refreshFields(); $('#edit-form').elements[a.dataset.add].focus(); } else if (l) pickLine(+l.dataset.line);
+    });
 
     const sf = $('#dlg-settings form');
     sf.addEventListener('submit', e => {
       e.preventDefault();
-      settings.engine = sf.elements.engine.value || 'tesseract'; settings.langs = sf.elements.langs.value;
+      settings.engine = sf.elements.engine.value || 'paddle'; settings.langs = sf.elements.langs.value;
       settings.apiKey = sf.elements.apiKey.value.trim(); settings.model = sf.elements.model.value;
       settings.mcServer = sf.elements.mcServer.value.trim(); settings.mcModel = sf.elements.mcModel.value.trim() || 'minicpm-ocr';
       settings.mcKey = sf.elements.mcKey.value.trim(); settings.mcMode = sf.elements.mcMode.value;
@@ -738,6 +878,8 @@
       if (settings.engine === 'claude' && !settings.apiKey) { toast('使用 Claude 需要輸入 API 金鑰'); return; }
       saveSettings(); $('#dlg-settings').close(); applyLayout(); toast('設定已儲存');
     });
+    const showFor = () => $$('[data-for]', sf).forEach(x => { x.hidden = sf.elements.engine.value !== x.dataset.for; });
+    sf.addEventListener('change', showFor); openSettings.sync = showFor;
     $('#set-mc-test').onclick = async () => {
       const out = $('#set-mc-result'), f = sf.elements;
       out.textContent = '連線中…';
@@ -750,7 +892,7 @@
     $('#set-persist').onclick = async () => toast((await Store.persist()) ? '瀏覽器已同意永久保存,不會因空間不足自動清除' : '瀏覽器未同意(可把網頁加入主畫面後再試)', 4000);
     $('#set-demo').onclick = async () => { $('#dlg-settings').close(); await loadDemo(); };
     $('#set-clear').onclick = async () => {
-      if (!confirm(`確定刪除全部 ${cards.length} 張名片?此動作無法復原,建議先「完整備份」。`)) return;
+      if (!await ask(`刪除全部 ${cards.length} 張名片?`, '<p>刪除後無法復原,建議先做完整備份。</p>', [[null, '取消', 'primary'], [true, '全部刪除', 'danger']])) return;
       await Store.clearAll(); thumbs.forEach(u => URL.revokeObjectURL(u)); thumbs.clear();
       $('#dlg-settings').close(); await refresh(); toast('已清除');
     };
@@ -762,7 +904,7 @@
     addEventListener('dragover', e => e.preventDefault());
     addEventListener('drop', e => { e.preventDefault(); dragN = 0; document.body.classList.remove('dragging'); if (e.dataTransfer.files.length) scanFiles(e.dataTransfer.files); });
     addEventListener('paste', e => {
-      if (document.querySelector('dialog[open]')) return;
+      if (anyModal()) return;
       const files = [...(e.clipboardData && e.clipboardData.files || [])].filter(f => /^image\//.test(f.type));
       if (files.length) { e.preventDefault(); scanFiles(files); }
     });
@@ -777,7 +919,9 @@
     return $('#q').value.trim() ? [] : $$('.group').map(s => ({ key: s.dataset.key }));
   }
 
-  function openCamera() {
+  async function openCamera() {
+    if (!await okToLeave()) return;
+    ed.dirty = false; warmUp();
     Camera.open({
       onShots: files => scanFiles(files),
       onPickFile: () => $('#file-scan').click(),
@@ -786,8 +930,8 @@
   }
 
   function act(a) {
-    if (a === 'scan') { if (!isDesktop() && Camera.supported()) openCamera(); else $('#file-scan').click(); }
-    else if (a === 'scan-file') $('#file-scan').click();
+    if (a === 'scan') { if (!isDesktop() && Camera.supported()) openCamera(); else { warmUp(); $('#file-scan').click(); } }
+    else if (a === 'scan-file') { warmUp(); $('#file-scan').click(); }
     else if (a === 'import') $('#file-import').click();
     else if (a === 'demo') loadDemo();
     else if (a === 'settings') openSettings();
@@ -810,9 +954,9 @@
     if (settings.mcServer || settings.mcProbed || !/^https?:$/.test(location.protocol) || /github\.io$/.test(location.hostname)) return;
     try {
       const r = await fetch('/minicpm/v1/models', { cache: 'no-store' });
-      if (!r.ok) return;
+      if (!r.ok || !/json/.test(r.headers.get('content-type') || '')) return; // 有些主機對任何網址都回傳網頁
       settings.mcServer = '/minicpm';
-      if (settings.engine === 'tesseract') settings.engine = 'minicpm';
+      if (settings.engine === 'paddle') settings.engine = 'minicpm';
       settings.mcProbed = true; saveSettings();
       toast('偵測到 MiniCPM-OCR 伺服器,已改用它辨識(可在設定切換)', 4500);
     } catch (e) { /* 沒有代理 */ }

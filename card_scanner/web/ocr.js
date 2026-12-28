@@ -92,9 +92,16 @@
    * 方向(0/90/180/270)由 OCR 判斷後再更新 image。
    */
   async function prepare(file, { autoCrop = true } = {}) {
-    const bmp = await loadBitmap(file);
-    let work = fit(bmp, MAX_WORK);
+    const bmp = await loadBitmap(file), full = fit(bmp, 2600);
     if (bmp.close) bmp.close();
+    return { canvas: full, image: await toBlob(fit(full, 1600), 'image/jpeg', 0.88), rotate: 0, autoCrop, straight: false, info: {} };
+  }
+
+  /** PaddleOCR 以外的引擎用:依背景色找名片外框、裁切、拉正(PaddleOCR 由文字位置自行處理) */
+  async function straighten(prep) {
+    if (prep.straight) return prep;
+    const autoCrop = prep.autoCrop;
+    let work = prep.canvas;
     const info = { cropped: false, skew: 0 };
     if (autoCrop) {
       const a = analyze(work);
@@ -126,7 +133,7 @@
       info.skew += skew;
     }
     const image = await toBlob(fit(work, 1600), 'image/jpeg', 0.88);
-    return { canvas: work, image, rotate: 0, info };
+    return Object.assign(prep, { canvas: work, image, info, straight: true });
   }
 
   /** OCR 用影像:放大到文字夠大、去陰影、深底白字反相 */
@@ -170,6 +177,7 @@
   }
 
   async function tesseract(prep, { langs = 'chi_tra', onProgress } = {}) {
+    await straighten(prep);
     progressHolder.fn = onProgress;
     const worker = await getWorker(langs, progressHolder);
     // PSM 11(稀疏文字):名片常是左右分欄、大小字混排,逐塊找字比預設的單一區塊(PSM 6)準
@@ -228,6 +236,7 @@
 看不清楚或名片上沒有的欄位填空字串,不要猜測或補造。`;
 
   async function claude(prep, { apiKey, model = 'claude-opus-5-5', onProgress } = {}) {
+    await straighten(prep);
     if (!apiKey) throw new Error('請先在「設定」輸入 Anthropic API 金鑰');
     onProgress && onProgress('載入 Claude SDK', 0.1);
     let mod;
@@ -274,6 +283,21 @@
     return { text: out.rawText || '', fields, unmatched: out.other ? [out.other] : [], model: msg.model };
   }
 
+  /* ---------- PaddleOCR(預設引擎) ---------- */
+  async function paddle(prep, { onProgress } = {}) {
+    const r = await root.CardPaddle.recognize(prep.canvas, { onProgress, autoCrop: prep.autoCrop });
+    if (!r.lines.length) throw new Error('照片裡找不到文字,請靠近名片、對準焦距再拍一次');
+    prep.rotate = r.rotate; prep.straight = true;
+    // 字太小或整體沒把握:提醒重拍
+    const hs = r.lines.map(l => l.h).sort((a, b) => a - b), n = r.lines.reduce((s, l) => s + l.text.length, 0), avg = r.lines.reduce((s, l) => s + l.conf * l.text.length, 0) / n;
+    const poor = hs[hs.length >> 1] < 22 || avg < 0.86;
+    prep.canvas = r.canvas;
+    prep.image = await toBlob(fit(r.canvas, 1600), 'image/jpeg', 0.88);
+    const text = r.lines.map(l => l.text).join("\n");
+    const parsed = root.CardParser.parseCardText(r.lines);
+    return { text, fields: parsed.fields, unmatched: parsed.unmatched, lines: r.lines.map(l => ({ text: l.text, conf: l.conf, low: l.low, h: l.h, quad: l.quad })), size: [r.width, r.height], rotate: r.rotate, engine: 'paddle', poor };
+  }
+
   /* ---------- MiniCPM-OCR(自架伺服器,OpenAI 相容 API) ----------
    * OpenBMB 的 1.3B OCR 模型,用 llama.cpp(llama-server,可純 CPU)、Ollama 或 vLLM 在自己的電腦 / 伺服器上執行,
    * 這裡透過 /v1/chat/completions 呼叫。兩種模式:
@@ -317,6 +341,7 @@
 
   /** MiniCPM-OCR 不判斷照片方向:結果太少(主要欄位 < 2)時,依序試 180°/90°/270°,保留欄位最多的結果 */
   async function minicpm(prep, opts = {}) {
+    await straighten(prep);
     let best = await minicpmOnce(prep.image, opts), bestRot = 0;
     if (keyFieldCount(best.fields) < 2 && prep.canvas) {
       const portrait = prep.canvas.height > prep.canvas.width * 1.15;
@@ -396,5 +421,5 @@
     });
   }
 
-  root.CardOCR = { prepare, tesseract, claude, minicpm, minicpmPing, minicpmEndpoint, parseKie, blobToBase64, CLAUDE_FIELDS, ocrCanvas };
+  root.CardOCR = { prepare, paddle, tesseract, claude, minicpm, minicpmPing, minicpmEndpoint, parseKie, blobToBase64, CLAUDE_FIELDS, ocrCanvas };
 })(typeof self !== 'undefined' ? self : this);

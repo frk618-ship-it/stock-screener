@@ -234,3 +234,60 @@ test('English phone labels must be whole words (Director is not "direct", Office
   assert.equal(f.title, 'Director of Sales, APAC / Chief Financial Officer');
   assert.equal(f.tel, '02-1234-5678');
 });
+
+/* ---------- PaddleOCR pipeline, script unification, parser rules added with it ---------- */
+const PD = require(path.join(web, 'paddle.js')), HT = require(path.join(web, 'hant.js')), DICT = require(path.join(web, 'paddle_dict.js'));
+
+test('boxesFromMap finds a tilted text line and expands it to the full glyph height', () => {
+  const W = 200, H = 120, m = new Float32Array(W * H), a = 8 * Math.PI / 180;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const u = (x - 100) * Math.cos(a) + (y - 60) * Math.sin(a), v = -(x - 100) * Math.sin(a) + (y - 60) * Math.cos(a);
+    if (Math.abs(u) < 60 && Math.abs(v) < 6) m[y * W + x] = 0.95;
+  }
+  const [b, ...rest] = PD.boxesFromMap(m, W, H, 2, 2);
+  assert.equal(rest.length, 0);
+  assert.ok(Math.abs(b.angle - a) < 0.03 && Math.abs(b.cx - 200) < 3 && Math.abs(b.cy - 120) < 3);
+  assert.ok(b.h > 30 && b.w > 250, `${b.w}x${b.h}`);
+});
+
+test('decodeCtc collapses repeats, drops blanks and maps the last class to a space', () => {
+  const dict = ['王', 'A'], seq = [0, 1, 1, 0, 1, 2, 3, 2], C = 4, d = new Float32Array(seq.length * C);
+  seq.forEach((k, t) => { d[t * C + k] = 0.9; });
+  const r = PD.decodeCtc(d, seq.length, C, dict);
+  assert.equal(r.text, '王王A A');
+  assert.ok(Math.abs(r.conf - 0.9) < 1e-6);
+  assert.equal(DICT.length, 18383);
+});
+
+test('groupRows joins a label with its value but keeps separate columns apart', () => {
+  const L = (text, x, y, w, h = 30) => ({ text, conf: 1, cx: x + w / 2, cy: y, w, h, angle: 0 });
+  assert.deepEqual(PD.groupRows([L('06-505-0001', 160, 100, 200), L('電話', 0, 100, 60), L('M: 0912-345-678', 700, 101, 260), L('林雅婷', 0, 20, 150, 60)]).map(r => r.text), ['林雅婷', '電話 06-505-0001', 'M: 0912-345-678']);
+});
+
+test('simplified look-alikes are unified only on traditional cards, never touching surnames', () => {
+  assert.equal(HT.unify('鈺豐贸易有限公司 台灣電話'), '鈺豐貿易有限公司 台灣電話');
+  assert.equal(HT.unify('上海东方贸易有限公司 电话'), '上海东方贸易有限公司 电话');
+  assert.equal(HT.unify('株式会社東和金属'), '株式会社東和金属');
+  assert.equal(HT.unify('范姜立群 余天后 里長 云 電話'), '范姜立群 余天后 里長 云 電話');
+});
+
+test('parser: rules for layouts the new engine reads correctly', () => {
+  const f = t => P.parseCardText(t).fields;
+  assert.equal(f('台中市西屯區工業區一路100號5樓').address, '台中市西屯區工業區一路100號5樓');
+  assert.deepEqual(f('永昌會計師事務所\n許文龍\n會計師'), { name: '許文龍', company: '永昌會計師事務所', title: '會計師' });
+  assert.deepEqual(f('歐陽志遠\n研發處長'), { name: '歐陽志遠', title: '研發處長' });
+  assert.deepEqual(f('總經理 黃 俊 傑'), { name: '黃俊傑', title: '總經理' });
+  assert.deepEqual(f('劉怡君\nIvy Liu 業務專員'), { name: '劉怡君', nameEn: 'Ivy Liu', title: '業務專員' });
+  assert.deepEqual(f('T 03-591-0000 #33\nF 03-591-0001\nW www.tsing-lab.org.tw'), { tel: '03-591-0000 #33', fax: '03-591-0001', website: 'www.tsing-lab.org.tw' });
+  assert.equal(f('電話 (02)2505-3377 分機 51').tel, '(02)2505-3377 #51');
+  assert.equal(f('廠址:苗栗縣竹南鎮科東三路12號').address, '苗栗縣竹南鎮科東三路12號');
+  assert.equal(f('www.lumiere-optics.fr').website, 'www.lumiere-optics.fr');
+  assert.equal(f('律師 范薑立群').name, '范姜立群');
+});
+
+test('parser: the largest text wins as the name; locate maps fields back to lines', () => {
+  const lines = [{ text: '海德熱傳科技股份有限公司', h: 30 }, { text: '方正', h: 24 }, { text: '林立', h: 70 }, { text: 'M: 0912-345-678', h: 24 }, { text: '工廠製造', h: 24 }];
+  const { fields } = P.parseCardText(lines);
+  assert.equal(fields.name, '林立');
+  assert.deepEqual(P.locate(fields, lines.map(l => l.text)), { company: [0], name: [2], mobile: [3] });
+});

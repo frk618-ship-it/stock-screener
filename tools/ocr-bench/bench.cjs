@@ -1,108 +1,68 @@
-// 辨識率基準測試:4 張合成名片 × 6 種拍攝狀況(乾淨、桌面傾斜、陰影低對比、轉 90°、小又模糊、倒置傾斜),
-// 走 App 本身的前處理與 Tesseract 流程,計算欄位正確率。用法見 README.md。
+// 辨識率基準測試:24 張虛構名片 × 8 種拍攝狀況,走 App 實際流程,計算欄位正確率。用法見 README.md。
+// node bench.cjs [--engine paddle,tesseract] [--set dev|holdout|final|all] [--cards d1,h2] [--conds clean,...] [--page dist/index.html] [-v]
 const { chromium } = require('playwright');
 const fs = require('fs'), path = require('path');
-const NM = path.join(__dirname, 'node_modules');
-const PAGE = process.argv[2] || path.join(__dirname, '..', '..', 'dist', 'index.html');
-const ONLY = process.argv[3];
-// ENGINE=minicpm MC_SERVER=http://127.0.0.1:18499 [MC_MODE=kie] [MC_KEY=…]:改測自架的 MiniCPM-OCR
-const ENGINE = process.env.ENGINE || 'tesseract';
-const MC = { serverUrl: process.env.MC_SERVER || 'http://127.0.0.1:18499', model: process.env.MC_MODEL || 'minicpm-ocr', apiKey: process.env.MC_KEY || '', mode: process.env.MC_MODE || 'text' };
-const OUT = path.join(__dirname, 'out'); fs.mkdirSync(OUT, { recursive: true });
-const CARDS = [
-  { id: 'A', truth: { name: '林雅婷', company: '星河光電股份有限公司', title: '資深採購專員', mobile: '0912-345-678', tel: '03-578-1234 #215', email: 'yating.lin@galaxy-opto.com.tw', address: '新竹市東區園區二路 18 號' },
-    draw: `bg('#f7f3ea'); rect(0,0,18,600,'#173c66');
-      t('星河光電股份有限公司',70,90,40,700,'#173c66'); t('Galaxy Opto Corp.',70,140,28);
-      t('林雅婷',70,250,56,700); t('採購部 資深採購專員',70,310,30);
-      t('M: 0912-345-678',600,250,28); t('T: 03-578-1234 #215',600,300,28); t('yating.lin@galaxy-opto.com.tw',600,350,26);
-      t('新竹市東區園區二路 18 號',70,520,30);` },
-  { id: 'B', truth: { name: '陳建宏', company: '宏碩真空設備有限公司', title: '業務經理', mobile: '0928-111-222', tel: '06-505-0001', email: 'kh.chen@hongshuo-vac.com', address: '台南市新市區南科三路 9 號' },
-    draw: `bg('#ffffff'); rect(0,480,1050,120,'#0e5a8a');
-      t('宏碩真空設備有限公司',520,80,34,700,'#0e5a8a'); t('陳建宏',90,220,60,700); t('業務經理',300,220,30,400,'#555');
-      t('手機 0928-111-222',90,320,28); t('電話 06-505-0001',90,365,28); t('E-mail kh.chen@hongshuo-vac.com',90,410,26);
-      t('台南市新市區南科三路 9 號',90,550,28,400,'#ffffff');` },
-  { id: 'C', truth: { name: 'Emily Carter', company: 'Northwind Materials Inc.', title: 'Director of Sales, APAC', mobile: '', tel: '+1 (415) 555-0134', email: 'emily.carter@northwind.com' },
-    draw: `bg('#1d2633');
-      t('NORTHWIND',70,110,52,700,'#e9b44c'); t('Northwind Materials Inc.',70,160,26,400,'#d8dde5');
-      t('Emily Carter',70,300,50,700,'#ffffff'); t('Director of Sales, APAC',70,350,28,400,'#d8dde5');
-      t('Tel +1 (415) 555-0134',600,300,26,400,'#ffffff'); t('emily.carter@northwind.com',600,345,24,400,'#ffffff');` },
-  { id: 'D', truth: { name: '王志明', company: '晶達半導體股份有限公司', title: '副理', tel: '03-563-6688 #7721', fax: '03-563-6689', email: 'cmwang@jingda-semi.com.tw', address: '新竹科學園區力行六路 8 號' },
-    draw: `bg('#fbfbf8');
-      t('晶達半導體股份有限公司',70,80,36,700,'#7a1f1f'); t('JINGDA SEMICONDUCTOR CORP.',70,120,22,400,'#7a1f1f');
-      t('王志明',70,230,52,700); t('製程整合處 副理',260,230,28);
-      t('TEL: 03-563-6688 #7721',70,330,26); t('FAX: 03-563-6689',70,370,26); t('cmwang@jingda-semi.com.tw',70,410,26);
-      t('新竹科學園區力行六路 8 號',70,540,28);` },
-];
-const VARIANTS = ['clean', 'table-skew', 'shadow-lowcontrast', 'rot90', 'small-blurry', 'rot180-skew'];
-const norm = s => String(s || '').normalize('NFKC').replace(/[\s\-()#.,]/g, '').toLowerCase();
+const CARDS = require('./cards.cjs');
+const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i < 0 ? d : process.argv[i + 1]; };
+const NM = process.env.BENCH_MODULES || path.join(__dirname, 'node_modules');
+const MODELS = process.env.BENCH_MODELS || path.join(__dirname, 'models');
+const PAGE = arg('page', path.join(__dirname, '..', '..', 'dist', 'index.html')), OUT = arg('out', path.join(__dirname, 'out'));
+const set = arg('set', 'all'), engines = arg('engine', 'paddle').split(','), V = process.argv.includes('-v'), WORKERS = +arg('workers', 4);
+fs.mkdirSync(OUT, { recursive: true });
+// 用瀏覽器的 3D 變形與濾鏡模擬:rz 旋轉、rx/ry 透視、scale 大小、f 濾鏡、shade 陰影、q JPEG 品質
+const CONDS = {
+  clean: { full: 1, q: 92 }, table: { rz: 6, q: 85 }, tilt: { rz: -4, rx: 24, ry: -14, q: 85 }, shadow: { rz: 3, shade: 1, q: 82 },
+  rot90: { rz: 92, scale: 0.86, q: 85 }, upside: { rz: 176, q: 85 }, small: { rz: 2, scale: 0.42, f: 'blur(.55px)', q: 62 }, dim: { rz: -2, f: 'brightness(.5) contrast(.8) blur(.5px)', noise: 1, q: 70 },
+};
+const norm = s => String(s || '').normalize('NFKC').replace(/臺/g, '台').replace(/[\s\-()#.,:/]/g, '').toLowerCase();
+const html = (c, o) => `<body style="margin:0;width:1200px;height:900px;overflow:hidden;background:${o.full ? '#fff' : 'repeating-linear-gradient(92deg,#6b5a4a 0 7px,#645342 7px 15px,#705e4c 15px 21px)'}">
+<div style="position:absolute;inset:0;perspective:1500px;filter:${o.f || 'none'}"><div style="position:absolute;left:${o.full ? 0 : 150}px;top:${o.full ? 0 : 177}px;width:900px;height:545px;background:${c.bg};overflow:hidden;box-shadow:${o.full ? 'none' : '0 6px 22px rgba(0,0,0,.5)'};transform:rotateX(${o.rx || 0}deg) rotateY(${o.ry || 0}deg) rotate(${o.rz || 0}deg) scale(${o.scale || 1})">${c.html}</div></div>
+${o.shade ? '<div style="position:absolute;inset:0;background:linear-gradient(105deg,rgba(0,0,0,0) 30%,rgba(0,0,0,.55) 62%,rgba(0,0,0,.3))"></div>' : ''}
+${o.noise ? '<svg style="position:absolute;inset:0;width:100%;height:100%;opacity:.16"><filter id="n"><feTurbulence baseFrequency=".8" numOctaves="2"/></filter><rect width="100%" height="100%" filter="url(#n)"/></svg>' : ''}</body>`;
 (async () => {
-  const b = await chromium.launch(); const ctx = await b.newContext();
-  await ctx.route('https://cdn.jsdelivr.net/**', async route => {
-    const u = new URL(route.request().url()); let file;
-    if (u.pathname.startsWith('/npm/@tesseract.js-data/')) { const [, pkg, rest] = u.pathname.match(/^\/npm\/(@tesseract\.js-data\/[^/]+)\/(.*)$/); file = path.join(NM, pkg, rest); }
-    else { const m = u.pathname.match(/^\/npm\/(@?[^@]+)@v?([^/]+)\/(.*)$/); file = m && path.join(NM, m[1], m[3]); }
-    if (!file || !fs.existsSync(file)) return route.fulfill({ status: 404, body: '' });
-    route.fulfill({ status: 200, body: fs.readFileSync(file), headers: { 'content-type': file.endsWith('.js') ? 'application/javascript' : 'application/octet-stream' } });
-  });
-  if (ENGINE === 'minicpm') {
-    // 由 Playwright 轉送到 MiniCPM-OCR 伺服器並補上 CORS 標頭,伺服器本身不必設定跨來源
-    const origin = new URL(MC.serverUrl).origin;
-    await ctx.route(origin + '/**', async route => {
-      const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' };
-      if (route.request().method() === 'OPTIONS') return route.fulfill({ status: 204, headers: cors });
-      const resp = await route.fetch({ timeout: 600000 });
-      route.fulfill({ response: resp, headers: { ...resp.headers(), ...cors } });
-    });
+  const b = await chromium.launch();
+  const cards = CARDS.filter(c => (arg('cards') ? arg('cards').split(',').includes(c.id) : set === 'all' || c.id[0] === set[0]));
+  const conds = arg('conds', Object.keys(CONDS).join(',')).split(',');
+  const jobs = []; const rp = await (await b.newContext({ viewport: { width: 1200, height: 900 }, deviceScaleFactor: 1.5 })).newPage();
+  for (const c of cards) for (const k of conds) {
+    const f = path.join(OUT, `${c.id}-${k}.jpg`), o = CONDS[k];
+    if (!fs.existsSync(f)) { await rp.setContent(html(c, o)); await rp.evaluate(() => document.fonts.ready); await rp.screenshot({ path: f, type: 'jpeg', quality: o.q, ...(o.full ? { clip: { x: 0, y: 0, width: 900, height: 545 } } : {}) }); }
+    jobs.push({ c, k, f });
   }
-  const p = await ctx.newPage(); p.on('pageerror', e => console.log('pageerror', e.message));
-  const srv = require('http').createServer((q, r) => { r.setHeader('content-type', 'text/html; charset=utf-8'); r.end(fs.readFileSync(PAGE)); }).listen(8795);
-  await p.goto('http://127.0.0.1:8795/');
-  let tot = 0, ok = 0; const perVar = {}; const t0 = Date.now(); const misses = [];
-  for (const card of CARDS) for (const v of VARIANTS) {
-    if (ONLY && !(card.id + v).includes(ONLY)) continue;
-    const dataUrl = await p.evaluate(({ draw, v }) => {
-      const W = 1050, H = 600, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
-      const bg = col => { g.fillStyle = col; g.fillRect(0, 0, W, H); };
-      const rect = (x, y, w, h, col) => { g.fillStyle = col; g.fillRect(x, y, w, h); };
-      const t = (s, x, y, size, w, col) => { g.font = `${w || 400} ${size}px "WenQuanYi Zen Hei"`; g.fillStyle = col || '#222'; g.fillText(s, x, y); };
-      eval(draw);
-      if (v === 'clean') return c.toDataURL('image/jpeg', 0.92);
-      // photo of the card: on a table, maybe rotated / skewed / shadowed / small
-      const P = document.createElement('canvas'); const pg = P.getContext('2d');
-      let scale = 1, ang = 0, rot = 0;
-      if (v === 'table-skew') { P.width = 1600; P.height = 1200; ang = 5; }
-      if (v === 'shadow-lowcontrast') { P.width = 1400; P.height = 900; ang = -2; }
-      if (v === 'rot90') { P.width = 900; P.height = 1400; rot = 90; }
-      if (v === 'small-blurry') { P.width = 800; P.height = 600; scale = 0.55; ang = 2; }
-      if (v === 'rot180-skew') { P.width = 1500; P.height = 1100; rot = 180; ang = -4; }
-      const grd = pg.createLinearGradient(0, 0, P.width, P.height); grd.addColorStop(0, '#6b5a4a'); grd.addColorStop(1, '#3e342c');
-      pg.fillStyle = grd; pg.fillRect(0, 0, P.width, P.height);
-      pg.save(); pg.translate(P.width / 2 + 20, P.height / 2 - 10); pg.rotate((rot + ang) * Math.PI / 180);
-      if (v === 'small-blurry') pg.filter = 'blur(1.2px)';
-      pg.shadowColor = 'rgba(0,0,0,.5)'; pg.shadowBlur = 25;
-      pg.drawImage(c, -W * scale / 2, -H * scale / 2, W * scale, H * scale); pg.restore(); pg.filter = 'none';
-      if (v === 'shadow-lowcontrast') {
-        const s = pg.createLinearGradient(0, 0, P.width, 0); s.addColorStop(0, 'rgba(0,0,0,0)'); s.addColorStop(0.5, 'rgba(0,0,0,.05)'); s.addColorStop(1, 'rgba(0,0,0,.55)');
-        pg.fillStyle = s; pg.fillRect(0, 0, P.width, P.height);
-        pg.fillStyle = 'rgba(255,240,200,.25)'; pg.fillRect(0, 0, P.width, P.height);
+  const srv = require('http').createServer((q, r) => { r.setHeader('content-type', 'text/html; charset=utf-8'); r.end(fs.readFileSync(PAGE)); }).listen(0);
+  await new Promise(r => srv.once('listening', r));
+  const local = u => {
+    const p = decodeURIComponent(new URL(u).pathname); let m;
+    if ((m = p.match(/PaddlePaddle\/(.+)_onnx\/resolve\/[^/]+\/(.+)$/))) return path.join(MODELS, m[1], m[2]);
+    if ((m = p.match(/^\/npm\/(@tesseract\.js-data\/[^/]+)\/(.*)$/))) return path.join(NM, m[1], m[2]);
+    if ((m = p.match(/^\/npm\/(@?[^@]+)@v?[^/]+\/(.*)$/))) return path.join(NM, m[1], m[2]);
+  };
+  for (const eng of engines) {
+    const T0 = Date.now(), res = [], q = jobs.slice(), errs = new Set();
+    await Promise.all(Array.from({ length: WORKERS }, async () => {
+      const ctx = await b.newContext();
+      await ctx.route(/cdn\.jsdelivr\.net|huggingface\.co/, r => { const f = local(r.request().url()); if (!f || !fs.existsSync(f)) return r.fulfill({ status: 404, body: '' }); r.fulfill({ status: 200, body: fs.readFileSync(f), headers: { 'content-type': f.endsWith('.js') || f.endsWith('.mjs') ? 'application/javascript' : f.endsWith('.wasm') ? 'application/wasm' : 'application/octet-stream', 'access-control-allow-origin': '*' } }); });
+      const p = await ctx.newPage(); p.on('pageerror', e => errs.add(e.message));
+      await p.goto(`http://127.0.0.1:${srv.address().port}/`);
+      for (let j; (j = q.shift());) {
+        const r = await p.evaluate(async ({ url, eng }) => { try {
+          const blob = await (await fetch(url)).blob(); const t0 = performance.now(); const prep = await CardOCR.prepare(blob); const r = await CardOCR[eng](prep, eng === 'tesseract' ? { langs: 'chi_tra' } : {});
+          const chk = window.CardReview && r.lines ? [...CardReview.link(CardReview.pack(r), r.fields).check] : []; return { fields: r.fields, text: r.text, poor: r.poor, chk, ms: performance.now() - t0 }; } catch (e) { return { fields: {}, text: 'ERR ' + (e.stack || e), ms: 0 }; } }, { url: 'data:image/jpeg;base64,' + fs.readFileSync(j.f).toString('base64'), eng });
+        const miss = Object.entries(j.c.truth).filter(([k, v]) => norm(r.fields[k]) !== norm(v)).map(([k, v]) => `${k}: ${v} ← ${r.fields[k] || '∅'}`);
+        res.push({ id: j.c.id, k: j.k, n: Object.keys(j.c.truth).length, miss, ms: r.ms, text: r.text, poor: r.poor, chk: r.chk || [], wrong: Object.entries(j.c.truth).filter(([k, v]) => r.fields[k] && norm(r.fields[k]) !== norm(v)).map(x => x[0]), right: Object.entries(j.c.truth).filter(([k, v]) => norm(r.fields[k]) === norm(v)).map(x => x[0]) });
       }
-      return P.toDataURL('image/jpeg', v === 'small-blurry' ? 0.6 : 0.85);
-    }, { draw: card.draw, v });
-    fs.writeFileSync(path.join(OUT, `${card.id}-${v}.jpg`), Buffer.from(dataUrl.split(',')[1], 'base64'));
-    const fields = await p.evaluate(async ({ url, engine, mc }) => {
-      const blob = await (await fetch(url)).blob();
-      const prep = await CardOCR.prepare(blob);
-      const r = engine === 'minicpm' ? await CardOCR.minicpm(prep, { ...mc, timeoutMs: 600000 }) : await CardOCR.tesseract(prep, { langs: 'chi_tra' });
-      return r.fields;
-    }, { url: dataUrl, engine: ENGINE, mc: MC });
-    let n = 0, k = 0;
-    for (const [f, val] of Object.entries(card.truth)) { if (!val) continue; k++; if (norm(fields[f]) === norm(val)) n++; else misses.push(`${card.id}/${v}/${f}: got ${JSON.stringify(fields[f] || '')}`); }
-    tot += k; ok += n; (perVar[v] = perVar[v] || [0, 0]); perVar[v][0] += n; perVar[v][1] += k;
-    console.log(card.id, v.padEnd(20), `${n}/${k}`);
+      await ctx.close();
+    }));
+    const rate = a => { const n = a.reduce((s, r) => s + r.n, 0), m = a.reduce((s, r) => s + r.miss.length, 0); return n ? `${(100 * (n - m) / n).toFixed(1)}% (${n - m}/${n})` : '-'; };
+    console.log(`\n## ${eng}`);
+    for (const [nm, x] of [['dev', 'd'], ['holdout', 'h'], ['final', 'f']]) console.log(nm.padEnd(8), rate(res.filter(r => r.id[0] === x)));
+    console.log(conds.map(k => `${k} ${rate(res.filter(r => r.k === k)).split(' ')[0]}`).join(' · '));
+    const per = {}; res.forEach(r => r.miss.forEach(m => { const f = m.split(':')[0]; per[f] = (per[f] || 0) + 1; }));
+    console.log('misses by field', JSON.stringify(per), '| median', (res.map(r => r.ms).sort((a, c) => a - c)[res.length >> 1] / 1000).toFixed(1) + 's per card,', ((Date.now() - T0) / 1000).toFixed(0) + 's total', errs.size ? [...errs] : '');
+    const cnt = (k, f) => res.reduce((s, r) => s + r[k].filter(x => f(r, x)).length, 0), W = cnt('wrong', () => 1), R = cnt('right', () => 1);
+    if (W && eng === 'paddle') console.log(`「請核對」標示:填錯的欄位標出 ${cnt('wrong', (r, x) => r.chk.includes(x))}/${W}(含重拍提醒 ${cnt('wrong', (r, x) => r.chk.includes(x) || r.poor)}/${W}),填對卻被標 ${cnt('right', (r, x) => r.chk.includes(x))}/${R}`);
+    fs.writeFileSync(path.join(OUT, `${eng}.json`), JSON.stringify(res, null, 1));
+    if (V) for (const r of res.filter(r => r.miss.length)) console.log(`${r.id}/${r.k}  ${r.miss.join(' | ')}`);
   }
-  console.log('\nby variant:', Object.entries(perVar).map(([k, [a, c]]) => `${k} ${a}/${c}`).join(' · '));
-  console.log(`engine ${ENGINE}${ENGINE === 'minicpm' ? ' (' + MC.mode + ')' : ''}`);
-  console.log(`TOTAL ${ok}/${tot} = ${(100 * ok / tot).toFixed(1)}%  (${((Date.now() - t0) / 1000).toFixed(0)}s)`);
-  fs.writeFileSync(path.join(OUT, 'misses.txt'), misses.join('\n'));
   await b.close(); srv.close();
 })();
