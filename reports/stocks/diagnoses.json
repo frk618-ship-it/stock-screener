@@ -1,6 +1,6 @@
 {
  "2312.TW": {
-  "date": "2026-12-29",
+  "date": "2026-12-30",
   "market": "tw",
   "requested": "2026-12-04T23:00:17+08:00",
   "row": {
@@ -10,33 +10,33 @@
    "sector": "Technology",
    "industry": "其他電子業",
    "technical": {
-    "bars": 484,
+    "bars": 485,
     "metrics": {
-     "price": 25.15,
-     "change_1d": 0.0457,
-     "ret_1m": 0.1104,
-     "ret_3m": -0.1794,
-     "ret_6m": -0.2493,
-     "rel_3m": 0.0172,
-     "ma20": 24.4975,
-     "ma60": 26.9725,
-     "ma120": 29.4267,
-     "ma240": 28.784,
-     "rsi": 52.0909,
-     "k": 80.9339,
-     "d": 71.0604,
-     "macd_hist": 0.2526,
-     "off_52w_high": 0.4239,
+     "price": 25.45,
+     "change_1d": -0.0097,
+     "ret_1m": 0.0538,
+     "ret_3m": -0.171,
+     "ret_6m": -0.2426,
+     "rel_3m": 0.0234,
+     "ma20": 24.545,
+     "ma60": 26.8917,
+     "ma120": 29.3592,
+     "ma240": 28.7983,
+     "rsi": 53.0618,
+     "k": 79.0745,
+     "d": 73.5398,
+     "macd_hist": 0.3109,
+     "off_52w_high": 0.417,
      "high_52w": 43.6571,
-     "atr": 1.4027,
-     "vol_ratio": 0.4676,
-     "avg_turnover": 307290177.5712
+     "atr": 1.3847,
+     "vol_ratio": 0.5692,
+     "avg_turnover": 311572204.3998
     },
     "parts": {
      "trend": 0.25,
      "momentum": 0.0,
-     "rel_strength": 0.469,
-     "rsi": 0.884,
+     "rel_strength": 0.494,
+     "rsi": 0.922,
      "macd": 1.0,
      "kd": 1.0,
      "high_52w": 0.0,
@@ -45,7 +45,7 @@
     "signals": [
      "跌破季線"
     ],
-    "score": 38.1,
+    "score": 38.8,
     "coverage": 1.0
    },
    "fundamental": {
@@ -86,49 +86,49 @@
    },
    "chip": {
     "metrics": {
-     "foreign_net_lots": -1899,
-     "trust_net_lots": -2837,
-     "dealer_net_lots": 525,
-     "foreign_net": -0.0078,
-     "trust_net": -0.0116,
-     "inst_buy_days": 6,
-     "foreign_streak": 1,
+     "foreign_net_lots": -2315,
+     "trust_net_lots": -2844,
+     "dealer_net_lots": 710,
+     "foreign_net": -0.0093,
+     "trust_net": -0.0115,
+     "inst_buy_days": 7,
+     "foreign_streak": 2,
      "trust_streak": 0,
      "days": 20,
-     "foreign_holding": -0.35,
-     "foreign_holding_pct": 6.81,
-     "margin_balance_lots": 40871,
-     "margin_change": 0.0177
+     "foreign_holding": -0.37,
+     "foreign_holding_pct": 6.87,
+     "margin_balance_lots": 41017,
+     "margin_change": 0.006
     },
     "parts": {
-     "foreign_net": 0.422,
+     "foreign_net": 0.407,
      "trust_net": 0.0,
-     "inst_buy_days": 0.8,
-     "foreign_holding": 0.325,
-     "margin_change": 0.729
+     "inst_buy_days": 1.0,
+     "foreign_holding": 0.315,
+     "margin_change": 0.776
     },
     "signals": [],
-    "score": 43.6,
+    "score": 47.9,
     "coverage": 1.0
    },
-   "score": 35.5,
+   "score": 36.6,
    "excluded": [
     "股價在 MA240 之下"
    ],
    "levels": {
-    "entry": 24.5,
-    "entry_low": 23.75,
-    "entry_high": 25.2,
-    "stop": 21.65,
-    "target": 30.15,
+    "entry": 24.55,
+    "entry_low": 23.85,
+    "entry_high": 25.25,
+    "stop": 21.75,
+    "target": 30.1,
     "resistance": null,
     "status": "weak",
-    "note": "趨勢偏弱(股價或月線在季線 26.95 之下),暫不建議進場",
-    "risk_now": 0.1392
+    "note": "趨勢偏弱(股價或月線在季線 26.9 之下),暫不建議進場",
+    "risk_now": 0.1454
    },
    "diagnosis": {
     "level": "不符合",
-    "summary": "綜合 35.5 分(門檻 60);技術 38、財務 30、籌碼 44。勝過台股選股範圍內 2% 的股票。未通過:股價在 MA240 之下。",
+    "summary": "綜合 36.6 分(門檻 60);技術 39、財務 30、籌碼 48。勝過台股選股範圍內 2% 的股票。未通過:股價在 MA240 之下。",
     "percentile": 2,
     "strengths": [
      {
@@ -143,8 +143,8 @@
       "key": "inst_buy_days",
       "section": "籌碼",
       "label": "近 10 日法人買超天數",
-      "value": "6 / 10 日",
-      "score": 80,
+      "value": "7 / 10 日",
+      "score": 100,
       "weight": 2.0
      },
      {
@@ -159,7 +159,7 @@
       "key": "kd",
       "section": "技術",
       "label": "KD 指標",
-      "value": "K 81 / D 71",
+      "value": "K 79 / D 74",
       "score": 100,
       "weight": 1.0
      },
@@ -167,8 +167,8 @@
       "key": "rsi",
       "section": "技術",
       "label": "RSI(14)",
-      "value": "52",
-      "score": 88,
+      "value": "53",
+      "score": 92,
       "weight": 1.0
      }
     ],
@@ -193,7 +193,7 @@
       "key": "momentum",
       "section": "技術",
       "label": "6 個月漲幅",
-      "value": "-24.9%",
+      "value": "-24.3%",
       "score": 0,
       "weight": 2.0
      },
@@ -209,7 +209,7 @@
       "key": "trust_net",
       "section": "籌碼",
       "label": "投信 20 日買賣超",
-      "value": "-2,837 張",
+      "value": "-2,844 張",
       "score": 0,
       "weight": 2.0
      }
@@ -219,10 +219,10 @@
     ]
    },
    "news": {
-    "score": 75.0,
+    "score": 66.7,
     "label": "偏多",
-    "count": 3,
-    "pos": 2,
+    "count": 2,
+    "pos": 1,
     "neg": 0,
     "days": 3,
     "items": [
@@ -231,13 +231,6 @@
       "source": "vocus",
       "link": "https://news.google.com/rss/articles/CBMiXkFVX3lxTFB6T2RDUldUZDM2dkZfajNpYjZZSGMtc0N2VGdqLUpIaFVBODRMQUIxNUQyWi1IeWRSamtFc0VLYy1qQnplRkhGZkZTcHJFUzJPeDVTSFVLVUJ2Tm5ra2fSAWNBVV95cUxObUlaZGNmaTNuczNjY1FBY0VyNGNxd0RhVTM4bTY5VWZZMV9rRGtCVnY4OUc3T1NLRHBnMWZKRHhmQVY0VV90YmVrZXRuVTBQUnVkeTZoczZPSDNJR3NJVVRjSjg?oc=5",
       "time": "2026-12-28T02:02+00:00",
-      "s": 1
-     },
-     {
-      "title": "金寶一字漲停鎖到底！四大新品明年放量 4.6萬張搶搭車",
-      "source": "聚財網",
-      "link": "https://news.google.com/rss/articles/CBMiTEFVX3lxTE9iMFRxZUV6ank2X0Y3RVpZOGtkWm5Cbm14YV96YW1kSGh2c1Nqck5KTG1vcVp1Q1lGTG1DNHZBTlY3dk4xVzFNWnN2UEM?oc=5",
-      "time": "2026-12-26T17:39+00:00",
       "s": 1
      },
      {
@@ -252,7 +245,7 @@
   }
  },
  "3663.TWO": {
-  "date": "2026-12-29",
+  "date": "2026-12-30",
   "market": "tw",
   "requested": "2026-12-04T23:13:10+08:00",
   "row": {
@@ -262,42 +255,42 @@
    "sector": "Industrials",
    "industry": "其他電子類",
    "technical": {
-    "bars": 484,
+    "bars": 485,
     "metrics": {
-     "price": 40.1,
-     "change_1d": 0.0308,
-     "ret_1m": 0.0025,
-     "ret_3m": -0.348,
-     "ret_6m": -0.4461,
-     "rel_3m": -0.1513,
-     "ma20": 41.475,
-     "ma60": 49.6308,
-     "ma120": 56.9888,
-     "ma240": 63.716,
-     "rsi": 43.9345,
-     "k": 57.811,
-     "d": 54.8722,
-     "macd_hist": 0.2914,
-     "off_52w_high": 0.5725,
+     "price": 39.95,
+     "change_1d": -0.0062,
+     "ret_1m": -0.0774,
+     "ret_3m": -0.3598,
+     "ret_6m": -0.4505,
+     "rel_3m": -0.1654,
+     "ma20": 41.2275,
+     "ma60": 49.2183,
+     "ma120": 56.635,
+     "ma240": 63.63,
+     "rsi": 43.6241,
+     "k": 53.7462,
+     "d": 54.5918,
+     "macd_hist": 0.3141,
+     "off_52w_high": 0.5741,
      "high_52w": 93.8,
-     "atr": 2.4263,
-     "vol_ratio": 0.2072,
-     "avg_turnover": 7790341.9326
+     "atr": 2.2956,
+     "vol_ratio": 0.1874,
+     "avg_turnover": 7191700.6492
     },
     "parts": {
      "trend": 0.0,
      "momentum": 0.0,
      "rel_strength": 0.0,
-     "rsi": 0.557,
+     "rsi": 0.545,
      "macd": 0.6,
-     "kd": 1.0,
+     "kd": 0.1,
      "high_52w": 0.0,
      "volume": 0.0
     },
     "signals": [
      "跌破季線"
     ],
-    "score": 18.0,
+    "score": 10.4,
     "coverage": 1.0
    },
    "fundamental": {
@@ -338,58 +331,60 @@
    },
    "chip": {
     "metrics": {
-     "foreign_net_lots": 419,
+     "foreign_net_lots": 347,
      "trust_net_lots": 0,
-     "dealer_net_lots": 0,
-     "foreign_net": 0.1125,
+     "dealer_net_lots": -7,
+     "foreign_net": 0.1002,
      "trust_net": 0.0,
-     "inst_buy_days": 7,
-     "foreign_streak": 2,
+     "inst_buy_days": 8,
+     "foreign_streak": 3,
      "trust_streak": 0,
      "days": 20,
-     "foreign_holding": 0.47,
-     "foreign_holding_pct": 6.51,
-     "margin_balance_lots": 1764,
-     "margin_change": -0.0095
+     "foreign_holding": 0.41,
+     "foreign_holding_pct": 6.55,
+     "margin_balance_lots": 1766,
+     "margin_change": 0.0202
     },
     "parts": {
      "foreign_net": 1.0,
      "trust_net": 0.25,
      "inst_buy_days": 1.0,
-     "foreign_holding": 0.735,
-     "margin_change": 0.838
+     "foreign_holding": 0.705,
+     "margin_change": 0.719
     },
-    "signals": [],
-    "score": 78.6,
+    "signals": [
+     "外資連買 3 日"
+    ],
+    "score": 76.9,
     "coverage": 1.0
    },
-   "score": 33.7,
+   "score": 30.7,
    "excluded": [
     "成交金額不足",
     "ROE < 5%",
     "股價在 MA240 之下"
    ],
    "levels": {
-    "entry": 41.5,
-    "entry_low": 40.25,
-    "entry_high": 42.7,
+    "entry": 41.25,
+    "entry_low": 40.05,
+    "entry_high": 42.4,
     "stop": 36.6,
-    "target": 51.2,
+    "target": 50.5,
     "resistance": null,
     "status": "weak",
-    "note": "趨勢偏弱(股價或月線在季線 49.65 之下),暫不建議進場",
-    "risk_now": 0.0873
+    "note": "趨勢偏弱(股價或月線在季線 49.2 之下),暫不建議進場",
+    "risk_now": 0.0839
    },
    "diagnosis": {
     "level": "不符合",
-    "summary": "綜合 33.7 分(門檻 60);技術 18、財務 26、籌碼 79。勝過台股選股範圍內 2% 的股票。未通過:成交金額不足、ROE < 5%、股價在 MA240 之下。",
+    "summary": "綜合 30.7 分(門檻 60);技術 10、財務 26、籌碼 77。勝過台股選股範圍內 2% 的股票。未通過:成交金額不足、ROE < 5%、股價在 MA240 之下。",
     "percentile": 2,
     "strengths": [
      {
       "key": "foreign_net",
       "section": "籌碼",
       "label": "外資 20 日買賣超",
-      "value": "+419 張",
+      "value": "+347 張",
       "score": 100,
       "weight": 3.0
      },
@@ -397,7 +392,7 @@
       "key": "inst_buy_days",
       "section": "籌碼",
       "label": "近 10 日法人買超天數",
-      "value": "7 / 10 日",
+      "value": "8 / 10 日",
       "score": 100,
       "weight": 2.0
      },
@@ -410,18 +405,18 @@
       "weight": 2.0
      },
      {
-      "key": "kd",
-      "section": "技術",
-      "label": "KD 指標",
-      "value": "K 58 / D 55",
-      "score": 100,
-      "weight": 1.0
-     },
-     {
       "key": "debt_to_equity",
       "section": "財務",
       "label": "負債 / 股東權益",
       "value": "20%",
+      "score": 100,
+      "weight": 1.0
+     },
+     {
+      "key": "current_ratio",
+      "section": "財務",
+      "label": "流動比率",
+      "value": "2.72 倍",
       "score": 100,
       "weight": 1.0
      }
@@ -447,7 +442,7 @@
       "key": "momentum",
       "section": "技術",
       "label": "6 個月漲幅",
-      "value": "-44.6%",
+      "value": "-45.0%",
       "score": 0,
       "weight": 2.0
      },
@@ -455,7 +450,7 @@
       "key": "rel_strength",
       "section": "技術",
       "label": "3 個月相對大盤",
-      "value": "-15.1%",
+      "value": "-16.5%",
       "score": 0,
       "weight": 2.0
      },
@@ -483,10 +478,10 @@
     "days": 3,
     "items": [
      {
-      "title": "CELSYS, Inc.的每股自由現金流 – TSE:3663",
+      "title": "CELSYS, Inc.的每股營運現金流 – TSE:3663",
       "source": "TradingView",
-      "link": "https://news.google.com/rss/articles/CBMipAFBVV95cUxNbkhwNXpBZnBpdGRIdUJtT1F1aFZkQnNkSC1fSUtTQW9EemhmaEg0ZHRfRzhsZms1eVdldXZvbk1wWFNFRUcydUo2UHlhOEppekhFdURVSXZuNm5xekExWGxwSWRnMzU5a0M0Y3RhdXVibGZucWRWdHIxdHVQSUpYU0pvWkVIUHMwQk9RTTBFeUZkWmEydno3aU4zMGxGajFnZ0pkUQ?oc=5",
-      "time": "2026-12-28T18:48+00:00",
+      "link": "https://news.google.com/rss/articles/CBMiqwFBVV95cUxNXzNJM1hYWW4xNG1wNFN2U3RYV3dsUUl3YUxxNU1fTUtaa3dSRnNqdEhHZmE1dFNTZjZuMmtXVm9jblZnTkc4NnBheV96VTViR2VTeWN0eFdyMGcxdDlqUng3QVdsb2VFWjNPWlJNTWFIRXNzU0ZsV3FpeXk5QUMwYVlSVDBLbldISWFNa3M0eUFqbTZJcUVvU2FKZzRpbWZ3cnVvX2N2NjRkaWM?oc=5",
+      "time": "2026-12-28T18:02+00:00",
       "s": 0
      }
     ]
