@@ -26,7 +26,8 @@ test('parses a Taiwanese bilingual card', () => {
   assert.equal(f.department, '業務部');
   assert.equal(f.company, '鑫科材料科技股份有限公司');
   assert.equal(f.companyEn, 'Thintech Materials Technology Co., Ltd.');
-  assert.equal(f.tel, '06-5052-690 #123');
+  assert.equal(f.tel, '06-5052-690');
+  assert.equal(f.ext, '123');
   assert.equal(f.fax, '06-5052-691');
   assert.equal(f.mobile, '0912-345-678');
   assert.equal(f.email, 'david.wang@thintech.com.tw');
@@ -106,7 +107,8 @@ test('splits two-column OCR lines on wide gaps', () => {
   assert.equal(f.mobile, '0912-345-678');
   assert.equal(f.department, '採購部');
   assert.equal(f.title, '資深採購專員');
-  assert.equal(f.tel, '03-578-1234 #215');
+  assert.equal(f.tel, '03-578-1234');
+  assert.equal(f.ext, '215');
 });
 
 /* ---------- image analysis (imaging.js) ---------- */
@@ -215,7 +217,7 @@ test('anything after a phone label is a phone number, in the labelled field', ()
   assert.deepEqual(f('手機\n0912-345-678'), { mobile: '0912-345-678' });              // label alone, number on the next line
   assert.deepEqual(f('M: 0912-345-678 / 0988-111-222'), { mobile: '0912-345-678 / 0988-111-222' });
   assert.deepEqual(f('TEL: O6-5O5-OOO1'), { tel: '06-505-0001' });                     // OCR letters for digits
-  assert.deepEqual(f('電話:(02)2345-6789 轉 l23'), { tel: '(02)2345-6789 #123' });
+  assert.deepEqual(f('電話:(02)2345-6789 轉 l23'), { tel: '(02)2345-6789', ext: '123' });
   assert.deepEqual(f('電話 06-5S0'), { tel: '06-550' });                               // damaged number stays in the phone field
 });
 
@@ -278,8 +280,8 @@ test('parser: rules for layouts the new engine reads correctly', () => {
   assert.deepEqual(f('歐陽志遠\n研發處長'), { name: '歐陽志遠', title: '研發處長' });
   assert.deepEqual(f('總經理 黃 俊 傑'), { name: '黃俊傑', title: '總經理' });
   assert.deepEqual(f('劉怡君\nIvy Liu 業務專員'), { name: '劉怡君', nameEn: 'Ivy Liu', title: '業務專員' });
-  assert.deepEqual(f('T 03-591-0000 #33\nF 03-591-0001\nW www.tsing-lab.org.tw'), { tel: '03-591-0000 #33', fax: '03-591-0001', website: 'www.tsing-lab.org.tw' });
-  assert.equal(f('電話 (02)2505-3377 分機 51').tel, '(02)2505-3377 #51');
+  assert.deepEqual(f('T 03-591-0000 #33\nF 03-591-0001\nW www.tsing-lab.org.tw'), { tel: '03-591-0000', ext: '33', fax: '03-591-0001', website: 'www.tsing-lab.org.tw' });
+  assert.deepEqual(f('電話 (02)2505-3377 分機 51'), { tel: '(02)2505-3377', ext: '51' });
   assert.equal(f('廠址:苗栗縣竹南鎮科東三路12號').address, '苗栗縣竹南鎮科東三路12號');
   assert.equal(f('www.lumiere-optics.fr').website, 'www.lumiere-optics.fr');
   assert.equal(f('律師 范薑立群').name, '范姜立群');
@@ -290,4 +292,27 @@ test('parser: the largest text wins as the name; locate maps fields back to line
   const { fields } = P.parseCardText(lines);
   assert.equal(fields.name, '林立');
   assert.deepEqual(P.locate(fields, lines.map(l => l.text)), { company: [0], name: [2], mobile: [3] });
+});
+
+/* ---------- extension field ---------- */
+test('extension is its own field, however the card writes it', () => {
+  const f = t => P.parseCardText(t).fields;
+  for (const t of ['電話:02-2345-6789 #215', '電話:02-2345-6789#215', '電話:02-2345-6789 分機215', '電話:02-2345-6789 分機:215', '電話:02-2345-6789 轉 215', '電話:02-2345-6789 轉分機 215', '電話:02-2345-6789(分機215)',
+    '電話:02-2345-6789 內線 215', 'Tel: 02-2345-6789 ext. 215', 'Tel: 02-2345-6789 Ext:215', 'Tel: 02-2345-6789, ext 215', 'T 02-2345-6789 x215', '02-2345-6789 #215', '電話:02-2345-6789\n分機:215', 'Tel: 02-2345-6789\nExt. 215'])
+    assert.deepEqual(f(t), { tel: '02-2345-6789', ext: '215' }, t);
+  assert.deepEqual(f('電話:02-2345-6789 #215 傳真:02-2345-6790'), { tel: '02-2345-6789', ext: '215', fax: '02-2345-6790' });
+  assert.deepEqual(f('電話:02-2345-6789'), { tel: '02-2345-6789' });
+  // the extension belongs to the first number; two different ones stay with their numbers
+  assert.deepEqual(f('電話:02-2345-6789 / 03-111-2222 #33'), { tel: '03-111-2222 / 02-2345-6789', ext: '33' });
+  assert.deepEqual(f('電話:02-2345-6789 #11 / 03-111-2222 #33'), { tel: '02-2345-6789 #11 / 03-111-2222 #33' });
+});
+
+test('splitExt / joinExt are inverse; locate finds the extension on the phone line, search finds it by field', () => {
+  assert.deepEqual(P.splitExt({ tel: '03-578-1234 #215' }), { tel: '03-578-1234', ext: '215' });
+  assert.deepEqual(P.joinExt({ tel: '03-578-1234 / 03-1', ext: '215' }), { tel: '03-578-1234 #215 / 03-1' });
+  assert.deepEqual(P.splitExt({ name: 'x' }), { name: 'x' });
+  assert.deepEqual(P.locate({ tel: '03-578-1234', ext: '215' }, ['中山路215號', 'T: 03-578-1234 #215']), { tel: [1], ext: [1] });
+  assert.deepEqual(P.locate({ tel: '03-578-1234', ext: '215' }, ['中山路215號', 'T: 03-578-1234', '分機 215']), { tel: [1], ext: [2] });
+  const ix = new S.CardIndex([{ id: 'a', name: '甲', tel: '03-1234567', ext: '215' }, { id: 'b', name: '乙', address: '中山路215號' }]);
+  assert.deepEqual(ids(ix, '分機:215'), ['a']);
 });

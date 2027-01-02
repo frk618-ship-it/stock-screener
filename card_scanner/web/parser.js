@@ -3,7 +3,7 @@
 (function (root) {
   'use strict';
 
-  const FIELDS = ['name', 'nameEn', 'company', 'department', 'title', 'mobile', 'tel', 'fax',
+  const FIELDS = ['name', 'nameEn', 'company', 'department', 'title', 'mobile', 'tel', 'ext', 'fax',
     'email', 'website', 'address', 'taxId', 'lineId'];
 
   // 全形英數與符號轉半形,統一各種破折號、冒號
@@ -55,8 +55,28 @@
     return s.replace(/[^\d+#()\- ]/g, '').replace(/\s+/g, ' ').replace(/\s*-\s*/g, '-').trim();
   }
   function phoneDigits(s) { return String(s || '').replace(/\D/g, ''); }
+  // 分機的各種寫法:#215、分機215、分機:215、轉 215、轉分機 215、(分機 215)、內線 215、ext. 215、x215
+  const EXT_WORD = '(?:#|轉?\\s*分\\s*機|转?\\s*分\\s*机|轉|转|內線|内线|extension|extn?\\.?|x)';
+  const EXT_IN = new RegExp('\\s*[,(]?\\s*' + EXT_WORD + '\\s*[:.#]?\\s*(\\d{1,6})\\s*\\)?(?!\\d)', 'gi');
+  const EXT_ALONE = new RegExp('^\\(?\\s*(?:#|轉?\\s*分\\s*機|转?\\s*分\\s*机|轉|內線|内线|extension|extn?)\\s*[:.#]*\\s*(\\d{1,6})\\s*\\)?$', 'i');
+  /** 電話裡的分機拆成獨立欄位。只有一支電話帶分機時才拆(該電話排第一);多支各有分機則留在號碼後面,以免對不上 */
+  function splitExt(fields) {
+    if (!fields.tel) return fields;
+    const parts = String(fields.tel).split(/\s*\/\s*/).filter(Boolean).map(p => { const m = p.match(/^(.*?\d.*?)\s*#\s*(\d{1,6})$/); return m ? { n: m[1].trim(), e: m[2] } : { n: p, e: '' }; });
+    const withExt = parts.filter(p => p.e);
+    if (fields.ext || withExt.length !== 1) return fields;
+    return { ...fields, tel: [withExt[0], ...parts.filter(p => !p.e)].map(p => p.n).join(' / '), ext: withExt[0].e };
+  }
+  /** splitExt 的反向:分機寫回第一支電話後面 */
+  function joinExt(fields) {
+    if (!fields.ext) return fields;
+    const { ext, ...rest } = fields, [first, ...more] = String(fields.tel || '').split(/\s*\/\s*/).filter(Boolean);
+    return first ? { ...rest, tel: [first + ' #' + ext, ...more].join(' / ') } : fields;
+  }
+
   /** 從一段文字取出所有電話號碼(「0912-345-678 / 0988-111-222」、「02-1234-5678 轉 12」) */
   function phoneNumbers(text) {
+    text = String(text).replace(EXT_IN, ' #$1 ');
     const out = [];
     for (const part of String(text).split(/\s*(?:[\/、,;]|\s{2,}|或)\s*/)) {
       const ph = part.match(PHONE_RE);
@@ -142,7 +162,7 @@
   const LOOKALIKE = { O: '0', o: '0', D: '0', Q: '0', I: '1', l: '1', '|': '1', '!': '1', i: '1', Z: '2', z: '2', S: '5', s: '5', B: '8', G: '6', b: '6', g: '9', q: '9' };
   function digitsOnly(s) {
     const t = String(s).trim();
-    const core = t.replace(/(\s*(#|ext\.?|轉|分機|x)\s*\S+)$/i, '');
+    const core = t.replace(new RegExp('\\s*[,(]?\\s*' + EXT_WORD + '\\s*[:.#]?\\s*[\\dOoIl|]{1,6}\\s*\\)?$', 'i'), '');
     if (/^[\d\s\-+().\/OoDQIl|!iZzSsBGbgq]+$/.test(core) && /\d/.test(core)) {
       return core.replace(/[OoDQIl|!iZzSsBGbgq]/g, c => LOOKALIKE[c]) + t.slice(core.length).replace(/[OoIl|]/g, c => LOOKALIKE[c]);
     }
@@ -231,6 +251,9 @@
 
         if (LABELS.taxId.test(seg)) { const d = seg.match(/\d{8}/); if (d) { fields.taxId = d[0]; continue; } }
         if (LABELS.lineId.test(seg)) { addTo(fields, 'lineId', seg.replace(LABELS.lineId, '')); continue; }
+
+        const alone = seg.match(EXT_ALONE);
+        if (alone) { if (!fields.ext) fields.ext = alone[1]; continue; } // 分機自己一行或一欄
 
         let label = null;
         for (const k of ['mobile', 'fax', 'tel']) if (LABELS[k].test(seg)) { label = k; break; }
@@ -348,13 +371,14 @@
     if (!fields.company && fields.email && !/(gmail|yahoo|hotmail|outlook|icloud|msn|qq|163|126|hinet)\./i.test(fields.email)) {
       fields.companyHint = fields.email.split('@')[1].split('.')[0];
     }
-    return { fields, unmatched };
+    return { fields: splitExt(fields), unmatched };
   }
 
   /** 每個欄位值出現在哪幾行:{欄位: [行號]},供「在照片上標出來」與可信度提示使用 */
   function locate(fields, texts) {
     const key = s => toHalfWidth(s).toLowerCase().replace(/[\s\-()#.,:|/]/g, ''), T = texts.map(key), out = {};
     for (const [k, v] of Object.entries(fields)) {
+      if (k === 'ext') continue; // 位置跟著電話(見下)
       const hit = new Set();
       for (const part of String(v).split(' / ')) {
         const p = key(part); if (!p) continue;
@@ -363,10 +387,15 @@
       }
       if (hit.size) out[k] = [...hit];
     }
+    if (fields.ext) { // 短數字到處都可能出現:先找電話那一行,再找寫著「分機」的行
+      const has = i => new RegExp('(^|\\D)' + fields.ext + '(\\D|$)').test(toHalfWidth(texts[i]).replace(/\s+/g, ' ')), all = texts.map((_, i) => i);
+      const i = [...(out.tel || []), ...all.filter(i => new RegExp(EXT_WORD, 'i').test(toHalfWidth(texts[i])))].find(has);
+      if (i !== undefined) out.ext = [i];
+    }
     return out;
   }
 
-  const api = { parseCardText, locate, toHalfWidth, phoneDigits, isMobile, FIELDS };
+  const api = { parseCardText, splitExt, joinExt, locate, toHalfWidth, phoneDigits, isMobile, FIELDS };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.CardParser = api;
 })(typeof self !== 'undefined' ? self : this);

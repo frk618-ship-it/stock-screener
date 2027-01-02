@@ -3,7 +3,7 @@
 (function (root) {
   'use strict';
 
-  const WEIGHTS = { name: 10, nameEn: 8, company: 6, companyEn: 5, tags: 5, email: 4, mobile: 4, tel: 3, title: 3, department: 3,
+  const WEIGHTS = { name: 10, nameEn: 8, company: 6, companyEn: 5, tags: 5, email: 4, mobile: 4, tel: 3, ext: 2, title: 3, department: 3,
     taxId: 3, lineId: 2, website: 2, address: 2, fax: 1, notes: 1, rawText: 0.3 };
   const PHONE_FIELDS = ['mobile', 'tel', 'fax'];
 
@@ -11,6 +11,7 @@
   const ALIASES = {
     name: ['name', 'n', '姓名', '名字'], company: ['company', 'c', 'co', '公司'], title: ['title', 't', '職稱'],
     department: ['dept', 'department', '部門'], tags: ['tag', 'tags', '標籤'], email: ['email', 'mail', 'e', '信箱'],
+    ext: ['ext', '分機'],
     phone: ['phone', 'tel', 'p', '電話', '手機'], address: ['addr', 'address', 'a', '地址'], notes: ['note', 'notes', '備註'],
   };
   const ALIAS_MAP = {};

@@ -280,7 +280,7 @@
     const fields = {};
     for (const k of CLAUDE_FIELDS) if (k !== 'rawText' && k !== 'other' && out[k]) fields[k] = String(out[k]).trim();
     onProgress && onProgress('完成', 1);
-    return { text: out.rawText || '', fields, unmatched: out.other ? [out.other] : [], model: msg.model };
+    return { text: out.rawText || '', fields: root.CardParser.splitExt(fields), unmatched: out.other ? [out.other] : [], model: msg.model };
   }
 
   /* ---------- PaddleOCR(預設引擎) ---------- */
@@ -395,7 +395,7 @@
     const truncated = choice.finish_reason === 'length';
     onProgress && onProgress('完成', 1);
     if (mode === 'kie') {
-      const fields = parseKie(raw);
+      const fields = root.CardParser.splitExt(parseKie(raw));
       return { text: Object.entries(fields).map(([k, v]) => `${KIE_FIELDS[k]}:${v}`).join('\n'), fields, unmatched: [], truncated, engine: 'minicpm' };
     }
     const text = stripThinking(raw);

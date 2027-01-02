@@ -2,14 +2,14 @@
 (function () {
   'use strict';
   const { CardIndex, groupCards, highlight, escapeHtml, parseQuery } = self.CardSearch;
-  const Store = self.CardStore, OCR = self.CardOCR, Camera = self.CardCamera, Review = self.CardReview;
+  const Store = self.CardStore, OCR = self.CardOCR, Camera = self.CardCamera, Review = self.CardReview, { splitExt, joinExt } = self.CardParser;
   const $ = (s, el = document) => el.querySelector(s);
   const $$ = (s, el = document) => [...el.querySelectorAll(s)];
   const esc = escapeHtml;
 
   const FIELD_LABELS = {
     name: '姓名', nameEn: '英文姓名', company: '公司', companyEn: '公司英文名', department: '部門', title: '職稱',
-    mobile: '手機', tel: '電話', fax: '傳真', email: 'Email', website: '網站', address: '地址', taxId: '統一編號', lineId: 'LINE ID',
+    mobile: '手機', tel: '電話', ext: '分機', fax: '傳真', email: 'Email', website: '網站', address: '地址', taxId: '統一編號', lineId: 'LINE ID',
     tags: '標籤', notes: '備註',
   };
   const EDIT_FIELDS = Object.keys(FIELD_LABELS);
@@ -68,6 +68,8 @@
   const digits = s => String(s || '').replace(/\D/g, '');
   const splitMulti = s => String(s || '').split(/\s*\/\s*/).map(x => x.trim()).filter(Boolean);
   const splitTags = s => [...new Set(String(s || '').split(/[,，、;；]/).map(x => x.trim().replace(/^#/, '')).filter(Boolean))];
+  /** 市話(含分機)清單;分機屬於第一支電話。show = 顯示用「分機 215」,dial = 撥號用(逗號 = 接通後暫停再按分機) */
+  const telList = c => splitMulti(joinExt(c).tel).map(p => ({ raw: p, show: p.replace(/\s*#\s*/, ' 分機 '), dial: p.replace(/\s*#\s*/, ',') }));
   const initial = c => ((c.name || c.company || '?').trim().charAt(0) || '?').toUpperCase();
 
   /* ---------- 版面:電腦版(清單 + 右側編輯窗格)/ 手機版(單欄、全螢幕編輯、底部掃描鈕) ---------- */
@@ -89,7 +91,7 @@
 
   /* ---------- 資料載入 ---------- */
   async function refresh() {
-    try { cards = await Store.allCards(); }
+    try { cards = (await Store.allCards()).map(splitExt); } // 舊名片的「#215」在這裡拆成分機欄位
     catch (e) { cards = []; toast('無法開啟資料庫:' + e.message, 6000); }
     index = new CardIndex(cards);
     updateDatalists();
@@ -126,7 +128,7 @@
 
   function cardHtml(c, q, i) {
     const sub = [c.title, c.department, c.company].filter(Boolean);
-    const meta = [splitMulti(c.mobile)[0], splitMulti(c.tel)[0], splitMulti(c.email)[0]].filter(Boolean);
+    const meta = [splitMulti(c.mobile)[0], (telList(c)[0] || {}).raw, splitMulti(c.email)[0]].filter(Boolean);
     // 搜尋命中但不在顯示欄位的資訊(地址、備註…)也露出來,讓人知道為何被找到
     let extra = '';
     if (q) {
@@ -438,11 +440,13 @@
   const icon = i => `<svg class="i"><use href="#i-${i}"/></svg>`;
   function renderView() {
     const c = ed.card, v = $('#card-view');
-    const phone = splitMulti(c.mobile)[0] || splitMulti(c.tel)[0], mail = splitMulti(c.email)[0], web = c.website && (/^https?:/i.test(c.website) ? c.website : 'https://' + c.website);
+    const phone = splitMulti(c.mobile)[0] || (telList(c)[0] || {}).raw, mail = splitMulti(c.email)[0], web = c.website && (/^https?:/i.test(c.website) ? c.website : 'https://' + c.website);
     const actBtn = (href, ic, label, ext) => (href ? `<a href="${esc(href)}"${ext ? ' target="_blank" rel="noopener"' : ''}>${icon(ic)}<span>${label}</span></a>` : '');
     const row = (k, val, href) => `<li><button type="button" data-copy="${esc(val)}" title="點一下複製"><small>${FIELD_LABELS[k]}</small><span>${esc(val)}</span>${icon('copy')}</button>${href ? `<a href="${esc(href)}" aria-label="${k === 'email' ? '寄信' : '撥打'}">${icon(k === 'email' ? 'mail' : 'phone')}</a>` : ''}</li>`;
     const rows = [];
-    for (const k of ['mobile', 'tel']) for (const p of splitMulti(c[k])) rows.push(row(k, p, telHref(p)));
+    for (const p of splitMulti(c.mobile)) rows.push(row('mobile', p, telHref(p)));
+    for (const t of telList(c)) rows.push(row('tel', t.show, telHref(t.raw)));
+    if (c.ext && !c.tel) rows.push(row('ext', c.ext));
     for (const m of splitMulti(c.email)) rows.push(row('email', m, 'mailto:' + m));
     for (const k of ['fax', 'address', 'website', 'lineId', 'taxId', 'companyEn']) if (c[k]) rows.push(row(k, c[k]));
     v.innerHTML = `<div class="who"><h3>${esc(c.name || c.company || '(未命名)')}</h3>${c.nameEn && c.nameEn !== c.name ? `<p>${esc(c.nameEn)}</p>` : ''}
@@ -481,6 +485,7 @@
   function refreshFields() {
     const ocr = ed.card.ocr, fields = currentFields(), { map, check, unused } = Review.link(ocr, fields), img = $('#edit-shot img');
     const seen = ed.card.checked || (ed.card.checked = []);
+    if (fields.tel) ed.shown.add('ext'); // 有電話就顯示分機,方便補填
     for (const lab of $$('#edit-fields label')) {
       const k = lab.dataset.f, need = check.has(k) && !seen.includes(k), on = ed.focus === k;
       lab.hidden = !ed.shown.has(k); lab.classList.toggle('check', need);
@@ -521,7 +526,7 @@
   /** 加入手機通訊錄:能分享檔案就用系統分享,否則下載 vCard */
   async function addContact(c) {
     if (Native) {
-      const phones = ['mobile', 'tel', 'fax'].flatMap(type => splitMulti(c[type]).map(p => ({ type, number: p.replace(/\s*#\s*/, ',') }))); // 逗號 = 撥通後暫停再按分機
+      const phones = ['mobile', 'tel', 'fax'].flatMap(type => (type === 'tel' ? telList(c).map(t => t.dial) : splitMulti(c[type])).map(number => ({ type, number }))); // 逗號 = 撥通後暫停再按分機
       Native.addContact(JSON.stringify({ name: c.name || c.nameEn || '', company: c.company || '', title: [c.department, c.title].filter(Boolean).join(' '), phones, emails: splitMulti(c.email), address: c.address || '', website: c.website || '',
         notes: [c.nameEn && c.nameEn !== c.name ? c.nameEn : '', c.notes, c.taxId && '統一編號 ' + c.taxId, c.lineId && 'LINE ' + c.lineId].filter(Boolean).join('\n') }));
       return;
@@ -558,14 +563,19 @@
   }
 
   function mergeInto(old, neu) {
-    const m = { ...old };
+    old = joinExt(old); neu = joinExt(neu);
+    const m = { ...old }, base = p => digits(p.replace(/#.*$/, ''));
     for (const k of Object.keys(FIELD_LABELS)) {
       if (k === 'tags') { m.tags = [...new Set([...(old.tags || []), ...(neu.tags || [])])]; continue; }
       const nv = neu[k]; if (!nv) continue;
       if (k === 'notes') { m.notes = old.notes && old.notes !== nv ? old.notes + '\n' + nv : nv; continue; }
       if (MULTI.includes(k) && old[k]) {
         const have = splitMulti(old[k]);
-        for (const v of splitMulti(nv)) if (!have.some(h => digits(h) === digits(v) && digits(v) ? true : h.toLowerCase() === v.toLowerCase())) have.push(v);
+        for (const v of splitMulti(nv)) {
+          const at = k === 'tel' ? have.findIndex(h => base(h) && base(h) === base(v)) : -1;
+          if (at >= 0) { if (v.includes('#')) have[at] = v; continue; } // 同一支電話:有新分機就更新
+          if (!have.some(h => digits(h) === digits(v) && digits(v) ? true : h.toLowerCase() === v.toLowerCase())) have.push(v);
+        }
         m[k] = have.join(' / ');
       } else {
         if (old[k] && old[k] !== nv && ['title', 'company', 'department', 'address'].includes(k)) m.notes = (m.notes ? m.notes + '\n' : '') + `舊${FIELD_LABELS[k]}:${old[k]}`;
@@ -574,11 +584,11 @@
     }
     m.rawText = neu.rawText || old.rawText; if (neu.ocr) m.ocr = neu.ocr;
     m.favorite = old.favorite || neu.favorite;
-    return m;
+    return splitExt(m);
   }
 
   async function saveEditor() {
-    let c = readForm();
+    let c = splitExt(readForm()); // 在電話欄直接打「#215」也會歸到分機
     if (!c.name && !c.company && !c.mobile && !c.tel && !c.email) { toast('請至少填入姓名、公司、電話或 Email 其中一項'); return false; }
     const queued = c.needsReview; c.needsReview = false; delete c.checked;
     let image = ed.imageChanged ? ed.image : null;
@@ -647,7 +657,7 @@
   }
 
   /* ---------- 匯出 ---------- */
-  const CSV_COLS = ['name', 'nameEn', 'company', 'companyEn', 'department', 'title', 'mobile', 'tel', 'fax', 'email', 'website', 'address', 'taxId', 'lineId', 'tags', 'notes', 'createdAt'];
+  const CSV_COLS = ['name', 'nameEn', 'company', 'companyEn', 'department', 'title', 'mobile', 'tel', 'ext', 'fax', 'email', 'website', 'address', 'taxId', 'lineId', 'tags', 'notes', 'createdAt'];
   function toCsv(list) {
     const q = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
     const head = CSV_COLS.map(k => q(k === 'createdAt' ? '建檔日期' : FIELD_LABELS[k])).join(',');
@@ -672,7 +682,7 @@
     if (c.company || c.department) L.push(`ORG:${vesc(c.company)}${c.department ? ';' + vesc(c.department) : ''}`);
     if (c.title) L.push(`TITLE:${vesc(c.title)}`);
     for (const p of splitMulti(c.mobile)) L.push(`TEL;TYPE=CELL:${p}`);
-    for (const p of splitMulti(c.tel)) L.push(`TEL;TYPE=WORK,VOICE:${p}`);
+    for (const t of telList(c)) L.push(`TEL;TYPE=WORK,VOICE:${t.dial}`);
     for (const p of splitMulti(c.fax)) L.push(`TEL;TYPE=WORK,FAX:${p}`);
     for (const m of splitMulti(c.email)) L.push(`EMAIL;TYPE=INTERNET,WORK:${m}`);
     if (c.website) L.push(`URL:${c.website}`);
@@ -711,7 +721,7 @@
     const rows = parseCsv(text);
     if (rows.length < 2) return [];
     const byLabel = Object.fromEntries(Object.entries(FIELD_LABELS).map(([k, v]) => [v.toLowerCase(), k]));
-    const extra = { 'first name': 'name', 'e-mail': 'email', 'e-mail address': 'email', mobile: 'mobile', 'mobile phone': 'mobile', phone: 'tel', 'business phone': 'tel',
+    const extra = { 'first name': 'name', 'e-mail': 'email', 'e-mail address': 'email', mobile: 'mobile', 'mobile phone': 'mobile', phone: 'tel', 'business phone': 'tel', ext: 'ext', extension: 'ext',
       company: 'company', 'job title': 'title', 'title': 'title', 'business fax': 'fax', 'web page': 'website', 'notes': 'notes', 'categories': 'tags', 'address': 'address' };
     const keys = rows[0].map(h => { const x = h.trim().toLowerCase(); return byLabel[x] || (FIELD_LABELS[h.trim()] ? h.trim() : extra[x]) || null; });
     return rows.slice(1).map(r => {
@@ -735,7 +745,7 @@
       else if (P === 'N' && !c.name) { const [fam, giv] = v.split(';'); c.name = /[\u3400-\u9fff]/.test(fam + giv) ? un(fam + giv) : un(`${giv} ${fam}`).trim(); }
       else if (P === 'ORG') { const [o, d] = v.split(/(?<!\\);/); c.company = un(o || ''); if (d) c.department = un(d); }
       else if (P === 'TITLE') c.title = un(v);
-      else if (P === 'TEL') { const k = /FAX/.test(ps) ? 'fax' : /CELL|MOBILE|IPHONE/.test(ps) ? 'mobile' : 'tel'; c[k] = c[k] ? c[k] + ' / ' + v : v; }
+      else if (P === 'TEL') { const k = /FAX/.test(ps) ? 'fax' : /CELL|MOBILE|IPHONE/.test(ps) ? 'mobile' : 'tel', n = k === 'tel' ? v.replace(/\s*(?:[,;pw]+|;\s*ext=)\s*(\d{1,6})$/i, ' #$1') : v; c[k] = c[k] ? c[k] + ' / ' + n : n; }
       else if (P === 'EMAIL') c.email = c.email ? c.email + ' / ' + v : v;
       else if (P === 'URL') c.website = v;
       else if (P === 'ADR') c.address = un(v.split(/(?<!\\);/).filter(Boolean).join(' '));
@@ -757,7 +767,7 @@
     } catch (e) { toast('無法讀取檔案:' + e.message, 5000); return; }
     if (!list.length) { toast('檔案裡沒有可匯入的名片'); return; }
     const now = Date.now();
-    list = list.map(c => ({ ...c, id: c.id || Store.newId(), tags: c.tags || [], createdAt: c.createdAt || now, updatedAt: c.updatedAt || now, hasImage: !!(c.hasImage && images.has(c.id)) }));
+    list = list.map(splitExt).map(c => ({ ...c, id: c.id || Store.newId(), tags: c.tags || [], createdAt: c.createdAt || now, updatedAt: c.updatedAt || now, hasImage: !!(c.hasImage && images.has(c.id)) }));
     const existing = new Set(cards.map(c => c.id));
     const overwrite = list.filter(c => existing.has(c.id)).length;
     if (overwrite && !await ask(`${overwrite} 張已經在名片庫裡`, '<p>要換成檔案裡的內容嗎?</p>', [[null, '略過這些'], [true, '換成檔案內容', 'primary']])) list = list.filter(c => !existing.has(c.id));

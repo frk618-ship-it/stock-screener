@@ -5,7 +5,7 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 : "${KEYSTORE:?請設定 KEYSTORE}" "${KEYSTORE_PASS:?請設定 KEYSTORE_PASS}"
-VERSION_CODE=1 VERSION_NAME=2.0.0
+VERSION_CODE=2 VERSION_NAME=2.1.0
 CACHE=${CACHE:-build/cache} OUT=build/out; rm -rf "$OUT"; mkdir -p "$CACHE" "$OUT/assets/www/engine" "$OUT/classes" "$OUT/gen"
 get() { # 網址 檔名 sha256
   [ -f "$CACHE/$2" ] || curl -sfL --retry 3 -o "$CACHE/$2" "$1"

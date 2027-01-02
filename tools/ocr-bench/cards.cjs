@@ -80,3 +80,5 @@ module.exports = [
     t('日東精機株式会社', 60, 50, 30, { f: 'Noto Sans CJK JP', w: 700 }), t('海外営業部 課長', 60, 170, 20, { f: 'Noto Sans CJK JP' }), t('田中美咲', 60, 205, 46, { f: 'Noto Serif CJK JP' }), t('Misaki Tanaka', 270, 234, 18),
     t('TEL: +81-6-6201-7788', 60, 380, 19), t('E-mail: m.tanaka@nitto-seiki.co.jp', 60, 412, 19)),
 ];
+// 正確答案裡的「#215」對應到獨立的分機欄位
+for (const c of module.exports) { const m = (c.truth.tel || '').match(/^(.*?)\s*#(\d+)$/); if (m) { c.truth.tel = m[1]; c.truth.ext = m[2]; } }
