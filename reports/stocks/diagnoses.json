@@ -1,6 +1,6 @@
 {
  "2312.TW": {
-  "date": "2027-01-01",
+  "date": "2027-01-02",
   "market": "tw",
   "requested": "2026-12-04T23:00:17+08:00",
   "row": {
@@ -219,25 +219,46 @@
     ]
    },
    "news": {
-    "score": 75.0,
+    "score": 71.4,
     "label": "偏多",
-    "count": 2,
-    "pos": 2,
-    "neg": 0,
+    "count": 10,
+    "pos": 4,
+    "neg": 1,
     "days": 3,
     "items": [
      {
-      "title": "量子電腦股 vs 後量子密碼股差在哪？IonQ、金寶與力旺為什麼不是同一個題材｜全網換鎖 08",
-      "source": "vocus.cc",
-      "link": "https://news.google.com/rss/articles/CBMieEFVX3lxTE9uaWFuc21ibVVtTTZVYXlwY01uTEd5OWMwTXltc3NzanJFREcxcFVIbmVWblIxaVFKSkNMYWM0Z1NOVXl2Z21kYV9PMkVidGNtZUVXeDlfNENXRnl5d2p2MDJhNEpmTUIySGVIVWdFUkJ1VElPbHdPM9IBeEFVX3lxTE9uaWFuc21ibVVtTTZVYXlwY01uTEd5OWMwTXltc3NzanJFREcxcFVIbmVWblIxaVFKSkNMYWM0Z1NOVXl2Z21kYV9PMkVidGNtZUVXeDlfNENXRnl5d2p2MDJhNEpmTUIySGVIVWdFUkJ1VElPbHdPMw?oc=5",
-      "time": "2026-12-30T08:50+00:00",
+      "title": "新世界集團會長赴海湖莊園 會晤金寶電子董座談高科技合作",
+      "source": "品傳媒",
+      "link": "https://news.google.com/rss/articles/CBMiT0FVX3lxTE5ZVHl6MldDQWpPSi1ubDZ1M1ZseWNDV195ZEtDN21oTUdGekp3MUwzM3ExWVYyVUNvZUpoUkFjVDNLMVJ4WWpCUW9DWXRZTXM?oc=5",
+      "time": "2027-01-02T02:16+00:00",
       "s": 1
      },
      {
       "title": "金寶一字漲停鎖到底！四大新品明年放量 4.6萬張搶搭車",
       "source": "聚財網",
       "link": "https://news.google.com/rss/articles/CBMiTEFVX3lxTE9iMFRxZUV6ank2X0Y3RVpZOGtkWm5Cbm14YV96YW1kSGh2c1Nqck5KTG1vcVp1Q1lGTG1DNHZBTlY3dk4xVzFNWnN2UEM?oc=5",
-      "time": "2026-12-29T17:03+00:00",
+      "time": "2026-12-31T13:05+00:00",
+      "s": 1
+     },
+     {
+      "title": "今日漲停股｜台股開高走低重挫逾千點，資安軟體與電子代工逆勢突圍，金寶、零壹、康霈齊亮燈 1204",
+      "source": "永豐金證券",
+      "link": "https://news.google.com/rss/articles/CBMi1wRBVV95cUxPamkxVXB3VTJmRFhSbzlSRk1fOEwwa2xFSGFUTlEwY0VCY2N0REJsTkpab3pIUTJoSUxoRDFUWk1pMzRBOU1fV0NqeW5Gc2paZWgyRjlNcC1UUk9jNGFNN3RhOUpLc25qXzhUVXVnVk1BVFVrb01NNXNqVE9reUU2a2YzSUl0TDJNV0h3U3lldGt5dHdUamVoTWVlaldVSHhsS3pCZnZnMjJnM0JVWXZmZWRjUG1acndvcEZ2U013Y1RVTXVvOHBidjgwajVQRVpwYTVCS1NldkVmZjR3dklDQ2hDeU9QVkptSFJoYi14ZktRdjlUT2tiZ0QyczlsTVAySmlJdENLeDBWa1FZN1prMFRCRzZaQ3RSVzdvTHl0N1N4Q3h3dTg4d195NmE1NFVSM3JKc1Jtb0pUZW1zZmNOOF95YlYweVRfYW9IcVN1eTl0VHVLY0Y4VmlHUmRWaEVXbWpMX3hiUnFGWXNmV3hxTktXVURBSGY2MVZkeS1NT3RyalM5ZU43WWU3dllqX3RMb0xGWlBrM1NRRmVGSGlVVFg5Z2RudnlmdTROSjQxZzRNWVNuUUw0SlZYaFFSS0Y5bjA4WUpMazdCLVpmcEpUVnNmUnV4T2hIc3FyQjJpaGxEanZyMF93d05QWWxQX0Vfd2NNdjBNaEFmdlc4NUE0LXQ0OVE2WHZROVZkU3oxYmNYajZsYURSbnozVWtrdHlZdjNWUVJTc2hnSjhLY3VoMDFhMmNISGljUUEwMElZM0piRm9NMHR1MTg4bzFSTTZsc2FpOVZwNA?oc=5",
+      "time": "2026-12-31T08:00+00:00",
+      "s": -1
+     },
+     {
+      "title": "【1204台股盤前】量縮開低走高大漲791點、櫃買強彈4.5%！緊盯TSLA年度股東大會，外本比鎖定【遠見】、【泰金寶-DR】、【驊宏資】｜豐雲學堂2026 年 12 月",
+      "source": "永豐金證券",
+      "link": "https://news.google.com/rss/articles/CBMi8wRBVV95cUxQRzVXa3hfS25iTFJXaW5YWURPSGk5dDg0Umg2V1BUaHltaURfUXA5cUk4UDdFbTdrQk9wQ18yS0c0bFRXOExQS0ttQzUxVDVHZFJBblZ5bjVXLUdPUm1aS3JXTFROMjlnUDg0ZUk3N1BUaUpvd2pZWkdRNGNfVFhjejVKcGxwSE9qUDN3QXZQbFRDUWo5Q3lVNm1Sa3Y3VnFkcENoNW1CSDdpZTRydzNROXlCcWZxa3g0V0FUQTNDYWpGWTdVbmdZYjUweXgxTENycEVGT291YWxDRjBsQnBvLWVrOWFETU5HcXpqa2VaVENXcDc2c0M1RWlvSTJRLTdEdmRkazItQWptYjVEZEdKYWlLX1ZqMGw0N0wxV3ZkOElzampFR0pUNGVEV0RCR2VwbjZSY1J4ZU1OZlo2NERHcmVMckVvaWVBRjJYMW1aSEV6REpGR1BBWjBacm9GMGFQRi1CRXdKNlpaU1VfRlJCaDltdTRzZ0pYaUh5OXdlRFRmNjc1MlFDYUhCbVdma0JfRDNZWEZUell5QzlRRWxSSWY4a2hTSHRpRHF2bkxLZzFUOTZ4M2F4WE92dWFGWDRJUS1Ic3RsdjA2WWV4aVhBdW13dXRjYzBDX2U3REdtYi1YM3J2eEFjODBZVDZsLWd5OGdNdkFjeF9lcFluZTdnaGhiRTQ2eWc4N3c1NEo1MlVxa2xsSjEzMGU2WUs0bVZvMVZmNTd4YkR1SzVBdmZfd1FReW1GMGpKazBNMjdmel9BeG5kV0hmSnV0bUpmV1hocnVXZzlLaWV0SS13RkxPdnIwSHVlZHYwamNoU0NBbGVMT3c?oc=5",
+      "time": "2026-12-31T08:00+00:00",
+      "s": 1
+     },
+     {
+      "title": "量子電腦股 vs 後量子密碼股差在哪？IonQ、金寶與力旺為什麼不是同一個題材｜全網換鎖 08",
+      "source": "vocus.cc",
+      "link": "https://news.google.com/rss/articles/CBMieEFVX3lxTE9uaWFuc21ibVVtTTZVYXlwY01uTEd5OWMwTXltc3NzanJFREcxcFVIbmVWblIxaVFKSkNMYWM0Z1NOVXl2Z21kYV9PMkVidGNtZUVXeDlfNENXRnl5d2p2MDJhNEpmTUIySGVIVWdFUkJ1VElPbHdPM9IBeEFVX3lxTE9uaWFuc21ibVVtTTZVYXlwY01uTEd5OWMwTXltc3NzanJFREcxcFVIbmVWblIxaVFKSkNMYWM0Z1NOVXl2Z21kYV9PMkVidGNtZUVXeDlfNENXRnl5d2p2MDJhNEpmTUIySGVIVWdFUkJ1VElPbHdPMw?oc=5",
+      "time": "2026-12-30T08:50+00:00",
       "s": 1
      }
     ]
@@ -245,7 +266,7 @@
   }
  },
  "3663.TWO": {
-  "date": "2027-01-01",
+  "date": "2027-01-02",
   "market": "tw",
   "requested": "2026-12-04T23:13:10+08:00",
   "row": {

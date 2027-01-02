@@ -1,15 +1,15 @@
 {
- "generated_at": "2027-01-01T03:16+00:00",
+ "generated_at": "2027-01-02T02:57+00:00",
  "first": "2026-12-04",
- "last": "2027-01-01",
- "reports": 24,
+ "last": "2027-01-02",
+ "reports": 25,
  "markets": [
   {
    "key": "tw",
    "name": "台股",
    "benchmark": "^TWII",
    "summary": {
-    "picks": 169,
+    "picks": 179,
     "tracked": 139,
     "unique": 15,
     "avg_ret": 0.02156,
@@ -125,6 +125,11 @@
     }
    ],
    "cohorts": [
+    {
+     "date": "2027-01-02",
+     "n": 10,
+     "tracked": 0
+    },
     {
      "date": "2027-01-01",
      "n": 10,
@@ -283,6 +288,76 @@
     }
    ],
    "picks": [
+    {
+     "date": "2027-01-02",
+     "symbol": "2357.TW",
+     "name": "華碩",
+     "score": 65.7,
+     "status": "待進場"
+    },
+    {
+     "date": "2027-01-02",
+     "symbol": "3653.TW",
+     "name": "健策",
+     "score": 65.8,
+     "status": "待進場"
+    },
+    {
+     "date": "2027-01-02",
+     "symbol": "3045.TW",
+     "name": "台灣大",
+     "score": 67.9,
+     "status": "待進場"
+    },
+    {
+     "date": "2027-01-02",
+     "symbol": "2207.TW",
+     "name": "和泰車",
+     "score": 70.1,
+     "status": "待進場"
+    },
+    {
+     "date": "2027-01-02",
+     "symbol": "2395.TW",
+     "name": "研華",
+     "score": 70.8,
+     "status": "待進場"
+    },
+    {
+     "date": "2027-01-02",
+     "symbol": "2615.TW",
+     "name": "萬海",
+     "score": 72.4,
+     "status": "待進場"
+    },
+    {
+     "date": "2027-01-02",
+     "symbol": "2412.TW",
+     "name": "中華電",
+     "score": 72.6,
+     "status": "待進場"
+    },
+    {
+     "date": "2027-01-02",
+     "symbol": "2379.TW",
+     "name": "瑞昱",
+     "score": 73.9,
+     "status": "待進場"
+    },
+    {
+     "date": "2027-01-02",
+     "symbol": "2609.TW",
+     "name": "陽明",
+     "score": 75.0,
+     "status": "待進場"
+    },
+    {
+     "date": "2027-01-02",
+     "symbol": "2603.TW",
+     "name": "長榮",
+     "score": 86.0,
+     "status": "待進場"
+    },
     {
      "date": "2027-01-01",
      "symbol": "2357.TW",
@@ -2783,7 +2858,7 @@
    "name": "美股",
    "benchmark": "^GSPC",
    "summary": {
-    "picks": 170,
+    "picks": 180,
     "tracked": 140,
     "unique": 17,
     "avg_ret": 0.00528,
@@ -2899,6 +2974,11 @@
     }
    ],
    "cohorts": [
+    {
+     "date": "2027-01-02",
+     "n": 10,
+     "tracked": 0
+    },
     {
      "date": "2027-01-01",
      "n": 10,
@@ -3057,6 +3137,76 @@
     }
    ],
    "picks": [
+    {
+     "date": "2027-01-02",
+     "symbol": "DIS",
+     "name": "Disney",
+     "score": 66.5,
+     "status": "待進場"
+    },
+    {
+     "date": "2027-01-02",
+     "symbol": "ABBV",
+     "name": "AbbVie",
+     "score": 67.0,
+     "status": "待進場"
+    },
+    {
+     "date": "2027-01-02",
+     "symbol": "XOM",
+     "name": "Exxon Mobil",
+     "score": 68.6,
+     "status": "待進場"
+    },
+    {
+     "date": "2027-01-02",
+     "symbol": "AVGO",
+     "name": "Broadcom",
+     "score": 70.6,
+     "status": "待進場"
+    },
+    {
+     "date": "2027-01-02",
+     "symbol": "MA",
+     "name": "Mastercard",
+     "score": 71.0,
+     "status": "待進場"
+    },
+    {
+     "date": "2027-01-02",
+     "symbol": "V",
+     "name": "Visa",
+     "score": 73.4,
+     "status": "待進場"
+    },
+    {
+     "date": "2027-01-02",
+     "symbol": "META",
+     "name": "Meta Platforms",
+     "score": 73.4,
+     "status": "待進場"
+    },
+    {
+     "date": "2027-01-02",
+     "symbol": "CSCO",
+     "name": "Cisco",
+     "score": 74.3,
+     "status": "待進場"
+    },
+    {
+     "date": "2027-01-02",
+     "symbol": "ACN",
+     "name": "Accenture",
+     "score": 75.2,
+     "status": "待進場"
+    },
+    {
+     "date": "2027-01-02",
+     "symbol": "CVX",
+     "name": "Chevron",
+     "score": 77.8,
+     "status": "待進場"
+    },
     {
      "date": "2027-01-01",
      "symbol": "DIS",
